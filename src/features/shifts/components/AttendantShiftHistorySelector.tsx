@@ -101,7 +101,7 @@ export function AttendantShiftHistorySelector({
             </SelectContent>
           </Select>
 
-          {isHistorical && activeShift && (
+          {activeShift && selectedShift && selectedShift.id !== activeShift.id && (
             <Button
               variant="outline"
               size="sm"

@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from auth_utils import get_current_user, require_roles
 from database import supabase
+from routers.reconciliations import refresh_draft_reconciliation_expected
 
 router = APIRouter(prefix="/lubricants", tags=["lubricants"])
 
@@ -196,6 +197,7 @@ def _query_entries(
     category: Optional[str] = None,
     status_filter: Optional[str] = None,
     saleDate: Optional[str] = None,
+    shiftId: Optional[str] = None,
     attendantId: Optional[str] = None,
     search: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
@@ -208,6 +210,8 @@ def _query_entries(
         query = query.eq("status", status_filter)
     if saleDate and saleDate.strip():
         query = query.eq("sale_date", saleDate.strip())
+    if shiftId and shiftId != "ALL":
+        query = query.eq("shift_id", shiftId)
     if attendantId and attendantId != "ALL":
         query = query.eq("attendant_id", attendantId)
 
@@ -237,11 +241,12 @@ def get_entries(
     category: Optional[str] = Query(default=None),
     status_filter: Optional[str] = Query(default=None, alias="status"),
     saleDate: Optional[str] = Query(default=None),
+    shiftId: Optional[str] = Query(default=None),
     attendantId: Optional[str] = Query(default=None),
     search: Optional[str] = Query(default=None),
     _user: Dict[str, Any] = Depends(get_current_user),
 ):
-    return _query_entries(stationId, category, status_filter, saleDate, attendantId, search)
+    return _query_entries(stationId, category, status_filter, saleDate, shiftId, attendantId, search)
 
 
 @router.get("/summary")
@@ -250,11 +255,12 @@ def get_summary(
     category: Optional[str] = Query(default=None),
     status_filter: Optional[str] = Query(default=None, alias="status"),
     saleDate: Optional[str] = Query(default=None),
+    shiftId: Optional[str] = Query(default=None),
     attendantId: Optional[str] = Query(default=None),
     search: Optional[str] = Query(default=None),
     _user: Dict[str, Any] = Depends(get_current_user),
 ):
-    items = _query_entries(stationId, category, status_filter, saleDate, attendantId, search)
+    items = _query_entries(stationId, category, status_filter, saleDate, shiftId, attendantId, search)
     category_totals = {cat: {"units": 0.0, "revenue": 0.0} for cat in LUBRICANT_CATEGORIES}
 
     total_opening = 0.0
@@ -342,6 +348,7 @@ def save_or_update_batch(
 
     now_iso = datetime.now(timezone.utc).isoformat()
     saved: List[Dict[str, Any]] = []
+    touched_shifts: Dict[str, str] = {}
 
     for inp in inputs:
         opening_qty = max(0.0, float(inp.get("openingQty") or 0))
@@ -374,22 +381,26 @@ def save_or_update_batch(
         total_amount = round(sold_qty * unit_rate, 2)
         target_status = "Submitted" if submit_to_manager else (inp.get("status") or "Draft")
 
-        existing_rows = (
+        existing_query = (
             supabase.table("lubricant_sales")
             .select("*")
             .eq("station_id", inp["stationId"])
-            .eq("sale_date", inp["saleDate"])
             .eq("product_id", pid)
             .eq("pack_option_id", pack["id"])
-            .limit(1)
-            .execute()
-            .data
-            or []
         )
+        if inp.get("shiftId"):
+            existing_query = existing_query.eq("shift_id", inp["shiftId"])
+        else:
+            existing_query = existing_query.eq("sale_date", inp["saleDate"])
+
+        existing_rows = existing_query.limit(1).execute().data or []
 
         if existing_rows:
             existing = existing_rows[0]
             updates = {
+                "shift_id": inp.get("shiftId") or existing.get("shift_id"),
+                "shift_code": inp.get("shiftCode") or existing.get("shift_code"),
+                "sale_date": inp.get("saleDate") or existing.get("sale_date"),
                 "attendant_id": inp["attendantId"],
                 "attendant_name": inp["attendantName"],
                 "pack_label": pack["label"],
@@ -421,7 +432,7 @@ def save_or_update_batch(
                 "attendant_id": inp["attendantId"],
                 "attendant_name": inp["attendantName"],
                 "product_id": pid,
-                "product_name": product["name"] if product else inp["productName"],
+                "product_name": product["name"] if product else inp.get("productName", pid),
                 "category": product["category"] if product else inp.get("category", "Engine Oils"),
                 "sub_category": product["sub_category"] if product else inp.get("subCategory", "General"),
                 "grade_or_variant": product["grade_or_variant"] if product else inp.get("gradeOrVariant", "Standard"),
@@ -446,6 +457,12 @@ def save_or_update_batch(
             inserted = supabase.table("lubricant_sales").insert(new_row).execute().data
             saved.append(_serialize_sale_entry(inserted[0]))
 
+        if inp.get("shiftId"):
+            touched_shifts[inp["shiftId"]] = inp["stationId"]
+
+    for sid_val, st_val in touched_shifts.items():
+        refresh_draft_reconciliation_expected(sid_val, st_val)
+
     return saved
 
 
@@ -454,7 +471,10 @@ def delete_entry(
     entry_id: str,
     _user: Dict[str, Any] = Depends(get_current_user),
 ):
+    rows = supabase.table("lubricant_sales").select("shift_id, station_id").eq("id", entry_id).limit(1).execute().data or []
     supabase.table("lubricant_sales").delete().eq("id", entry_id).execute()
+    if rows and rows[0].get("shift_id"):
+        refresh_draft_reconciliation_expected(rows[0]["shift_id"], rows[0].get("station_id"))
     return {"success": True}
 
 

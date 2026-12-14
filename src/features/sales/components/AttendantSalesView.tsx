@@ -2,9 +2,10 @@
 
 import * as React from "react";
 import { useSales } from "../hooks/useSales";
+import { useLubricants } from "@/features/lubricants/hooks/useLubricants";
 import { useAttendantShiftHistory } from "@/features/shifts/hooks/useAttendantShiftHistory";
 import { AttendantShiftHistorySelector } from "@/features/shifts/components/AttendantShiftHistorySelector";
-import { SalesFormData, PaymentReconciliation } from "@/types/sales";
+import { SalesFormData, PaymentReconciliation, ShiftExpectedBreakdown } from "@/types/sales";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,6 +27,7 @@ import {
   Layers,
   ShieldAlert,
   IndianRupee,
+  Droplets,
 } from "lucide-react";
 import { ROUTES } from "@/lib/constants/routes";
 import Link from "next/link";
@@ -59,6 +61,7 @@ export function AttendantSalesView() {
 
   const {
     allReconciliations,
+    getShiftExpected,
     saveSalesAndPayment,
     submitShiftReconciliation,
     isMutating,
@@ -68,12 +71,16 @@ export function AttendantSalesView() {
 
   const isLoading = shiftsLoading || salesLoading;
   const currentShift = selectedShift || activeShift;
+  const { entries: shiftLubEntries } = useLubricants(
+    currentShift ? { stationId: currentShift.stationId, shiftId: currentShift.id } : undefined
+  );
 
   const [cash, setCash] = React.useState("");
   const [upi, setUpi] = React.useState("");
   const [card, setCard] = React.useState("");
   const [other, setOther] = React.useState("");
   const [notes, setNotes] = React.useState("");
+  const [shiftExpected, setShiftExpected] = React.useState<ShiftExpectedBreakdown | null>(null);
   const [saveSuccess, setSaveSuccess] = React.useState(false);
   const [localError, setLocalError] = React.useState<string | null>(null);
   // File attachments for each payment method
@@ -82,10 +89,23 @@ export function AttendantSalesView() {
   const [cardFile, setCardFile] = React.useState<string | File | null>(null);
   const [otherFile, setOtherFile] = React.useState<string | File | null>(null);
 
-  // Existing reconciliation for this shift
+  // Existing reconciliations for this shift (primary Fuel + separate Lubricant handover)
   const existingRecon = React.useMemo<PaymentReconciliation | null>(() => {
     if (!currentShift) return null;
-    return allReconciliations.find((r) => r.shiftId === currentShift.id) || null;
+    return (
+      allReconciliations.find(
+        (r) => r.shiftId === currentShift.id && !r.id.startsWith("pr-lub-") && !r.salesRecordIds?.includes("LUBRICANTS")
+      ) || null
+    );
+  }, [allReconciliations, currentShift]);
+
+  const existingLubRecon = React.useMemo<PaymentReconciliation | null>(() => {
+    if (!currentShift) return null;
+    return (
+      allReconciliations.find(
+        (r) => r.shiftId === currentShift.id && (r.id.startsWith("pr-lub-") || r.salesRecordIds?.includes("LUBRICANTS"))
+      ) || null
+    );
   }, [allReconciliations, currentShift]);
 
   // Sync form data from existing reconciliation or reset when shift changes
@@ -110,6 +130,19 @@ export function AttendantSalesView() {
       }
     });
   }, [existingRecon, currentShift?.id]);
+
+  React.useEffect(() => {
+    if (!currentShift) return;
+    let cancelled = false;
+    getShiftExpected(currentShift.id, currentShift.stationId)
+      .then((res) => {
+        if (!cancelled) setShiftExpected(res);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [getShiftExpected, currentShift, shiftLubEntries, existingRecon]);
 
   if (isLoading) {
     return (
@@ -179,12 +212,10 @@ export function AttendantSalesView() {
   }
 
   const isReturned = existingRecon?.status === "Returned";
-  const isSubmitted =
-    existingRecon &&
-    (existingRecon.status === "Submitted" ||
-      existingRecon.status === "Under Reconciliation" ||
-      existingRecon.status === "Reconciled");
-  const isReadOnly = isHistorical || (!!isSubmitted && !isReturned);
+  const isLocked =
+    existingRecon?.status === "Under Reconciliation" ||
+    existingRecon?.status === "Reconciled";
+  const isReadOnly = isHistorical || isLocked;
 
   const numCash = parseFloat(cash) || 0;
   const numUpi = parseFloat(upi) || 0;
@@ -192,8 +223,17 @@ export function AttendantSalesView() {
   const numOther = parseFloat(other) || 0;
   const totalRecorded = numCash + numUpi + numCard + numOther;
 
-  const expectedAmount = existingRecon?.expectedAmount || 0;
-  const variance = expectedAmount > 0 ? totalRecorded - expectedAmount : 0;
+  const lubEntriesTotal = Number(
+    shiftLubEntries.reduce((s, e) => s + e.totalAmount, 0).toFixed(2)
+  );
+  const fuelExpected = shiftExpected?.fuelExpected ?? 0;
+  const lubricantsExpected = Math.max(shiftExpected?.lubricantsExpected ?? 0, lubEntriesTotal);
+  const lubCollectedSeparate = existingLubRecon?.recordedAmount ?? 0;
+  const totalCombinedCollected = Number((totalRecorded + lubCollectedSeparate).toFixed(2));
+  const computedExpected = Number((fuelExpected + lubricantsExpected).toFixed(2));
+  const expectedAmount =
+    computedExpected > 0 ? computedExpected : existingRecon?.expectedAmount || 0;
+  const variance = expectedAmount > 0 ? totalCombinedCollected - expectedAmount : 0;
 
   const handleSave = async (submit: boolean) => {
     if (isHistorical) return;
@@ -213,6 +253,7 @@ export function AttendantSalesView() {
       const payload: SalesFormData = {
         stationId: currentShift.stationId,
         shiftId: currentShift.id,
+        expectedAmount,
         cashAmount: numCash,
         upiAmount: numUpi,
         cardAmount: numCard,
@@ -309,38 +350,50 @@ export function AttendantSalesView() {
       )}
 
       {/* Existing status */}
-      {existingRecon && (
+      {(existingRecon || existingLubRecon) && (
         <Card className="border-border shadow-sm">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium">Reconciliation Status</span>
-              {/* @ts-expect-error StatusBadge accepts BunkOSStatus */}
-              <StatusBadge status={existingRecon.status} size="sm" />
-            </div>
-            <div className="grid grid-cols-3 gap-2 text-xs">
-              <div>
-                <p className="text-muted-foreground">Expected</p>
-                <p className="font-mono font-bold">{formatCurrency(existingRecon.expectedAmount)}</p>
-              </div>
-              <div>
-                <p className="text-muted-foreground">Collected</p>
-                <p className="font-mono font-bold">{formatCurrency(existingRecon.recordedAmount)}</p>
-              </div>
-              <div>
-                <p className="text-muted-foreground">Variance</p>
-                <p
-                  className={`font-mono font-bold ${
-                    Math.abs(existingRecon.variance) > 0.01
-                      ? existingRecon.variance < 0
-                        ? "text-rose-600"
-                        : "text-amber-600"
-                      : "text-emerald-600"
-                  }`}
-                >
-                  {formatCurrency(existingRecon.variance)}
-                </p>
-              </div>
-            </div>
+          <CardContent className="p-4 space-y-3">
+            {[
+              existingRecon ? { key: "fuel", label: "Fuel & Shift Reconciliation", rec: existingRecon, isLub: false } : null,
+              existingLubRecon ? { key: "lub", label: "Lubricants Collection", rec: existingLubRecon, isLub: true } : null,
+            ]
+              .filter((item): item is NonNullable<typeof item> => item !== null)
+              .map((item, idx) => (
+                <div key={item.key} className={idx > 0 ? "border-t pt-3" : ""}>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className={`${item.isLub ? "text-xs" : "text-sm"} font-medium flex items-center gap-1.5`}>
+                      {item.isLub && <Droplets className="h-3.5 w-3.5 text-amber-600" />}
+                      {item.label}
+                    </span>
+                    {/* @ts-expect-error StatusBadge accepts BunkOSStatus */}
+                    <StatusBadge status={item.rec.status} size="sm" />
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-xs">
+                    <div>
+                      <p className="text-muted-foreground">Expected</p>
+                      <p className="font-mono font-bold">{formatCurrency(item.rec.expectedAmount)}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">Collected</p>
+                      <p className="font-mono font-bold">{formatCurrency(item.rec.recordedAmount)}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">Variance</p>
+                      <p
+                        className={`font-mono font-bold ${
+                          Math.abs(item.rec.variance) > 0.01
+                            ? item.rec.variance < 0
+                              ? "text-rose-600"
+                              : "text-amber-600"
+                            : "text-emerald-600"
+                        }`}
+                      >
+                        {formatCurrency(item.rec.variance)}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
           </CardContent>
         </Card>
       )}
@@ -492,14 +545,38 @@ export function AttendantSalesView() {
               {/* Live totals */}
               <div className="rounded-md bg-muted/40 p-3 space-y-2 border text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Total Recorded:</span>
+                  <span className="text-muted-foreground">Fuel Collection Recorded:</span>
                   <span className="font-mono font-bold text-foreground">{formatCurrency(totalRecorded)}</span>
+                </div>
+                {lubCollectedSeparate > 0 && (
+                  <div className="flex items-center justify-between text-muted-foreground">
+                    <span>Lubricants Collected (Separate):</span>
+                    <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+                      +{formatCurrency(lubCollectedSeparate)}
+                    </span>
+                  </div>
+                )}
+                <div className="flex items-center justify-between text-muted-foreground">
+                  <span>Fuel Sales Expected:</span>
+                  <span className="font-mono">{formatCurrency(fuelExpected)}</span>
+                </div>
+                <div className="flex items-center justify-between text-muted-foreground">
+                  <span className="flex items-center gap-1">
+                    <Droplets className="h-3 w-3 text-primary" />
+                    Lubricant Sales ({shiftLubEntries.length} items):
+                    <Link href={`${ROUTES.ATTENDANT.METER_READINGS}?work=lubricants`} className="text-primary hover:underline ml-1">
+                      Edit →
+                    </Link>
+                  </span>
+                  <span className="font-mono text-emerald-700 dark:text-emerald-400">
+                    {formatCurrency(lubricantsExpected)}
+                  </span>
                 </div>
                 {expectedAmount > 0 && (
                   <>
-                    <div className="flex items-center justify-between text-muted-foreground">
-                      <span>Expected from Dispensing:</span>
-                      <span className="font-mono">{formatCurrency(expectedAmount)}</span>
+                    <div className="flex items-center justify-between border-t pt-1 font-medium text-foreground">
+                      <span>Total Expected (Fuel + Lubs):</span>
+                      <span className="font-mono font-semibold">{formatCurrency(expectedAmount)}</span>
                     </div>
                     <div className="flex items-center justify-between pt-1 border-t font-semibold">
                       <span>Variance:</span>

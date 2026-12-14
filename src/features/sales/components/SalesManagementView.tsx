@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   PaymentReconciliation,
   SalesFormData,
+  ShiftReconciliationGroup,
 } from "@/types/sales";
 import { UserRole } from "@/types/common";
 import { useSales } from "../hooks/useSales";
@@ -28,7 +29,7 @@ interface SalesManagementViewProps {
 export function SalesManagementView({ forcedRole }: SalesManagementViewProps) {
   const {
     sales,
-    reconciliations,
+    shiftGroups,
     stations,
     shifts,
     allShifts,
@@ -47,6 +48,8 @@ export function SalesManagementView({ forcedRole }: SalesManagementViewProps) {
     setShiftFilter,
     statusFilter,
     setStatusFilter,
+    fuelTypeFilter,
+    setFuelTypeFilter,
     dateFilter,
     setDateFilter,
     sortField,
@@ -54,8 +57,8 @@ export function SalesManagementView({ forcedRole }: SalesManagementViewProps) {
     handleSort,
     refetch,
     saveSalesAndPayment,
-    reconcileShift,
-    returnReconciliation,
+    reconcileShiftRecords,
+    returnReconciliationRecords,
     role: detectedRole,
   } = useSales();
 
@@ -64,8 +67,15 @@ export function SalesManagementView({ forcedRole }: SalesManagementViewProps) {
   // Dialog & Sheet States
   const [formOpen, setFormOpen] = React.useState(false);
   const [editingReconciliation, setEditingReconciliation] = React.useState<PaymentReconciliation | null>(null);
-  const [viewingReconciliation, setViewingReconciliation] = React.useState<PaymentReconciliation | null>(null);
-  const [reconcileModalRec, setReconcileModalRec] = React.useState<PaymentReconciliation | null>(null);
+  const [viewingGroup, setViewingGroup] = React.useState<ShiftReconciliationGroup | null>(null);
+  const [reconcileModalGroup, setReconcileModalGroup] = React.useState<ShiftReconciliationGroup | null>(null);
+
+  const resolvedViewingGroup = viewingGroup
+    ? shiftGroups.find((g) => g.shiftId === viewingGroup.shiftId) || viewingGroup
+    : null;
+  const resolvedReconcileGroup = reconcileModalGroup
+    ? shiftGroups.find((g) => g.shiftId === reconcileModalGroup.shiftId) || reconcileModalGroup
+    : null;
 
   // Handlers
   const handleOpenAddForm = () => {
@@ -78,24 +88,16 @@ export function SalesManagementView({ forcedRole }: SalesManagementViewProps) {
     setFormOpen(true);
   };
 
-  const handleViewDetails = (rec: PaymentReconciliation) => {
-    setViewingReconciliation(rec);
+  const handleViewDetails = (group: ShiftReconciliationGroup) => {
+    setViewingGroup(group);
   };
 
-  const handleOpenReconciliation = (rec: PaymentReconciliation) => {
-    setReconcileModalRec(rec);
+  const handleOpenReconciliation = (group: ShiftReconciliationGroup) => {
+    setReconcileModalGroup(group);
   };
 
   const handleSaveForm = async (data: SalesFormData) => {
     await saveSalesAndPayment(data);
-  };
-
-  const handleReconcileShift = async (shiftId: string, notes?: string) => {
-    await reconcileShift(shiftId, notes);
-  };
-
-  const handleReturnReconciliation = async (shiftId: string, reason: string) => {
-    await returnReconciliation(shiftId, reason);
   };
 
   const isAttendant = role === "PUMP_OPERATOR";
@@ -154,6 +156,8 @@ export function SalesManagementView({ forcedRole }: SalesManagementViewProps) {
         onSearchChange={setSearchQuery}
         statusFilter={statusFilter}
         onStatusFilterChange={setStatusFilter}
+        categoryFilter={fuelTypeFilter}
+        onCategoryFilterChange={setFuelTypeFilter}
         stationFilter={stationFilter}
         onStationFilterChange={setStationFilter}
         shiftFilter={shiftFilter}
@@ -175,12 +179,13 @@ export function SalesManagementView({ forcedRole }: SalesManagementViewProps) {
           <Skeleton className="h-20 w-full" />
           <Skeleton className="h-20 w-full" />
         </div>
-      ) : reconciliations.length === 0 ? (
+      ) : shiftGroups.length === 0 ? (
         <div className="rounded-lg border bg-card p-6">
           {searchQuery ||
           stationFilter !== "ALL" ||
           shiftFilter !== "ALL" ||
           statusFilter !== "ALL" ||
+          fuelTypeFilter !== "ALL" ||
           dateFilter ? (
             <EmptyState
               icon={SearchX}
@@ -192,6 +197,7 @@ export function SalesManagementView({ forcedRole }: SalesManagementViewProps) {
                 setStationFilter("ALL");
                 setShiftFilter("ALL");
                 setStatusFilter("ALL");
+                setFuelTypeFilter("ALL");
                 setDateFilter("");
               }}
             />
@@ -214,7 +220,7 @@ export function SalesManagementView({ forcedRole }: SalesManagementViewProps) {
           {/* Desktop & Tablet Table */}
           <div className="hidden md:block">
             <SalesTable
-              reconciliations={reconciliations}
+              shiftGroups={shiftGroups}
               sortField={sortField}
               sortDirection={sortDirection}
               onSort={handleSort}
@@ -230,7 +236,7 @@ export function SalesManagementView({ forcedRole }: SalesManagementViewProps) {
 
           {/* Mobile Card List */}
           <SalesMobileCardList
-            reconciliations={reconciliations}
+            shiftGroups={shiftGroups}
             stationMap={stationMap}
             shiftMap={shiftMap}
             userMap={userMap}
@@ -254,11 +260,11 @@ export function SalesManagementView({ forcedRole }: SalesManagementViewProps) {
 
       {/* Slide-over Details Sheet */}
       <SalesDetailsSheet
-        open={!!viewingReconciliation}
+        open={!!resolvedViewingGroup}
         onOpenChange={(open) => {
-          if (!open) setViewingReconciliation(null);
+          if (!open) setViewingGroup(null);
         }}
-        reconciliation={viewingReconciliation}
+        group={resolvedViewingGroup}
         shiftSales={sales}
         stationMap={stationMap}
         shiftMap={shiftMap}
@@ -270,16 +276,16 @@ export function SalesManagementView({ forcedRole }: SalesManagementViewProps) {
 
       {/* Manager Reconciliation Review Dialog */}
       <ReconciliationDialog
-        open={!!reconcileModalRec}
+        open={!!resolvedReconcileGroup}
         onOpenChange={(open) => {
-          if (!open) setReconcileModalRec(null);
+          if (!open) setReconcileModalGroup(null);
         }}
-        reconciliation={reconcileModalRec}
+        group={resolvedReconcileGroup}
         stationMap={stationMap}
         shiftMap={shiftMap}
         userMap={userMap}
-        onReconcile={handleReconcileShift}
-        onReturn={handleReturnReconciliation}
+        onReconcileBatch={reconcileShiftRecords}
+        onReturnBatch={returnReconciliationRecords}
       />
     </div>
   );

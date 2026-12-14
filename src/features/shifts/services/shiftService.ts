@@ -1,6 +1,5 @@
 import { Shift, ShiftFormData, ShiftFilter, ShiftSummaryMetrics } from "@/types/shift";
-
-const API = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
+import { apiFetch } from "@/lib/api/client";
 
 export interface IShiftService {
   getShifts(filter?: ShiftFilter): Promise<Shift[]>;
@@ -41,12 +40,7 @@ function toShift(row: Record<string, unknown>): Shift {
 }
 
 async function api(path: string, options?: RequestInit) {
-  const res = await fetch(`${API}${path}`, {
-    headers: { "Content-Type": "application/json" },
-    ...options,
-  });
-  if (!res.ok) throw new Error(`API error: ${res.status}`);
-  return res.json();
+  return apiFetch<any>(path, options);
 }
 
 class FastAPIShiftService implements IShiftService {

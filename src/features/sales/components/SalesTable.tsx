@@ -29,9 +29,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { ReconciliationStatusBadge } from "./ReconciliationStatusBadge";
+import {
+  ReconciliationStatusBadge,
+  ShiftStreamPills,
+} from "./ReconciliationStatusBadge";
 import {
   PaymentReconciliation,
+  ShiftReconciliationGroup,
   SalesSortField,
   SalesSortDirection,
 } from "@/types/sales";
@@ -41,21 +45,21 @@ import { ManagedUser } from "@/types/user";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 interface SalesTableProps {
-  reconciliations: PaymentReconciliation[];
+  shiftGroups: ShiftReconciliationGroup[];
   sortField: SalesSortField;
   sortDirection: SalesSortDirection;
   onSort: (field: SalesSortField) => void;
   stationMap: Map<string, FuelStation>;
   shiftMap: Map<string, Shift>;
   userMap: Map<string, ManagedUser>;
-  onViewDetails: (reconciliation: PaymentReconciliation) => void;
-  onOpenReconciliation?: (reconciliation: PaymentReconciliation) => void;
+  onViewDetails: (group: ShiftReconciliationGroup) => void;
+  onOpenReconciliation?: (group: ShiftReconciliationGroup) => void;
   onEditSales?: (reconciliation: PaymentReconciliation) => void;
   userRole?: string | null;
 }
 
 export function SalesTable({
-  reconciliations,
+  shiftGroups,
   sortField,
   sortDirection,
   onSort,
@@ -164,73 +168,98 @@ export function SalesTable({
           </TableHeader>
 
           <TableBody>
-            {reconciliations.map((rec) => {
-              const station = stationMap.get(rec.stationId);
-              const shift = shiftMap.get(rec.shiftId);
-              const recorder = userMap.get(rec.recordedBy);
+            {shiftGroups.map((group) => {
+              const station = stationMap.get(group.stationId);
+              const shift = shiftMap.get(group.shiftId);
+              const uniqueAttendants = Array.from(
+                new Set(group.records.map((r) => userMap.get(r.recordedBy)?.name || r.recordedBy))
+              );
 
-              const hasVariance = Math.abs(rec.variance) > 0.01;
-              const isShortage = rec.variance < -0.01;
+              const hasVariance = Math.abs(group.variance) > 0.01;
+              const isShortage = group.variance < -0.01;
 
-              const canReconcile =
-                isManager &&
-                (rec.status === "Submitted" || rec.status === "Under Reconciliation");
-              const canEdit =
-                isAttendant && (rec.status === "Draft" || rec.status === "Returned");
+              const pendingRecs = group.records.filter(
+                (r) => r.status === "Submitted" || r.status === "Under Reconciliation"
+              );
+              const editableRecs = group.records.filter(
+                (r) => r.status === "Draft" || r.status === "Returned"
+              );
+              const canReconcile = isManager && pendingRecs.length > 0;
+              const canEdit = isAttendant && editableRecs.length > 0;
+              const returnReasons = group.records
+                .filter((r) => r.status === "Returned" && r.returnReason)
+                .map((r) => r.returnReason);
 
               return (
                 <TableRow
-                  key={rec.id}
+                  key={group.shiftId}
                   className="hover:bg-muted/40 cursor-pointer transition-colors"
-                  onClick={() => onViewDetails(rec)}
+                  onClick={() => onViewDetails(group)}
                 >
                   {/* Shift & Station */}
-                  <TableCell className="font-medium" onClick={(e) => e.stopPropagation()}>
-                    <div className="flex flex-col gap-0.5">
-                      <div className="flex items-center gap-1.5">
+                  <TableCell className="font-medium">
+                    <div className="flex flex-col gap-1">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         <Scale className="h-3.5 w-3.5 text-primary shrink-0" />
                         <span className="font-mono font-bold text-xs text-primary">
-                          {shift?.shiftCode || rec.shiftId}
+                          {shift?.shiftCode || group.shiftId}
                         </span>
-                        {shift?.name && (
-                          <span className="text-xs text-muted-foreground">({shift.name})</span>
+                        {shift?.shiftDate && (
+                          <span className="text-[10px] font-mono text-muted-foreground">
+                            • {shift.shiftDate}
+                          </span>
                         )}
+                      </div>
+                      <div className="pl-5">
+                        <ShiftStreamPills fuelRec={group.fuelRec} lubricantsRec={group.lubricantsRec} />
                       </div>
                       <div className="flex items-center gap-1.5 text-xs text-muted-foreground pl-5">
                         <Building2 className="h-3 w-3 shrink-0" />
-                        <span className="truncate max-w-[150px]">
-                          {station?.name || rec.stationId}
+                        <span className="truncate max-w-[160px]">
+                          {station?.name || group.stationId}
                         </span>
                       </div>
                     </div>
                   </TableCell>
 
                   {/* Attendant */}
-                  <TableCell onClick={(e) => e.stopPropagation()}>
+                  <TableCell>
                     <div className="flex items-center gap-1.5 text-xs text-foreground font-medium">
                       <User className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                      <span className="truncate max-w-[140px]">
-                        {recorder?.name || rec.recordedBy}
+                      <span className="truncate max-w-[150px]" title={uniqueAttendants.join(", ")}>
+                        {uniqueAttendants.join(", ")}
                       </span>
                     </div>
                   </TableCell>
 
                   {/* Expected Sales */}
-                  <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                  <TableCell className="text-right">
                     <div className="font-mono font-bold text-sm text-foreground">
-                      {formatCurrency(rec.expectedAmount)}
+                      {formatCurrency(group.expectedAmount)}
                     </div>
+                    {group.fuelRec && group.lubricantsRec && (
+                      <div className="text-[10px] font-mono text-muted-foreground">
+                        F: {formatCurrency(group.fuelRec.expectedAmount)} • L:{" "}
+                        {formatCurrency(group.lubricantsRec.expectedAmount)}
+                      </div>
+                    )}
                   </TableCell>
 
                   {/* Recorded Collections */}
-                  <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                  <TableCell className="text-right">
                     <div className="font-mono font-bold text-sm text-foreground">
-                      {formatCurrency(rec.recordedAmount)}
+                      {formatCurrency(group.recordedAmount)}
                     </div>
+                    {group.fuelRec && group.lubricantsRec && (
+                      <div className="text-[10px] font-mono text-muted-foreground">
+                        F: {formatCurrency(group.fuelRec.recordedAmount)} • L:{" "}
+                        {formatCurrency(group.lubricantsRec.recordedAmount)}
+                      </div>
+                    )}
                   </TableCell>
 
                   {/* Variance */}
-                  <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                  <TableCell className="text-right">
                     <span
                       className={`font-mono font-bold text-xs px-2 py-0.5 rounded-full inline-block ${
                         hasVariance
@@ -240,17 +269,20 @@ export function SalesTable({
                           : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                       }`}
                     >
-                      {formatCurrency(rec.variance)}
+                      {formatCurrency(group.variance)}
                     </span>
                   </TableCell>
 
                   {/* Status */}
-                  <TableCell onClick={(e) => e.stopPropagation()}>
+                  <TableCell>
                     <div className="flex flex-col gap-1">
-                      <ReconciliationStatusBadge status={rec.status} />
-                      {rec.status === "Returned" && rec.returnReason && (
-                        <span className="text-[10px] text-destructive truncate max-w-[140px]" title={rec.returnReason}>
-                          Reason: {rec.returnReason}
+                      <ReconciliationStatusBadge status={group.aggregateStatus} />
+                      {returnReasons.length > 0 && (
+                        <span
+                          className="text-[10px] text-destructive truncate max-w-[150px]"
+                          title={returnReasons.join(" | ")}
+                        >
+                          Reason: {returnReasons[0]}
                         </span>
                       )}
                     </div>
@@ -264,29 +296,29 @@ export function SalesTable({
                           variant="ghost"
                           size="icon"
                           className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                          aria-label={`Actions for shift reconciliation ${rec.id}`}
+                          aria-label={`Actions for shift reconciliation ${group.shiftId}`}
                         >
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-52">
-                        <DropdownMenuItem onClick={() => onViewDetails(rec)}>
+                      <DropdownMenuContent align="end" className="w-56">
+                        <DropdownMenuItem onClick={() => onViewDetails(group)}>
                           <Eye className="mr-2 h-4 w-4 text-muted-foreground" />
-                          View Details & Breakdown
+                          View Shift Breakdown
                         </DropdownMenuItem>
 
-                        {canEdit && onEditSales && (
-                          <DropdownMenuItem onClick={() => onEditSales(rec)}>
+                        {canEdit && onEditSales && editableRecs.map((rec) => (
+                          <DropdownMenuItem key={rec.id} onClick={() => onEditSales(rec)}>
                             <Edit3 className="mr-2 h-4 w-4 text-primary" />
-                            Edit / Resubmit Collections
+                            Edit {rec.id.startsWith("pr-lub-") ? "Lubricants" : "Fuel"} Collections
                           </DropdownMenuItem>
-                        )}
+                        ))}
 
                         {canReconcile && onOpenReconciliation && (
                           <>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
-                              onClick={() => onOpenReconciliation(rec)}
+                              onClick={() => onOpenReconciliation(group)}
                               className="text-emerald-600 dark:text-emerald-400 font-medium"
                             >
                               <CheckCircle2 className="mr-2 h-4 w-4" />

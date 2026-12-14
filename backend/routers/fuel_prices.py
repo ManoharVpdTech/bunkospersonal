@@ -1,9 +1,22 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException
 from typing import Optional
 from datetime import datetime
+from auth_utils import get_current_user
 from database import supabase
 
-router = APIRouter(prefix="/fuel-prices", tags=["fuel-prices"])
+router = APIRouter(
+    prefix="/fuel-prices",
+    tags=["fuel-prices"],
+    dependencies=[Depends(get_current_user)],
+)
+
+
+def _get_fuel_price_or_404(price_id: str) -> dict:
+    """Fetch a fuel price row by ID or raise 404 when absent."""
+    rows = supabase.table("fuel_prices").select("*").eq("id", price_id).limit(1).execute().data or []
+    if not rows:
+        raise HTTPException(status_code=404, detail="Fuel price not found")
+    return rows[0]
 
 
 @router.get("")
@@ -25,9 +38,7 @@ def get_revisions(stationId: Optional[str] = None):
 @router.put("/{price_id}")
 def update_fuel_price(price_id: str, body: dict):
     now = datetime.utcnow().isoformat()
-    existing = supabase.table("fuel_prices").select("*").eq("id", price_id).single().execute().data
-    if not existing:
-        return None
+    existing = _get_fuel_price_or_404(price_id)
 
     old_price = float(existing["current_price"])
     new_price = float(body["newPrice"])
@@ -61,4 +72,4 @@ def update_fuel_price(price_id: str, body: dict):
     }
     supabase.table("fuel_price_revisions").insert(revision).execute()
 
-    return supabase.table("fuel_prices").select("*").eq("id", price_id).single().execute().data
+    return _get_fuel_price_or_404(price_id)

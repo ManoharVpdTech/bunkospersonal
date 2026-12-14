@@ -12,25 +12,28 @@ import {
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ReconciliationStatusBadge } from "./ReconciliationStatusBadge";
-import { PaymentReconciliation } from "@/types/sales";
+import {
+  ReconciliationStatusBadge,
+  ShiftStreamPills,
+} from "./ReconciliationStatusBadge";
+import { PaymentReconciliation, ShiftReconciliationGroup } from "@/types/sales";
 import { FuelStation } from "@/types/station";
 import { Shift } from "@/types/shift";
 import { ManagedUser } from "@/types/user";
 
 interface SalesMobileCardListProps {
-  reconciliations: PaymentReconciliation[];
+  shiftGroups: ShiftReconciliationGroup[];
   stationMap: Map<string, FuelStation>;
   shiftMap: Map<string, Shift>;
   userMap: Map<string, ManagedUser>;
-  onViewDetails: (reconciliation: PaymentReconciliation) => void;
-  onOpenReconciliation?: (reconciliation: PaymentReconciliation) => void;
+  onViewDetails: (group: ShiftReconciliationGroup) => void;
+  onOpenReconciliation?: (group: ShiftReconciliationGroup) => void;
   onEditSales?: (reconciliation: PaymentReconciliation) => void;
   userRole?: string | null;
 }
 
 export function SalesMobileCardList({
-  reconciliations,
+  shiftGroups,
   stationMap,
   shiftMap,
   userMap,
@@ -53,25 +56,33 @@ export function SalesMobileCardList({
 
   return (
     <div className="space-y-3 md:hidden">
-      {reconciliations.map((rec) => {
-        const station = stationMap.get(rec.stationId);
-        const shift = shiftMap.get(rec.shiftId);
-        const recorder = userMap.get(rec.recordedBy);
+      {shiftGroups.map((group) => {
+        const station = stationMap.get(group.stationId);
+        const shift = shiftMap.get(group.shiftId);
+        const uniqueAttendants = Array.from(
+          new Set(group.records.map((r) => userMap.get(r.recordedBy)?.name || r.recordedBy))
+        );
 
-        const hasVariance = Math.abs(rec.variance) > 0.01;
-        const isShortage = rec.variance < -0.01;
+        const hasVariance = Math.abs(group.variance) > 0.01;
+        const isShortage = group.variance < -0.01;
 
-        const canReconcile =
-          isManager &&
-          (rec.status === "Submitted" || rec.status === "Under Reconciliation");
-        const canEdit =
-          isAttendant && (rec.status === "Draft" || rec.status === "Returned");
+        const pendingRecs = group.records.filter(
+          (r) => r.status === "Submitted" || r.status === "Under Reconciliation"
+        );
+        const editableRecs = group.records.filter(
+          (r) => r.status === "Draft" || r.status === "Returned"
+        );
+        const canReconcile = isManager && pendingRecs.length > 0;
+        const canEdit = isAttendant && editableRecs.length > 0;
+        const returnReasons = group.records
+          .filter((r) => r.status === "Returned" && r.returnReason)
+          .map((r) => r.returnReason);
 
         return (
           <Card
-            key={rec.id}
+            key={group.shiftId}
             className="overflow-hidden border shadow-sm transition-all hover:border-primary/50"
-            onClick={() => onViewDetails(rec)}
+            onClick={() => onViewDetails(group)}
           >
             <CardContent className="p-4 space-y-3">
               {/* Header: Shift & Status */}
@@ -80,16 +91,19 @@ export function SalesMobileCardList({
                   <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
                     <Scale className="h-5 w-5" />
                   </div>
-                  <div>
-                    <h4 className="font-semibold text-sm text-foreground leading-tight">
-                      {shift?.shiftCode || rec.shiftId}
-                    </h4>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <h4 className="font-semibold text-sm text-foreground leading-tight">
+                        {shift?.shiftCode || group.shiftId}
+                      </h4>
+                    </div>
+                    <ShiftStreamPills fuelRec={group.fuelRec} lubricantsRec={group.lubricantsRec} />
                     <p className="text-[11px] text-muted-foreground">
-                      {station?.name || rec.stationId}
+                      {station?.name || group.stationId}
                     </p>
                   </div>
                 </div>
-                <ReconciliationStatusBadge status={rec.status} />
+                <ReconciliationStatusBadge status={group.aggregateStatus} />
               </div>
 
               {/* Financial Summary Card */}
@@ -97,13 +111,13 @@ export function SalesMobileCardList({
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">Expected Sales:</span>
                   <span className="font-mono font-bold text-foreground">
-                    {formatCurrency(rec.expectedAmount)}
+                    {formatCurrency(group.expectedAmount)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">Recorded Collections:</span>
                   <span className="font-mono font-bold text-foreground">
-                    {formatCurrency(rec.recordedAmount)}
+                    {formatCurrency(group.recordedAmount)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs pt-1.5 border-t border-border/50">
@@ -117,18 +131,18 @@ export function SalesMobileCardList({
                         : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                     }`}
                   >
-                    {formatCurrency(rec.variance)}
+                    {formatCurrency(group.variance)}
                   </span>
                 </div>
               </div>
 
               {/* Return Reason Banner */}
-              {rec.status === "Returned" && rec.returnReason && (
+              {returnReasons.length > 0 && (
                 <div className="flex items-start gap-2 rounded-md bg-destructive/10 p-2.5 text-xs text-destructive">
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
                     <p className="font-semibold text-[11px]">Returned for Correction:</p>
-                    <p className="text-destructive/90">{rec.returnReason}</p>
+                    <p className="text-destructive/90">{returnReasons.join(" | ")}</p>
                   </div>
                 </div>
               )}
@@ -137,11 +151,11 @@ export function SalesMobileCardList({
               <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground pt-1 border-t border-border/50">
                 <div className="flex items-center gap-1.5 truncate">
                   <User className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{recorder?.name || rec.recordedBy}</span>
+                  <span className="truncate">{uniqueAttendants.join(", ")}</span>
                 </div>
                 <div className="flex items-center gap-1.5 truncate">
                   <Clock className="h-3.5 w-3.5 shrink-0" />
-                  <span>{new Date(rec.createdAt).toLocaleDateString("en-IN")}</span>
+                  <span>{new Date(group.createdAt).toLocaleDateString("en-IN")}</span>
                 </div>
               </div>
 
@@ -154,18 +168,18 @@ export function SalesMobileCardList({
                   variant="outline"
                   size="sm"
                   className="h-8 text-xs gap-1.5"
-                  onClick={() => onViewDetails(rec)}
+                  onClick={() => onViewDetails(group)}
                 >
                   <Eye className="h-3.5 w-3.5" />
                   Details
                 </Button>
 
-                {canEdit && onEditSales && (
+                {canEdit && onEditSales && editableRecs[0] && (
                   <Button
                     variant="default"
                     size="sm"
                     className="h-8 text-xs gap-1.5 bg-primary hover:bg-primary/90"
-                    onClick={() => onEditSales(rec)}
+                    onClick={() => onEditSales(editableRecs[0])}
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                     Edit
@@ -177,7 +191,7 @@ export function SalesMobileCardList({
                     variant="default"
                     size="sm"
                     className="h-8 text-xs gap-1 bg-emerald-600 hover:bg-emerald-700 text-white"
-                    onClick={() => onOpenReconciliation(rec)}
+                    onClick={() => onOpenReconciliation(group)}
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     Reconcile

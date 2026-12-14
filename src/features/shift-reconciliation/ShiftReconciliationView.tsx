@@ -4,6 +4,7 @@ import * as React from "react";
 import { meterReadingService } from "@/features/meter-readings/services/meterReadingService";
 import { salesService } from "@/features/sales/services/salesService";
 import { fuelPriceService } from "@/features/fuel-prices/services/fuelPriceService";
+import { lubricantService } from "@/features/lubricants/services/lubricantService";
 import { mockFuelDispensers } from "@/mocks/dispensers/dispenserMockData";
 import { mockManagedUsers } from "@/mocks/users/userMockData";
 import { shiftService } from "@/features/shifts/services/shiftService";
@@ -11,6 +12,7 @@ import { MeterReading } from "@/types/meter-reading";
 import { PaymentReconciliation } from "@/types/sales";
 import { Shift } from "@/types/shift";
 import { FuelPrice } from "@/types/fuel-price";
+import { LubricantSaleEntry } from "@/types/lubricants";
 import { formatCurrency } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -40,6 +42,9 @@ interface ShiftRow {
   attendantNames: string;
   status: string;
   nozzles: NozzleRow[];
+  fuelExpected: number;
+  lubricantRevenue: number;
+  lubricantCount: number;
   totalExpected: number;
   totalSubmitted: number;
   variance: number;
@@ -52,7 +57,8 @@ async function buildShiftRows(
   allReadings: MeterReading[],
   reconciliations: PaymentReconciliation[],
   allShifts: Shift[],
-  prices: FuelPrice[]
+  prices: FuelPrice[],
+  lubricantEntries: LubricantSaleEntry[]
 ): Promise<ShiftRow[]> {
   const shifts = allShifts.filter((s) => s.stationId === stationId);
   const dispensers = mockFuelDispensers.filter((d) => d.stationId === stationId);
@@ -62,7 +68,10 @@ async function buildShiftRows(
     .filter((s) => s.status !== "Scheduled" && s.status !== "Cancelled")
     .map((shift) => {
       const shiftReadings = allReadings.filter((r) => r.shiftId === shift.id);
-      const reconciliation = reconciliations.find((r) => r.shiftId === shift.id);
+      const shiftReconciliations = reconciliations.filter((r) => r.shiftId === shift.id);
+      const reconciliation =
+        shiftReconciliations.find((r) => !r.id.startsWith("pr-lub-") && !r.salesRecordIds?.includes("LUBRICANTS")) ||
+        shiftReconciliations[0];
       const attendantNames = shift.attendantIds.map((id) => userMap[id] || id).join(", ");
 
       const nozzleRows: NozzleRow[] = [];
@@ -100,11 +109,16 @@ async function buildShiftRows(
         });
       });
 
-      const totalExpected = nozzleRows.reduce((s, n) => s + (n.expectedAmount ?? 0), 0);
-      const totalSubmitted = reconciliation?.recordedAmount ?? 0;
+      const fuelExpected = nozzleRows.reduce((s, n) => s + (n.expectedAmount ?? 0), 0);
+      const shiftLubs = lubricantEntries.filter((l) => l.shiftId === shift.id);
+      const lubricantRevenue = shiftLubs.reduce((s, l) => s + l.totalAmount, 0);
+      const totalExpected = Number((fuelExpected + lubricantRevenue).toFixed(2));
+      const totalSubmitted = Number(
+        shiftReconciliations.reduce((s, r) => s + r.recordedAmount, 0).toFixed(2)
+      );
       const variance = totalSubmitted - totalExpected;
       const hasException =
-        reconciliation !== undefined && Math.abs(variance) > EXCEPTION_THRESHOLD;
+        shiftReconciliations.length > 0 && Math.abs(variance) > EXCEPTION_THRESHOLD;
 
       return {
         shiftId: shift.id,
@@ -114,6 +128,9 @@ async function buildShiftRows(
         attendantNames,
         status: shift.status,
         nozzles: nozzleRows,
+        fuelExpected,
+        lubricantRevenue,
+        lubricantCount: shiftLubs.length,
         totalExpected,
         totalSubmitted,
         variance,
@@ -136,9 +153,10 @@ export function ShiftReconciliationView({ stationId = "stn-01" }: { stationId?: 
       salesService.getReconciliations({ stationId }),
       shiftService.getShifts({ stationId }),
       fuelPriceService.getStationFuelPrices(stationId),
+      lubricantService.getEntries({ stationId }).catch(() => [] as LubricantSaleEntry[]),
     ])
-      .then(([readings, reconciliations, shifts, prices]) =>
-        buildShiftRows(stationId, readings, reconciliations, shifts, prices).then((built) => {
+      .then(([readings, reconciliations, shifts, prices, lubricantEntries]) =>
+        buildShiftRows(stationId, readings, reconciliations, shifts, prices, lubricantEntries).then((built) => {
           if (!active) return;
           setRows(built);
           setExpandedShift((prev) => prev ?? built[0]?.shiftId ?? null);
@@ -332,9 +350,25 @@ function ShiftCard({
                   ))}
                 </tbody>
                 <tfoot>
+                  <tr className="bg-muted/20 border-t border-border">
+                    <td colSpan={6} className="px-4 py-2 text-right text-xs text-muted-foreground">
+                      Fuel Meter Sales Expected:
+                    </td>
+                    <td className="px-4 py-2 text-right font-mono font-semibold text-xs">
+                      {formatCurrency(shift.fuelExpected)}
+                    </td>
+                  </tr>
+                  <tr className="bg-muted/20">
+                    <td colSpan={6} className="px-4 py-2 text-right text-xs text-muted-foreground">
+                      Lubricant Sales ({shift.lubricantCount} entries):
+                    </td>
+                    <td className="px-4 py-2 text-right font-mono font-semibold text-xs text-emerald-700 dark:text-emerald-400">
+                      {formatCurrency(shift.lubricantRevenue)}
+                    </td>
+                  </tr>
                   <tr className="bg-muted/30 border-t border-border">
                     <td colSpan={6} className="px-4 py-2.5 text-right text-xs font-semibold">
-                      Total Expected (Meter × Price):
+                      Total Expected (Fuel + Lubricants):
                     </td>
                     <td className="px-4 py-2.5 text-right font-mono font-bold text-sm">
                       {formatCurrency(shift.totalExpected)}

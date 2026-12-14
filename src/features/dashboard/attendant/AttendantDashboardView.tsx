@@ -28,6 +28,7 @@ import {
   Droplets,
   ChevronRight,
   Send,
+  Package,
 } from "lucide-react";
 import { formatCurrency, formatVolume, formatMeterReading } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants/routes";
@@ -39,18 +40,36 @@ export function AttendantDashboardView() {
   );
 
   const { data, isLoading, isRefreshing, error, refresh } = useDashboardData(fetcher);
-  const { summary: lubSummary } = useLubricants({ saleDate: getTodayDateString() });
   const { activeShift } = useAttendantShiftHistory();
+  const { summary: lubSummary } = useLubricants(
+    activeShift
+      ? { stationId: activeShift.stationId, shiftId: activeShift.id }
+      : { saleDate: getTodayDateString() }
+  );
   const { allReconciliations } = useSales();
 
-  const activeRecon = React.useMemo(() => {
-    if (!activeShift) return null;
-    return allReconciliations.find(r => r.shiftId === activeShift.id) || null;
+  const shiftRecons = React.useMemo(() => {
+    if (!activeShift) return [];
+    return allReconciliations.filter((r) => r.shiftId === activeShift.id);
   }, [allReconciliations, activeShift]);
 
-  const cashAmt = activeRecon?.paymentBreakdown.find(b => b.method === "CASH")?.amount ?? 0;
-  const upiAmt = activeRecon?.paymentBreakdown.find(b => b.method === "UPI")?.amount ?? 0;
-  const cardAmt = activeRecon?.paymentBreakdown.find(b => b.method === "CARD")?.amount ?? 0;
+  const activeRecon = React.useMemo(() => {
+    return (
+      shiftRecons.find((r) => !r.id.startsWith("pr-lub-") && !r.salesRecordIds?.includes("LUBRICANTS")) ||
+      shiftRecons[0] ||
+      null
+    );
+  }, [shiftRecons]);
+
+  const submittedRecons = shiftRecons.filter((r) => r.status !== "Draft");
+  const sumMethod = (method: string) =>
+    submittedRecons.reduce(
+      (acc, rec) => acc + (rec.paymentBreakdown.find((b) => b.method === method)?.amount ?? 0),
+      0
+    );
+  const cashAmt = sumMethod("CASH");
+  const upiAmt = sumMethod("UPI");
+  const cardAmt = sumMethod("CARD");
   const totalHandover = cashAmt + upiAmt + cardAmt;
   const reconStatus = activeRecon?.status ?? null;
 
@@ -156,12 +175,20 @@ export function AttendantDashboardView() {
               </div>
             ))}
 
-            <Button className="w-full text-xs font-semibold gap-2 mt-2" asChild>
-              <Link href={`${ROUTES.ATTENDANT.METER_READINGS}?tab=Closing`}>
-                <Gauge className="h-4 w-4" />
-                <span>Record Closing Meter Readings</span>
-              </Link>
-            </Button>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+              <Button className="w-full text-xs font-semibold gap-1.5" asChild>
+                <Link href={`${ROUTES.ATTENDANT.METER_READINGS}?tab=Closing`}>
+                  <Gauge className="h-4 w-4" />
+                  <span>Fuel Meter Readings</span>
+                </Link>
+              </Button>
+              <Button variant="outline" className="w-full text-xs font-semibold gap-1.5" asChild>
+                <Link href={`${ROUTES.ATTENDANT.METER_READINGS}?work=lubricants`}>
+                  <Package className="h-4 w-4" />
+                  <span>Lubricant Stock Work</span>
+                </Link>
+              </Button>
+            </div>
           </CardContent>
         </Card>
 
@@ -229,9 +256,17 @@ export function AttendantDashboardView() {
                     <span className="font-mono text-sm font-bold text-foreground">{formatCurrency(cardAmt)}</span>
                   </div>
                 </div>
-                <div className="p-3 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/60 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">Total Shift Revenue:</span>
-                  <span className="text-base font-bold font-mono text-emerald-800 dark:text-emerald-300">{formatCurrency(totalHandover)}</span>
+                <div className="p-3 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/60 space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">Total Shift Revenue:</span>
+                    <span className="text-base font-bold font-mono text-emerald-800 dark:text-emerald-300">{formatCurrency(totalHandover)}</span>
+                  </div>
+                  {(lubSummary?.totalRevenue ?? 0) > 0 && (
+                    <div className="flex items-center justify-between text-[11px] text-emerald-800/80 dark:text-emerald-300/80">
+                      <span>Includes Lubricant Sales ({lubSummary?.totalEntries ?? 0} entries):</span>
+                      <span className="font-mono font-semibold">{formatCurrency(lubSummary?.totalRevenue ?? 0)}</span>
+                    </div>
+                  )}
                 </div>
               </>
             ) : (
@@ -287,8 +322,8 @@ export function AttendantDashboardView() {
           </div>
 
           <Button asChild size="sm" className="text-xs font-semibold gap-1.5 shrink-0">
-            <Link href={ROUTES.ATTENDANT.LUBRICANTS}>
-              <span>Enter Lubricants Sales</span>
+            <Link href={`${ROUTES.ATTENDANT.METER_READINGS}?work=lubricants`}>
+              <span>Open Lubricants Shift Work</span>
               <ChevronRight className="h-4 w-4" />
             </Link>
           </Button>

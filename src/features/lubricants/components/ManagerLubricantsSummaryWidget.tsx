@@ -13,6 +13,7 @@ import {
   Plus,
   Pencil,
   Trash2,
+  AlertCircle,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -35,19 +36,27 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useLubricants } from "../hooks/useLubricants";
-import { formatLubricantBaseQty, formatLubricantEntryQty } from "../services/lubricantService";
+import {
+  formatLubricantBaseQty,
+  groupLubricantEntriesByShift,
+} from "../services/lubricantService";
 import { LubricantStatusBadge } from "./LubricantStatusBadge";
 import { LubricantCatalogFormDialog } from "./LubricantCatalogFormDialog";
+import { LubricantShiftDetailDialog } from "./LubricantShiftDetailDialog";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { getTodayDateString } from "@/mocks/lubricants/lubricantMockData";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ROUTES } from "@/lib/constants/routes";
 import { formatCurrency } from "@/lib/utils";
 
 interface ManagerLubricantsSummaryWidgetProps {
   stationId: string;
+  refreshTrigger?: number;
 }
 
 export function ManagerLubricantsSummaryWidget({
   stationId,
+  refreshTrigger,
 }: ManagerLubricantsSummaryWidgetProps) {
   const { user } = useAuth();
   const managerName = user?.fullName || "Station Manager";
@@ -59,23 +68,86 @@ export function ManagerLubricantsSummaryWidget({
     summary,
     isLoading,
     isMutating,
-    setFilter,
+    error,
+    refetch,
     addCatalogProduct,
     updateCatalogProduct,
     deleteCatalogProduct,
     verifyEntry,
+    returnEntry,
     verifyAllSubmitted,
   } = useLubricants({ stationId: stationId || "stn-01" });
 
   React.useEffect(() => {
-    if (stationId) {
-      setFilter((prev) => ({ ...prev, stationId }));
+    if (refreshTrigger && refreshTrigger > 0) {
+      refetch();
     }
-  }, [stationId, setFilter]);
+  }, [refreshTrigger, refetch]);
 
+  const [dateScope, setDateScope] = React.useState<"today" | "all">("today");
   const [catalogDialogOpen, setCatalogDialogOpen] = React.useState(false);
   const [editingProduct, setEditingProduct] = React.useState<LubricantProduct | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<LubricantProduct | null>(null);
+  const [selectedGroupKey, setSelectedGroupKey] = React.useState<string | null>(null);
+
+  const todayStr = React.useMemo(() => getTodayDateString(), []);
+  const todayEntries = React.useMemo(
+    () => entries.filter((e) => e.saleDate === todayStr),
+    [entries, todayStr]
+  );
+  const effectiveScope =
+    dateScope === "today" && todayEntries.length === 0 && entries.length > 0 ? "all" : dateScope;
+  const scopedEntries = effectiveScope === "today" ? todayEntries : entries;
+
+  const liveStats = React.useMemo(() => {
+    if (scopedEntries.length === 0 && summary && effectiveScope === "all") {
+      return {
+        totalRevenue: summary.totalRevenue,
+        totalOpeningQty: summary.totalOpeningQty,
+        totalClosingQty: summary.totalClosingQty,
+        totalSoldQty: summary.totalSoldQty,
+        totalLiquidMl: summary.totalLiquidMl,
+        totalGreaseGrams: summary.totalGreaseGrams,
+        totalPacketsSold: summary.totalPacketsSold,
+        pendingVerificationCount: summary.pendingVerificationCount,
+        verifiedCount: summary.verifiedCount,
+      };
+    }
+
+    let totalRevenue = 0;
+    let totalOpeningQty = 0;
+    let totalClosingQty = 0;
+    let totalSoldQty = 0;
+    let totalLiquidMl = 0;
+    let totalGreaseGrams = 0;
+    let totalPacketsSold = 0;
+    let pendingVerificationCount = 0;
+    let verifiedCount = 0;
+
+    for (const e of scopedEntries) {
+      totalRevenue += e.totalAmount;
+      totalOpeningQty += e.openingQty;
+      totalClosingQty += e.closingQty;
+      totalSoldQty += e.soldQty;
+      if (e.baseUnit === "ml") totalLiquidMl += e.totalBaseQuantity;
+      else totalGreaseGrams += e.totalBaseQuantity;
+      if (e.unitKind === "packets") totalPacketsSold += e.soldQty;
+      if (e.status === "Submitted") pendingVerificationCount += 1;
+      else if (e.status === "Verified") verifiedCount += 1;
+    }
+
+    return {
+      totalRevenue: Number(totalRevenue.toFixed(2)),
+      totalOpeningQty,
+      totalClosingQty,
+      totalSoldQty,
+      totalLiquidMl,
+      totalGreaseGrams,
+      totalPacketsSold,
+      pendingVerificationCount,
+      verifiedCount,
+    };
+  }, [scopedEntries, summary, effectiveScope]);
 
   const handleConfirmDeleteProduct = async () => {
     if (!deleteTarget) return;
@@ -94,8 +166,15 @@ export function ManagerLubricantsSummaryWidget({
     }
   };
 
-  const recentEntries = React.useMemo(() => entries.slice(0, 6), [entries]);
-  const pendingCount = summary?.pendingVerificationCount ?? 0;
+  const shiftGroups = React.useMemo(
+    () => groupLubricantEntriesByShift(scopedEntries).slice(0, 8),
+    [scopedEntries]
+  );
+  const selectedGroup = React.useMemo(
+    () => shiftGroups.find((g) => g.key === selectedGroupKey) || null,
+    [shiftGroups, selectedGroupKey]
+  );
+  const pendingCount = liveStats.pendingVerificationCount;
 
   return (
     <Card className="border-border bg-card shadow-xs">
@@ -129,6 +208,30 @@ export function ManagerLubricantsSummaryWidget({
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
+            <div className="inline-flex rounded-md border border-border overflow-hidden text-xs">
+              <button
+                type="button"
+                onClick={() => setDateScope("today")}
+                className={`px-2.5 py-1 transition-colors ${
+                  effectiveScope === "today"
+                    ? "bg-primary text-primary-foreground font-medium"
+                    : "bg-background text-muted-foreground hover:bg-muted"
+                }`}
+              >
+                Today ({todayEntries.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setDateScope("all")}
+                className={`px-2.5 py-1 border-l border-border transition-colors ${
+                  effectiveScope === "all"
+                    ? "bg-primary text-primary-foreground font-medium"
+                    : "bg-background text-muted-foreground hover:bg-muted"
+                }`}
+              >
+                All ({entries.length})
+              </button>
+            </div>
             <Button
               variant="outline"
               size="sm"
@@ -164,14 +267,24 @@ export function ManagerLubricantsSummaryWidget({
       </CardHeader>
 
       <CardContent className="p-4 pt-0 space-y-4">
-        {/* Mini KPI Strip */}
+        {error && (
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription className="text-xs">{error}</AlertDescription>
+          </Alert>
+        )}
+
+        {/* Live KPI Strip (computed directly from real DB entries) */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="rounded-lg border border-border bg-muted/20 p-3">
             <span className="text-[10px] uppercase tracking-wider text-muted-foreground block">
-              Total Lub Revenue
+              {effectiveScope === "today" ? "Today's Lub Revenue" : "Total Lub Revenue"}
             </span>
             <span className="text-base font-bold font-mono text-foreground">
-              {formatCurrency(summary?.totalRevenue ?? 0)}
+              {isLoading && entries.length === 0 ? "—" : formatCurrency(liveStats.totalRevenue)}
+            </span>
+            <span className="text-[10px] text-muted-foreground block mt-0.5">
+              {liveStats.verifiedCount} verified • {liveStats.pendingVerificationCount} pending
             </span>
           </div>
           <div className="rounded-lg border border-border bg-muted/20 p-3">
@@ -180,9 +293,12 @@ export function ManagerLubricantsSummaryWidget({
               Opening / Closing
             </span>
             <span className="text-base font-bold font-mono text-foreground">
-              {summary?.totalOpeningQty ?? 0}{" "}
+              {liveStats.totalOpeningQty}{" "}
               <span className="text-xs font-normal text-muted-foreground">/</span>{" "}
-              {summary?.totalClosingQty ?? 0}
+              {liveStats.totalClosingQty}
+            </span>
+            <span className="text-[10px] text-muted-foreground block mt-0.5">
+              Across {shiftGroups.length} shift group(s)
             </span>
           </div>
           <div className="rounded-lg border border-border bg-muted/20 p-3">
@@ -190,7 +306,10 @@ export function ManagerLubricantsSummaryWidget({
               Units Sold (Open − Close)
             </span>
             <span className="text-base font-bold font-mono text-foreground">
-              {summary?.totalSoldQty ?? 0}
+              {liveStats.totalSoldQty}
+            </span>
+            <span className="text-[10px] text-muted-foreground block mt-0.5">
+              {scopedEntries.length} product line(s)
             </span>
           </div>
           <div className="rounded-lg border border-border bg-muted/20 p-3">
@@ -199,11 +318,11 @@ export function ManagerLubricantsSummaryWidget({
               Volume / Packets
             </span>
             <span className="text-sm font-bold font-mono text-foreground block">
-              {formatLubricantBaseQty(summary?.totalLiquidMl ?? 0, "ml")}
+              {formatLubricantBaseQty(liveStats.totalLiquidMl, "ml")}
             </span>
             <span className="text-[10px] text-muted-foreground font-mono">
-              {summary?.totalPacketsSold ?? 0} Packets •{" "}
-              {formatLubricantBaseQty(summary?.totalGreaseGrams ?? 0, "g")} Grease
+              {liveStats.totalPacketsSold} Packets •{" "}
+              {formatLubricantBaseQty(liveStats.totalGreaseGrams, "g")} Grease
             </span>
           </div>
         </div>
@@ -270,10 +389,10 @@ export function ManagerLubricantsSummaryWidget({
           </div>
         </div>
 
-        {/* Recent Lubricant Readings */}
+        {/* Shift-wise & Attendant-wise Lubricant Submissions (Click to View Details & Verify) */}
         {isLoading && entries.length === 0 ? (
           <div className="h-28 bg-muted/30 animate-pulse rounded-lg" />
-        ) : recentEntries.length === 0 ? (
+        ) : shiftGroups.length === 0 ? (
           <div className="text-center py-6 border border-dashed rounded-lg text-xs text-muted-foreground">
             No lubricant readings recorded yet for this station.
           </div>
@@ -282,60 +401,63 @@ export function ManagerLubricantsSummaryWidget({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Lubricant &amp; Pack</TableHead>
+                  <TableHead>Shift &amp; Date</TableHead>
                   <TableHead>Attendant</TableHead>
-                  <TableHead className="text-center">Open / Close</TableHead>
-                  <TableHead>Sold Qty</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
+                  <TableHead className="text-center">Items / Sold</TableHead>
+                  <TableHead className="text-right">Total Sales</TableHead>
                   <TableHead className="text-center">Status</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
+                  <TableHead className="text-right">Details</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {recentEntries.map((entry) => (
-                  <TableRow key={entry.id}>
+                {shiftGroups.map((group) => (
+                  <TableRow
+                    key={group.key}
+                    onClick={() => setSelectedGroupKey(group.key)}
+                    className="cursor-pointer hover:bg-muted/40 transition-colors"
+                  >
                     <TableCell className="text-xs">
-                      <p className="font-semibold text-foreground">{entry.productName}</p>
-                      <p className="text-[10px] text-muted-foreground">
-                        {entry.category} • {entry.packLabel}
+                      <p className="font-semibold font-mono text-foreground">{group.shiftCode}</p>
+                      <p className="text-[10px] text-muted-foreground font-mono">
+                        {group.saleDate}
                       </p>
                     </TableCell>
-                    <TableCell className="text-xs">
-                      <p className="font-medium">{entry.attendantName}</p>
-                      <p className="text-[10px] text-muted-foreground font-mono">
-                        {entry.saleDate}
-                      </p>
+                    <TableCell className="text-xs font-medium text-foreground">
+                      {group.attendantName}
                     </TableCell>
                     <TableCell className="text-center font-mono text-xs">
-                      <span className="text-foreground font-medium">{entry.openingQty}</span>
-                      {" / "}
-                      <span className="text-muted-foreground">{entry.closingQty}</span>
-                    </TableCell>
-                    <TableCell className="text-xs font-mono">
-                      {formatLubricantEntryQty(entry)}
+                      <span className="font-semibold text-foreground">{group.totalItems} SKUs</span>
+                      <span className="text-muted-foreground block text-[10px]">
+                        {group.totalSoldQty} units sold
+                      </span>
                     </TableCell>
                     <TableCell className="text-right font-mono text-xs font-bold">
-                      {formatCurrency(entry.totalAmount)}
+                      {formatCurrency(group.totalRevenue)}
                     </TableCell>
                     <TableCell className="text-center">
-                      <LubricantStatusBadge status={entry.status} size="sm" />
+                      <div className="flex flex-col items-center gap-0.5">
+                        <LubricantStatusBadge status={group.overallStatus} size="sm" />
+                        {group.submittedCount > 0 && (
+                          <span className="text-[10px] text-amber-600 font-medium">
+                            {group.submittedCount} pending
+                          </span>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell className="text-right">
-                      {entry.status === "Submitted" ? (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-7 text-[11px] px-2"
-                          disabled={isMutating}
-                          onClick={() => verifyEntry(entry.id, managerName)}
-                        >
-                          Verify
-                        </Button>
-                      ) : (
-                        <Button variant="ghost" size="sm" asChild className="h-7 text-[11px] px-2">
-                          <Link href={ROUTES.MANAGER.LUBRICANTS}>Details</Link>
-                        </Button>
-                      )}
+                      <Button
+                        type="button"
+                        variant={group.submittedCount > 0 ? "outline" : "ghost"}
+                        size="sm"
+                        className="h-7 text-[11px] px-2.5 gap-1"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedGroupKey(group.key);
+                        }}
+                      >
+                        <span>{group.submittedCount > 0 ? "Review & Verify" : "View Details"}</span>
+                        <ChevronRight className="h-3 w-3" />
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -344,6 +466,20 @@ export function ManagerLubricantsSummaryWidget({
           </div>
         )}
       </CardContent>
+
+      <LubricantShiftDetailDialog
+        group={selectedGroup}
+        open={!!selectedGroup}
+        onOpenChange={(isOpen) => !isOpen && setSelectedGroupKey(null)}
+        managerName={managerName}
+        isMutating={isMutating}
+        onVerifyEntry={async (id, verifiedBy) => {
+          await verifyEntry(id, verifiedBy);
+        }}
+        onReturnEntry={async (id, reason) => {
+          await returnEntry(id, reason);
+        }}
+      />
 
       <LubricantCatalogFormDialog
         open={catalogDialogOpen}

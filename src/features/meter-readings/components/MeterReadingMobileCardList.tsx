@@ -11,10 +11,14 @@ import {
   RotateCcw,
   Edit3,
   AlertCircle,
+  ChevronDown,
+  ChevronRight,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { MeterReadingStatusBadge } from "./MeterReadingStatusBadge";
+import { groupMeterReadingsByShift } from "../services/meterReadingService";
 import { MeterReading } from "@/types/meter-reading";
 import { FuelStation } from "@/types/station";
 import { Shift } from "@/types/shift";
@@ -80,6 +84,118 @@ export function MeterReadingMobileCardList({
 
   const isManager = userRole === "STATION_MANAGER" || userRole === "DEALER_OWNER";
   const isAttendant = userRole === "PUMP_OPERATOR";
+  const [expandedShifts, setExpandedShifts] = React.useState<Record<string, boolean>>({});
+
+  if (isManager) {
+    const shiftGroups = groupMeterReadingsByShift(readings);
+    return (
+      <div className="space-y-3 md:hidden">
+        {shiftGroups.map((group) => {
+          const station = stationMap.get(group.stationId);
+          const shift = shiftMap.get(group.shiftId);
+          const isExpanded = !!expandedShifts[group.shiftId];
+          const recorders = Array.from(
+            new Set(group.recordedByIds.map((id) => userMap.get(id)?.name || id))
+          );
+
+          return (
+            <Card key={group.shiftId} className="overflow-hidden border shadow-sm">
+              <CardContent className="p-4 space-y-3">
+                <div
+                  className="flex items-start justify-between gap-2 cursor-pointer"
+                  onClick={() =>
+                    setExpandedShifts((prev) => ({ ...prev, [group.shiftId]: !prev[group.shiftId] }))
+                  }
+                >
+                  <div className="flex items-center gap-2">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
+                      {isExpanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-sm text-foreground">
+                        {shift?.shiftCode || group.shiftId}
+                      </h4>
+                      <p className="text-[11px] text-muted-foreground">
+                        {station?.name || group.stationId} • {group.nozzles.length} Nozzles
+                      </p>
+                    </div>
+                  </div>
+                  <MeterReadingStatusBadge status={group.aggregateStatus} />
+                </div>
+
+                <div className="rounded-lg bg-muted/40 p-2.5 flex items-center justify-between border text-xs">
+                  <span className="text-muted-foreground">Total Dispensed</span>
+                  <span className="font-mono font-bold text-sm">
+                    {group.pairedCount > 0 ? `${formatReadingValue(group.totalVolumeDispensed)} L` : "Pending"}
+                  </span>
+                </div>
+
+                {isExpanded && (
+                  <div className="space-y-2 border-t pt-2.5">
+                    {group.nozzles.map((pair) => {
+                      const rep = pair.closing || pair.opening || group.representative;
+                      const info = getNozzleInfo(rep);
+                      return (
+                        <div
+                          key={pair.nozzleId}
+                          className="rounded-md border bg-muted/20 p-2.5 text-xs space-y-1.5"
+                          onClick={() => onViewDetails(rep)}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-semibold">
+                              {info.dispenserName} • Nozzle {info.nozzleNumber}
+                            </span>
+                            <Badge variant="outline" className="text-[10px] font-mono">
+                              {info.fuelCode}
+                            </Badge>
+                          </div>
+                          <div className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
+                            <span>Open: {pair.opening ? formatReadingValue(pair.opening.readingValue) : "—"}</span>
+                            <span>Close: {pair.closing ? formatReadingValue(pair.closing.readingValue) : "Pending"}</span>
+                            <span className="font-bold text-foreground">
+                              {pair.volumeDispensed !== null ? `${formatReadingValue(pair.volumeDispensed)} L` : "—"}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1 border-t">
+                  <span className="truncate">{recorders.join(", ")}</span>
+                  <span>{formatTimestamp(group.latestRecordedAt)}</span>
+                </div>
+
+                {group.pendingTarget && onOpenVerification && (
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-8 text-xs gap-1 text-destructive hover:bg-destructive/10"
+                      onClick={() => onOpenVerification(group.pendingTarget!, "RETURN")}
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      Return
+                    </Button>
+                    <Button
+                      variant="default"
+                      size="sm"
+                      className="h-8 text-xs gap-1 bg-emerald-600 hover:bg-emerald-700 text-white"
+                      onClick={() => onOpenVerification(group.pendingTarget!, "VERIFY")}
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Verify {group.pendingTarget.readingType === "CLOSING" ? "Closing" : "Opening"}
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3 md:hidden">

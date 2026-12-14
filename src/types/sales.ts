@@ -80,12 +80,39 @@ export interface PaymentReconciliation {
   updatedAt: string;
 }
 
+export interface ShiftReconciliationGroup {
+  shiftId: string;
+  stationId: string;
+  fuelRec: PaymentReconciliation | null;
+  lubricantsRec: PaymentReconciliation | null;
+  records: PaymentReconciliation[];
+  expectedAmount: number;
+  recordedAmount: number;
+  variance: number;
+  aggregateStatus: ReconciliationStatus;
+  recordedBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ShiftExpectedBreakdown {
+  shiftId: string;
+  stationId: string | null;
+  fuelExpected: number;
+  lubricantsExpected: number;
+  totalExpected: number;
+  lubricantsCount: number;
+  nozzlesCalculated: number;
+}
+
 /**
  * Form payload for submitting shift sales and payment collection.
  */
 export interface SalesFormData {
   stationId: string;
   shiftId: string;
+  scope?: "fuel" | "lubricants";
+  expectedAmount?: number;
   cashAmount: number;
   upiAmount: number;
   cardAmount: number;

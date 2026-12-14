@@ -17,6 +17,7 @@ import {
   History,
   ChevronRight,
   Gauge,
+  Package,
   UserCheck,
 } from "lucide-react";
 import { format } from "date-fns";
@@ -277,6 +278,17 @@ function MyShiftProgress() {
             <div className="flex-1">
               <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">Meter Readings</p>
               <p className="text-xs text-muted-foreground">Record opening/closing meters</p>
+            </div>
+          </div>
+        </Link>
+        <Link href={`${ROUTES.ATTENDANT.METER_READINGS}?work=lubricants`} className="block group">
+          <div className="p-3 border rounded-lg bg-card hover:bg-accent/50 transition-colors flex items-center gap-3">
+            <div className="bg-violet-100 dark:bg-violet-900/50 p-2 rounded-full text-violet-600 dark:text-violet-400">
+              <Package className="h-4 w-4" />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">Lubricants Sales</p>
+              <p className="text-xs text-muted-foreground">Record opening/closing stock</p>
             </div>
           </div>
         </Link>

@@ -21,51 +21,90 @@ import {
   Clock,
   User,
   Scale,
+  Fuel,
+  Droplets,
 } from "lucide-react";
-import { PaymentReconciliation } from "@/types/sales";
+import { PaymentReconciliation, ShiftReconciliationGroup } from "@/types/sales";
 import { FuelStation } from "@/types/station";
 import { Shift } from "@/types/shift";
 import { ManagedUser } from "@/types/user";
 import { PaymentBreakdown } from "./PaymentBreakdown";
+import { ReconciliationStatusBadge, ShiftStreamPills } from "./ReconciliationStatusBadge";
+import { combinePaymentBreakdowns } from "../services/salesService";
+
+type ActionTarget = "BOTH" | "FUEL" | "LUBRICANTS";
 
 interface ReconciliationDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  reconciliation: PaymentReconciliation | null;
+  group: ShiftReconciliationGroup | null;
   stationMap: Map<string, FuelStation>;
   shiftMap: Map<string, Shift>;
   userMap: Map<string, ManagedUser>;
-  onReconcile: (shiftId: string, notes?: string) => Promise<unknown>;
-  onReturn: (shiftId: string, reason: string) => Promise<unknown>;
+  onReconcileBatch: (shiftId: string, reconciliationIds: string[], notes?: string) => Promise<unknown>;
+  onReturnBatch: (shiftId: string, reconciliationIds: string[], reason: string) => Promise<unknown>;
 }
 
 interface InnerReconciliationContentProps {
-  reconciliation: PaymentReconciliation;
+  group: ShiftReconciliationGroup;
   stationMap: Map<string, FuelStation>;
   shiftMap: Map<string, Shift>;
   userMap: Map<string, ManagedUser>;
-  onReconcile: (shiftId: string, notes?: string) => Promise<unknown>;
-  onReturn: (shiftId: string, reason: string) => Promise<unknown>;
+  onReconcileBatch: (shiftId: string, reconciliationIds: string[], notes?: string) => Promise<unknown>;
+  onReturnBatch: (shiftId: string, reconciliationIds: string[], reason: string) => Promise<unknown>;
   onClose: () => void;
 }
 
 function InnerReconciliationContent({
-  reconciliation,
+  group,
   stationMap,
   shiftMap,
   userMap,
-  onReconcile,
-  onReturn,
+  onReconcileBatch,
+  onReturnBatch,
   onClose,
 }: InnerReconciliationContentProps) {
+  const isPending = (r: PaymentReconciliation | null): r is PaymentReconciliation =>
+    !!r && (r.status === "Submitted" || r.status === "Under Reconciliation");
+
+  const pendingFuel = isPending(group.fuelRec) ? group.fuelRec : null;
+  const pendingLubs = isPending(group.lubricantsRec) ? group.lubricantsRec : null;
+
   const [actionType, setActionType] = React.useState<"RECONCILE" | "RETURN">("RECONCILE");
-  const [notes, setNotes] = React.useState<string>("");
-  const [isSubmitting, setIsSubmitting] = React.useState<boolean>(false);
+  const [target, setTarget] = React.useState<ActionTarget>(() => {
+    if (pendingFuel && pendingLubs) return "BOTH";
+    if (pendingLubs && !pendingFuel) return "LUBRICANTS";
+    if (pendingFuel && !pendingLubs) return "FUEL";
+    return "BOTH";
+  });
+  const [notes, setNotes] = React.useState("");
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
-  const station = stationMap.get(reconciliation.stationId);
-  const shift = shiftMap.get(reconciliation.shiftId);
-  const recorder = userMap.get(reconciliation.recordedBy);
+  const station = stationMap.get(group.stationId);
+  const shift = shiftMap.get(group.shiftId);
+  const uniqueAttendants = Array.from(
+    new Set(group.records.map((r) => userMap.get(r.recordedBy)?.name || r.recordedBy))
+  );
+
+  const actionableFuel = pendingFuel || group.fuelRec;
+  const actionableLubs = pendingLubs || group.lubricantsRec;
+  const hasBothStreams = !!actionableFuel && !!actionableLubs;
+  const hasBothPending = !!pendingFuel && !!pendingLubs;
+
+  const targetRecords: PaymentReconciliation[] = React.useMemo(() => {
+    if (target === "FUEL") return actionableFuel ? [actionableFuel] : [];
+    if (target === "LUBRICANTS") return actionableLubs ? [actionableLubs] : [];
+    const pendingList = [pendingFuel, pendingLubs].filter(
+      (r): r is PaymentReconciliation => r !== null
+    );
+    return pendingList.length > 0 ? pendingList : group.records;
+  }, [target, actionableFuel, actionableLubs, pendingFuel, pendingLubs, group.records]);
+
+  const targetExpected = targetRecords.reduce((s, r) => s + r.expectedAmount, 0);
+  const targetCollected = targetRecords.reduce((s, r) => s + r.recordedAmount, 0);
+  const targetVariance = targetRecords.reduce((s, r) => s + r.variance, 0);
+  const combinedBreakdown = combinePaymentBreakdowns(targetRecords);
 
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat("en-IN", {
@@ -76,22 +115,28 @@ function InnerReconciliationContent({
     }).format(val);
   };
 
-  const hasVariance = Math.abs(reconciliation.variance) > 0.01;
-  const isShortage = reconciliation.variance < -0.01;
+  const hasVariance = Math.abs(targetVariance) > 0.01;
+  const isShortage = targetVariance < -0.01;
 
   const handleAction = async () => {
     setError(null);
-    if (actionType === "RETURN" && (!notes || !notes.trim())) {
-      setError("Please provide a reason when returning reconciliation for correction.");
+    if (actionType === "RETURN" && !notes.trim()) {
+      setError("Please specify a correction reason before returning to the attendant.");
+      return;
+    }
+
+    const ids = targetRecords.map((r) => r.id);
+    if (ids.length === 0) {
+      setError("No reconciliation records selected for this action.");
       return;
     }
 
     setIsSubmitting(true);
     try {
       if (actionType === "RECONCILE") {
-        await onReconcile(reconciliation.shiftId, notes.trim() || undefined);
+        await onReconcileBatch(group.shiftId, ids, notes.trim() || undefined);
       } else {
-        await onReturn(reconciliation.shiftId, notes.trim());
+        await onReturnBatch(group.shiftId, ids, notes.trim());
       }
       onClose();
     } catch (err: unknown) {
@@ -102,6 +147,15 @@ function InnerReconciliationContent({
     }
   };
 
+  const streamSummaries = [
+    group.fuelRec
+      ? { key: "fuel", label: "Fuel", icon: Fuel, color: "text-sky-600", rec: group.fuelRec }
+      : null,
+    group.lubricantsRec
+      ? { key: "lubs", label: "Lubricants", icon: Droplets, color: "text-amber-600", rec: group.lubricantsRec }
+      : null,
+  ].filter((s): s is NonNullable<typeof s> => s !== null);
+
   return (
     <div className="space-y-4">
       {/* Shift Overview */}
@@ -110,18 +164,22 @@ function InnerReconciliationContent({
           <div className="flex items-center gap-2">
             <Building2 className="h-4 w-4 text-primary" />
             <span className="font-semibold text-foreground">
-              {station?.name || reconciliation.stationId}
+              {station?.name || group.stationId}
             </span>
           </div>
           <span className="font-mono font-bold text-primary">
-            {shift?.shiftCode || reconciliation.shiftId}
+            {shift?.shiftCode || group.shiftId}
           </span>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <ShiftStreamPills fuelRec={group.fuelRec} lubricantsRec={group.lubricantsRec} />
         </div>
 
         <div className="grid grid-cols-2 gap-2 text-muted-foreground">
           <div className="flex items-center gap-1.5 truncate">
             <User className="h-3.5 w-3.5 shrink-0" />
-            <span>Attendant: {recorder?.name || reconciliation.recordedBy}</span>
+            <span className="truncate">{uniqueAttendants.join(", ")}</span>
           </div>
           <div className="flex items-center gap-1.5 truncate">
             <Clock className="h-3.5 w-3.5 shrink-0" />
@@ -129,22 +187,62 @@ function InnerReconciliationContent({
           </div>
         </div>
 
-        {/* Financial Highlights */}
+        {/* Per-Stream Cards (Fuel & Lubricants side by side) */}
+        <div className={`grid gap-2 ${streamSummaries.length > 1 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
+          {streamSummaries.map((s) => {
+            const Icon = s.icon;
+            return (
+              <div key={s.key} className="rounded bg-background p-2.5 space-y-1 border">
+                <div className="flex items-center justify-between pb-1 border-b">
+                  <span className="flex items-center gap-1 font-semibold text-foreground">
+                    <Icon className={`h-3.5 w-3.5 ${s.color}`} />
+                    {s.label}
+                  </span>
+                  <ReconciliationStatusBadge status={s.rec.status} className="text-[10px] px-1.5 py-0" />
+                </div>
+                <div className="flex justify-between text-[11px]">
+                  <span className="text-muted-foreground">Expected:</span>
+                  <span className="font-mono font-semibold">{formatCurrency(s.rec.expectedAmount)}</span>
+                </div>
+                <div className="flex justify-between text-[11px]">
+                  <span className="text-muted-foreground">Collected:</span>
+                  <span className="font-mono font-semibold">{formatCurrency(s.rec.recordedAmount)}</span>
+                </div>
+                <div className="flex justify-between text-[11px] font-semibold">
+                  <span className="text-muted-foreground">Variance:</span>
+                  <span
+                    className={`font-mono ${
+                      Math.abs(s.rec.variance) > 0.01
+                        ? s.rec.variance < 0
+                          ? "text-rose-600"
+                          : "text-amber-600"
+                        : "text-emerald-600"
+                    }`}
+                  >
+                    {formatCurrency(s.rec.variance)}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Selected Target Financial Highlights */}
         <div className="rounded bg-background p-2.5 space-y-1.5 border">
           <div className="flex items-center justify-between">
-            <span className="text-muted-foreground">Expected Sales:</span>
+            <span className="text-muted-foreground">Selected Expected:</span>
             <span className="font-mono font-bold text-foreground">
-              {formatCurrency(reconciliation.expectedAmount)}
+              {formatCurrency(targetExpected)}
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-muted-foreground">Recorded Collections:</span>
+            <span className="text-muted-foreground">Selected Collected:</span>
             <span className="font-mono font-bold text-foreground">
-              {formatCurrency(reconciliation.recordedAmount)}
+              {formatCurrency(targetCollected)}
             </span>
           </div>
           <div className="flex items-center justify-between pt-1 border-t font-semibold">
-            <span>Reconciliation Variance:</span>
+            <span>Net Variance:</span>
             <span
               className={`font-mono font-bold ${
                 hasVariance
@@ -154,7 +252,7 @@ function InnerReconciliationContent({
                   : "text-emerald-600 dark:text-emerald-400"
               }`}
             >
-              {formatCurrency(reconciliation.variance)}
+              {formatCurrency(targetVariance)}
             </span>
           </div>
         </div>
@@ -162,8 +260,8 @@ function InnerReconciliationContent({
 
       {/* Payment Tender Breakdown */}
       <PaymentBreakdown
-        breakdown={reconciliation.paymentBreakdown}
-        totalCollected={reconciliation.recordedAmount}
+        breakdown={combinedBreakdown}
+        totalCollected={targetCollected}
       />
 
       {/* Error Message */}
@@ -188,7 +286,7 @@ function InnerReconciliationContent({
           }`}
         >
           <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
-          Reconcile Shift
+          Reconcile
         </Button>
         <Button
           type="button"
@@ -201,6 +299,39 @@ function InnerReconciliationContent({
           Return for Correction
         </Button>
       </div>
+
+      {/* Scope Target Picker when both Fuel & Lubricants exist */}
+      {(hasBothPending || (actionType === "RETURN" && hasBothStreams)) && (
+        <div className="space-y-1.5">
+          <Label className="text-xs font-semibold">
+            {actionType === "RECONCILE" ? "Apply Verification To" : "Return Which Section?"}
+          </Label>
+          <div className="grid grid-cols-3 gap-1.5 rounded-lg border bg-muted/40 p-1">
+            {(
+              [
+                { value: "BOTH", label: "Both (Fuel & Lubs)" },
+                { value: "FUEL", label: "Fuel Only" },
+                { value: "LUBRICANTS", label: "Lubs Only" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setTarget(opt.value)}
+                className={`py-1.5 px-2 rounded-md text-[11px] font-semibold transition-colors ${
+                  target === opt.value
+                    ? actionType === "RETURN"
+                      ? "bg-destructive text-destructive-foreground shadow-xs"
+                      : "bg-primary text-primary-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Manager Notes / Reason Input */}
       <div className="space-y-1.5">
@@ -246,7 +377,11 @@ function InnerReconciliationContent({
             ) : (
               <CheckCircle2 className="h-3.5 w-3.5" />
             )}
-            Confirm Reconciliation
+            {targetRecords.length > 1
+              ? "Confirm Reconcile Shift (Both)"
+              : target === "LUBRICANTS"
+              ? "Confirm Reconcile Lubricants"
+              : "Confirm Reconcile Fuel"}
           </Button>
         ) : (
           <Button
@@ -261,7 +396,11 @@ function InnerReconciliationContent({
             ) : (
               <RotateCcw className="h-3.5 w-3.5" />
             )}
-            Return for Correction
+            {targetRecords.length > 1
+              ? "Return Both for Correction"
+              : target === "LUBRICANTS"
+              ? "Return Lubricants Only"
+              : "Return Fuel Only"}
           </Button>
         )}
       </DialogFooter>
@@ -272,38 +411,37 @@ function InnerReconciliationContent({
 export function ReconciliationDialog({
   open,
   onOpenChange,
-  reconciliation,
+  group,
   stationMap,
   shiftMap,
   userMap,
-  onReconcile,
-  onReturn,
+  onReconcileBatch,
+  onReturnBatch,
 }: ReconciliationDialogProps) {
-  if (!reconciliation) return null;
+  if (!group) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold">
             <Scale className="h-5 w-5 text-primary" />
             Shift Reconciliation Sign-off
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Review shift fuel sales, tender collections, and approve reconciliation or return for
-            discrepancy resolution.
+            Review Fuel and Lubricant sales &amp; tender collections for this shift. Reconcile together or return Fuel, Lubricants, or both for correction.
           </DialogDescription>
         </DialogHeader>
 
         {open && (
           <InnerReconciliationContent
-            key={reconciliation.id}
-            reconciliation={reconciliation}
+            key={group.shiftId}
+            group={group}
             stationMap={stationMap}
             shiftMap={shiftMap}
             userMap={userMap}
-            onReconcile={onReconcile}
-            onReturn={onReturn}
+            onReconcileBatch={onReconcileBatch}
+            onReturnBatch={onReturnBatch}
             onClose={() => onOpenChange(false)}
           />
         )}

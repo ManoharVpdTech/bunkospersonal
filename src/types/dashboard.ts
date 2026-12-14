@@ -101,9 +101,12 @@ export interface ActiveShiftSummary {
   totalFuelDispensedLitres: number;
   grossSalesAmount: number;
   cashCollectedAmount: number;
+  upiCollectedAmount?: number;
+  cardCollectedAmount?: number;
   digitalPaymentsAmount: number;
   creditSalesAmount: number;
   varianceAmount: number;
+  lubricantSalesAmount?: number;
   status: BunkOSStatus;
 }
 
@@ -231,6 +234,25 @@ export interface DealerDashboardData {
   lastRefreshedAt: string;
 }
 
+export interface PaymentCollectionSummaryItem {
+  id: string;
+  shiftId: string;
+  shiftCode: string;
+  saleDate: string;
+  scope: "Fuel" | "Lubricants" | "Shift";
+  attendantId: string;
+  attendantName: string;
+  cashAmount: number;
+  upiAmount: number;
+  cardAmount: number;
+  otherAmount: number;
+  expectedAmount: number;
+  recordedAmount: number;
+  variance: number;
+  status: string;
+  notes?: string;
+}
+
 /**
  * 2. Station Manager Dashboard Data Contract (Operate + Verify + Reconcile)
  */
@@ -256,8 +278,13 @@ export interface ManagerDashboardData {
     openingSubmitted: boolean;
     closingSubmitted: boolean;
     cashCollected: number;
+    cashAmount?: number;
+    upiAmount?: number;
+    cardAmount?: number;
+    otherAmount?: number;
     status: BunkOSStatus;
   }>;
+  paymentCollections?: PaymentCollectionSummaryItem[];
   alerts: DashboardAlert[];
   recentActivities: DashboardActivity[];
   lastRefreshedAt: string;

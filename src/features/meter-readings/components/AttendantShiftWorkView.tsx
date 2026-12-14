@@ -19,8 +19,9 @@ import { StatusBadge } from "@/components/status/StatusBadge";
 import {
   AlertCircle, Save, CheckCircle2, ChevronLeft, Loader2, Banknote,
   QrCode, CreditCard, Layers, IndianRupee, AlertTriangle, Lock,
-  Send, Gauge, CircleDot, XCircle, ClipboardCheck, ShieldAlert,
+  Send, Gauge, CircleDot, XCircle, ClipboardCheck, ShieldAlert, Package,
 } from "lucide-react";
+import { AttendantLubricantsView } from "@/features/lubricants/components/AttendantLubricantsView";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter,
   DialogHeader, DialogTitle,
@@ -31,6 +32,7 @@ import Link from "next/link";
 
 const STEPS = ["Opening", "Closing", "Payment", "Submit"] as const;
 type Step = typeof STEPS[number];
+type WorkMode = "fuel" | "lubricants";
 
 const PAYMENT_METHODS = [
   { key: "cash" as const, label: "Cash", icon: Banknote, color: "text-emerald-600" },
@@ -55,7 +57,24 @@ export function AttendantShiftWorkView() {
   const currentShift = selectedShift || activeShift;
   const dispensers = currentShift ? getDispensersForStation(currentShift.stationId) : [];
 
+  const [workMode, setWorkMode] = React.useState<WorkMode>("fuel");
   const [step, setStep] = React.useState<Step>("Opening");
+
+  // Sync optional ?work=lubricants / ?tab=Closing|Payment|Submit query params client-side
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const workParam = params.get("work")?.toLowerCase();
+    const tabParam = params.get("tab");
+    React.startTransition(() => {
+      if (workParam === "lubricants" || workParam === "lubs") {
+        setWorkMode("lubricants");
+      }
+      if (tabParam && (STEPS as readonly string[]).includes(tabParam)) {
+        setStep(tabParam as Step);
+      }
+    });
+  }, []);
   const [openingData, setOpeningData] = React.useState<Record<string, string>>({});
   const [closingData, setClosingData] = React.useState<Record<string, string>>({});
   const [cash, setCash] = React.useState("");
@@ -80,33 +99,43 @@ export function AttendantShiftWorkView() {
 
   const existingRecon = React.useMemo(() => {
     if (!currentShift) return null;
-    return allReconciliations.find(r => r.shiftId === currentShift.id) || null;
+    return (
+      allReconciliations.find(
+        r => r.shiftId === currentShift.id && !r.id.startsWith("pr-lub-") && !r.salesRecordIds?.includes("LUBRICANTS")
+      ) || null
+    );
   }, [allReconciliations, currentShift]);
 
   // Sync existing readings into form
   React.useEffect(() => {
-    if (openingReadings.length > 0) {
-      const d: Record<string, string> = {};
-      openingReadings.forEach(r => { d[r.nozzleId] = String(r.readingValue); });
-      setOpeningData(d);
-    }
+    React.startTransition(() => {
+      if (openingReadings.length > 0) {
+        const d: Record<string, string> = {};
+        openingReadings.forEach(r => { d[r.nozzleId] = String(r.readingValue); });
+        setOpeningData(d);
+      }
+    });
   }, [openingReadings, currentShift?.id]);
 
   React.useEffect(() => {
-    if (closingReadings.length > 0) {
-      const d: Record<string, string> = {};
-      closingReadings.forEach(r => { d[r.nozzleId] = String(r.readingValue); });
-      setClosingData(d);
-    }
+    React.startTransition(() => {
+      if (closingReadings.length > 0) {
+        const d: Record<string, string> = {};
+        closingReadings.forEach(r => { d[r.nozzleId] = String(r.readingValue); });
+        setClosingData(d);
+      }
+    });
   }, [closingReadings, currentShift?.id]);
 
   React.useEffect(() => {
-    if (existingRecon) {
-      setCash(String(existingRecon.paymentBreakdown.find(b => b.method === "CASH")?.amount || ""));
-      setUpi(String(existingRecon.paymentBreakdown.find(b => b.method === "UPI")?.amount || ""));
-      setCard(String(existingRecon.paymentBreakdown.find(b => b.method === "CARD")?.amount || ""));
-      setOther(String(existingRecon.paymentBreakdown.find(b => b.method === "OTHER")?.amount || ""));
-    }
+    React.startTransition(() => {
+      if (existingRecon) {
+        setCash(String(existingRecon.paymentBreakdown.find(b => b.method === "CASH")?.amount || ""));
+        setUpi(String(existingRecon.paymentBreakdown.find(b => b.method === "UPI")?.amount || ""));
+        setCard(String(existingRecon.paymentBreakdown.find(b => b.method === "CARD")?.amount || ""));
+        setOther(String(existingRecon.paymentBreakdown.find(b => b.method === "OTHER")?.amount || ""));
+      }
+    });
   }, [existingRecon, currentShift?.id]);
 
   // Price lookup by fuel type id
@@ -138,6 +167,7 @@ export function AttendantShiftWorkView() {
   const isOpeningSubmitted = openingReadings.length > 0 && openingReadings.every(r => r.status === "Submitted" || r.status === "Under Verification" || r.status === "Verified");
   const isClosingSubmitted = closingReadings.length > 0 && closingReadings.every(r => r.status === "Submitted" || r.status === "Under Verification" || r.status === "Verified");
   const isPaymentSubmitted = existingRecon && existingRecon.status !== "Draft" && existingRecon.status !== "Returned";
+  const isPaymentLocked = existingRecon?.status === "Reconciled" || existingRecon?.status === "Under Reconciliation";
   const isShiftAlreadySubmitted = localSubmitted || isHistorical ||
     currentShift?.status === "Submitted" || currentShift?.status === "Under Verification" ||
     currentShift?.status === "Verified" || currentShift?.status === "Closed";
@@ -242,6 +272,8 @@ export function AttendantShiftWorkView() {
       const payload: SalesFormData = {
         stationId: currentShift.stationId,
         shiftId: currentShift.id,
+        scope: "fuel",
+        expectedAmount: totalCollection,
         cashAmount: parseFloat(cash) || 0,
         upiAmount: parseFloat(upi) || 0,
         cardAmount: parseFloat(card) || 0,
@@ -249,15 +281,74 @@ export function AttendantShiftWorkView() {
         status: "Draft",
       };
       await saveSalesAndPayment(payload);
-      if (submit) await submitShiftReconciliation(currentShift.id);
+      if (submit) await submitShiftReconciliation(currentShift.id, "fuel");
       showSuccess();
       if (submit) setStep("Submit");
     } catch (e) { setLocalError(e instanceof Error ? e.message : "Failed to save."); }
   };
 
+  const shiftWorkHeader = (
+    <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" asChild className="h-8 w-8 shrink-0">
+            <Link href={ROUTES.ATTENDANT.SHIFTS}><ChevronLeft className="h-4 w-4" /></Link>
+          </Button>
+          <div className="flex-1">
+            <h1 className="text-xl font-bold tracking-tight">Shift Work</h1>
+            <p className="text-xs text-muted-foreground">
+              {currentShift ? `${currentShift.name} (${currentShift.shiftCode})` : "Fuel meters & lubricant stock shift entries"}
+            </p>
+          </div>
+        </div>
+
+        <div className="inline-flex rounded-lg border border-border bg-muted/40 p-1">
+          <button
+            type="button"
+            onClick={() => setWorkMode("fuel")}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+              workMode === "fuel"
+                ? "bg-primary text-primary-foreground shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Gauge className="h-3.5 w-3.5" />
+            <span>Fuel Meters</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setWorkMode("lubricants")}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+              workMode === "lubricants"
+                ? "bg-primary text-primary-foreground shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Package className="h-3.5 w-3.5" />
+            <span>Lubricants Stock</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  if (workMode === "lubricants") {
+    return (
+      <div className="space-y-6 max-w-5xl mx-auto pb-24 select-none">
+        {shiftWorkHeader}
+        <AttendantLubricantsView
+          embedded
+          externalShiftId={selectedShiftId}
+          onShiftIdChange={setSelectedShiftId}
+        />
+      </div>
+    );
+  }
+
   if (isLoading && !currentShift) {
     return (
       <div className="space-y-4 max-w-lg mx-auto animate-pulse">
+        {shiftWorkHeader}
         <div className="h-40 bg-card rounded-lg border border-border" />
         <div className="h-64 bg-card rounded-lg border border-border" />
       </div>
@@ -266,7 +357,8 @@ export function AttendantShiftWorkView() {
 
   if (!currentShift) {
     return (
-      <div className="max-w-lg mx-auto pb-20">
+      <div className="space-y-4 max-w-lg mx-auto pb-20">
+        {shiftWorkHeader}
         <Card className="border-border shadow-sm">
           <CardHeader className="text-center pb-2">
             <AlertCircle className="h-10 w-10 text-muted-foreground mx-auto mb-2" />
@@ -305,15 +397,7 @@ export function AttendantShiftWorkView() {
   return (
     <div className="space-y-6 max-w-lg mx-auto pb-24 select-none">
       {/* Header */}
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" asChild className="h-8 w-8 shrink-0">
-          <Link href={ROUTES.ATTENDANT.SHIFTS}><ChevronLeft className="h-4 w-4" /></Link>
-        </Button>
-        <div className="flex-1">
-          <h1 className="text-xl font-bold tracking-tight">Shift Work</h1>
-          <p className="text-xs text-muted-foreground">{currentShift.name} ({currentShift.shiftCode})</p>
-        </div>
-      </div>
+      {shiftWorkHeader}
 
       <AttendantShiftHistorySelector
         activeShift={activeShift}
@@ -621,7 +705,7 @@ export function AttendantShiftWorkView() {
           <Card className="border-border shadow-sm">
             <CardContent className="p-4 space-y-2">
               <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Expected Collection</span>
+                <span className="text-muted-foreground">Expected Collection (Fuel Meters)</span>
                 <span className="font-mono font-bold">{fmt(totalCollection)}</span>
               </div>
               <div className="flex justify-between text-sm">
@@ -649,7 +733,7 @@ export function AttendantShiftWorkView() {
                 };
                 const [value, setValue] = stateMap[pm.key];
                 const Icon = pm.icon;
-                const readOnly = isReadOnly || !!isPaymentSubmitted;
+                const readOnly = isReadOnly || !!isPaymentLocked;
                 return (
                   <div key={pm.key} className="space-y-1.5">
                     <Label className={`text-xs text-muted-foreground flex items-center gap-1.5`}>
@@ -668,14 +752,14 @@ export function AttendantShiftWorkView() {
             </CardContent>
           </Card>
 
-          {!isReadOnly && !isPaymentSubmitted && (
+          {!isReadOnly && !isPaymentLocked && (
             <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-md border-t z-10 flex gap-3 sm:relative sm:bg-transparent sm:border-0 sm:p-0">
               <Button variant="outline" className="flex-1" onClick={() => handleSavePayment(false)} disabled={isMutating}>
                 {isMutating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                 Save Draft
               </Button>
               <Button className="flex-1" onClick={() => handleSavePayment(true)} disabled={isMutating || totalCash === 0}>
-                {isMutating ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit & Next"}
+                {isMutating ? <Loader2 className="h-4 w-4 animate-spin" /> : isPaymentSubmitted ? "Update & Resubmit" : "Submit & Next"}
               </Button>
             </div>
           )}

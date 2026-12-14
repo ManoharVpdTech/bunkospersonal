@@ -19,6 +19,8 @@ interface SalesToolbarProps {
   onSearchChange: (value: string) => void;
   statusFilter: ReconciliationStatus | "ALL";
   onStatusFilterChange: (value: ReconciliationStatus | "ALL") => void;
+  categoryFilter?: string | "ALL";
+  onCategoryFilterChange?: (value: string | "ALL") => void;
   stationFilter: string | "ALL";
   onStationFilterChange: (value: string | "ALL") => void;
   shiftFilter: string | "ALL";
@@ -38,6 +40,8 @@ export function SalesToolbar({
   onSearchChange,
   statusFilter,
   onStatusFilterChange,
+  categoryFilter = "ALL",
+  onCategoryFilterChange,
   stationFilter,
   onStationFilterChange,
   shiftFilter,
@@ -55,6 +59,7 @@ export function SalesToolbar({
   const hasActiveFilters =
     searchQuery !== "" ||
     statusFilter !== "ALL" ||
+    categoryFilter !== "ALL" ||
     stationFilter !== "ALL" ||
     shiftFilter !== "ALL" ||
     dateFilter !== "";
@@ -62,6 +67,7 @@ export function SalesToolbar({
   const handleClearFilters = () => {
     onSearchChange("");
     onStatusFilterChange("ALL");
+    onCategoryFilterChange?.("ALL");
     onStationFilterChange("ALL");
     onShiftFilterChange("ALL");
     onDateFilterChange("");
@@ -136,6 +142,26 @@ export function SalesToolbar({
             ))}
           </SelectContent>
         </Select>
+
+        {/* Category Filter (Fuel vs Lubricants) */}
+        {onCategoryFilterChange && (
+          <Select value={categoryFilter} onValueChange={onCategoryFilterChange}>
+            <SelectTrigger className="h-8 w-[145px] text-xs">
+              <SelectValue placeholder="All Types" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL" className="text-xs">
+                All Types
+              </SelectItem>
+              <SelectItem value="FUEL" className="text-xs">
+                Fuel Sales
+              </SelectItem>
+              <SelectItem value="LUBRICANTS" className="text-xs">
+                Lubricant Sales
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        )}
 
         {/* Status Filter */}
         <Select value={statusFilter} onValueChange={onStatusFilterChange}>

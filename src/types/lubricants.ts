@@ -110,7 +110,16 @@ export interface LubricantSaleInput {
   attendantId: string;
   attendantName: string;
   productId: string;
+  productName?: string;
+  category?: LubricantCategory;
+  subCategory?: string;
+  gradeOrVariant?: string;
   packOptionId: string;
+  packLabel?: string;
+  unitKind?: LubricantUnitKind;
+  unitLabel?: string;
+  basePerUnit?: number;
+  baseUnit?: "ml" | "g";
   openingQty: number;
   closingQty: number;
   unitRate?: number;
@@ -120,6 +129,7 @@ export interface LubricantSaleInput {
 
 export interface LubricantFilter {
   stationId?: string;
+  shiftId?: string;
   category?: LubricantCategory | "ALL";
   status?: LubricantSaleStatus | "ALL";
   saleDate?: string;

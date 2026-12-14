@@ -5,8 +5,6 @@ import {
   Droplets,
   Search,
   RefreshCw,
-  CheckCircle2,
-  RotateCcw,
   Gauge,
   Package,
   IndianRupee,
@@ -15,6 +13,7 @@ import {
   Plus,
   Pencil,
   Trash2,
+  ChevronRight,
 } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -45,24 +44,22 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { LUBRICANT_CATEGORIES } from "@/mocks/lubricants/lubricantMockData";
 import {
   LubricantCatalogInput,
   LubricantCategory,
   LubricantProduct,
-  LubricantSaleEntry,
   LubricantSaleStatus,
 } from "@/types/lubricants";
 import { useLubricants } from "../hooks/useLubricants";
 import {
   formatLubricantBaseQty,
-  formatLubricantEntryQty,
+  groupLubricantEntriesByShift,
 } from "../services/lubricantService";
 import { LubricantStatusBadge } from "./LubricantStatusBadge";
 import { LubricantCatalogFormDialog } from "./LubricantCatalogFormDialog";
+import { LubricantShiftDetailDialog } from "./LubricantShiftDetailDialog";
 import { useShell } from "@/components/layout/ShellContext";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { formatCurrency } from "@/lib/utils";
@@ -97,8 +94,7 @@ export function ManagerLubricantsView() {
   }, [stationId, setFilter]);
 
   const [activeTab, setActiveTab] = React.useState<"submissions" | "catalog">("submissions");
-  const [returnTarget, setReturnTarget] = React.useState<LubricantSaleEntry | null>(null);
-  const [returnReason, setReturnReason] = React.useState("");
+  const [selectedGroupKey, setSelectedGroupKey] = React.useState<string | null>(null);
   const [catalogSearch, setCatalogSearch] = React.useState("");
   const [catalogCategory, setCatalogCategory] = React.useState<LubricantCategory | "ALL">("ALL");
   const [catalogDialogOpen, setCatalogDialogOpen] = React.useState(false);
@@ -133,12 +129,14 @@ export function ManagerLubricantsView() {
     }
   };
 
-  const handleConfirmReturn = async () => {
-    if (!returnTarget || !returnReason.trim()) return;
-    await returnEntry(returnTarget.id, returnReason.trim());
-    setReturnTarget(null);
-    setReturnReason("");
-  };
+  const shiftGroups = React.useMemo(
+    () => groupLubricantEntriesByShift(entries),
+    [entries]
+  );
+  const selectedGroup = React.useMemo(
+    () => shiftGroups.find((g) => g.key === selectedGroupKey) || null,
+    [shiftGroups, selectedGroupKey]
+  );
 
   const filteredCatalog = React.useMemo(() => {
     return catalog.filter((item) => {
@@ -296,7 +294,7 @@ export function ManagerLubricantsView() {
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "submissions" | "catalog")}>
         <TabsList>
           <TabsTrigger value="submissions" className="text-xs">
-            Attendant Stock Ledger ({entries.length})
+            Shift Submissions ({shiftGroups.length})
           </TabsTrigger>
           <TabsTrigger value="catalog" className="text-xs">
             Bunk Lubricant Catalog ({catalog.length} SKUs)
@@ -373,15 +371,15 @@ export function ManagerLubricantsView() {
             </CardContent>
           </Card>
 
-          {/* Table */}
+          {/* Shift-wise & Attendant-wise Table (Click Row to View Oil Breakdown, Verify, Return) */}
           <Card className="border-border bg-card shadow-xs">
             <CardContent className="p-0">
-              {entries.length === 0 ? (
+              {shiftGroups.length === 0 ? (
                 <div className="p-10 text-center space-y-2">
                   <Droplets className="h-8 w-8 text-muted-foreground mx-auto opacity-60" />
-                  <p className="text-sm font-medium">No lubricant entries match your filters</p>
+                  <p className="text-sm font-medium">No shift lubricant submissions match your filters</p>
                   <p className="text-xs text-muted-foreground">
-                    Attendant opening and closing stock submissions will appear here automatically.
+                    Click on a shift or attendant once submissions arrive to inspect items and verify.
                   </p>
                 </div>
               ) : (
@@ -389,84 +387,68 @@ export function ManagerLubricantsView() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Date / Shift</TableHead>
+                        <TableHead>Shift &amp; Date</TableHead>
                         <TableHead>Attendant</TableHead>
-                        <TableHead>Lubricant Product</TableHead>
-                        <TableHead>Pack / Unit</TableHead>
-                        <TableHead className="text-center">Opening</TableHead>
-                        <TableHead className="text-center">Closing</TableHead>
-                        <TableHead>Sold (Open − Close)</TableHead>
-                        <TableHead className="text-right">Revenue</TableHead>
+                        <TableHead className="text-center">Items</TableHead>
+                        <TableHead className="text-center">Open / Close</TableHead>
+                        <TableHead className="text-center">Units Sold</TableHead>
+                        <TableHead className="text-right">Total Revenue</TableHead>
                         <TableHead className="text-center">Status</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
+                        <TableHead className="text-right">Details</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {entries.map((entry) => (
-                        <TableRow key={entry.id}>
+                      {shiftGroups.map((group) => (
+                        <TableRow
+                          key={group.key}
+                          onClick={() => setSelectedGroupKey(group.key)}
+                          className="cursor-pointer hover:bg-muted/40 transition-colors"
+                        >
                           <TableCell className="text-xs font-mono">
-                            <p className="font-semibold text-foreground">{entry.saleDate}</p>
-                            <p className="text-[10px] text-muted-foreground">{entry.shiftCode}</p>
+                            <p className="font-semibold text-foreground">{group.shiftCode}</p>
+                            <p className="text-[10px] text-muted-foreground">{group.saleDate}</p>
                           </TableCell>
-                          <TableCell className="text-xs font-medium">
-                            {entry.attendantName}
+                          <TableCell className="text-xs font-medium text-foreground">
+                            {group.attendantName}
                           </TableCell>
-                          <TableCell className="text-xs">
-                            <p className="font-semibold text-foreground">{entry.productName}</p>
-                            <p className="text-[10px] text-muted-foreground">{entry.category}</p>
+                          <TableCell className="text-center font-mono text-xs">
+                            {group.totalItems} SKUs
                           </TableCell>
-                          <TableCell className="text-xs">
-                            <Badge variant="outline" className="text-[10px]">
-                              {entry.packLabel}
-                            </Badge>
+                          <TableCell className="text-center font-mono text-xs">
+                            <span className="font-semibold">{group.totalOpeningQty}</span>
+                            {" / "}
+                            <span className="text-muted-foreground">{group.totalClosingQty}</span>
                           </TableCell>
                           <TableCell className="text-center font-mono text-xs font-semibold">
-                            {entry.openingQty}
-                          </TableCell>
-                          <TableCell className="text-center font-mono text-xs text-muted-foreground font-semibold">
-                            {entry.closingQty}
-                          </TableCell>
-                          <TableCell className="text-xs font-mono">
-                            {formatLubricantEntryQty(entry)}
+                            {group.totalSoldQty} units
                           </TableCell>
                           <TableCell className="text-right font-mono text-xs font-bold">
-                            {formatCurrency(entry.totalAmount)}
+                            {formatCurrency(group.totalRevenue)}
                           </TableCell>
                           <TableCell className="text-center">
-                            <LubricantStatusBadge status={entry.status} size="sm" />
+                            <div className="flex flex-col items-center gap-0.5">
+                              <LubricantStatusBadge status={group.overallStatus} size="sm" />
+                              {group.submittedCount > 0 && (
+                                <span className="text-[10px] text-amber-600 font-medium">
+                                  {group.submittedCount} pending
+                                </span>
+                              )}
+                            </div>
                           </TableCell>
                           <TableCell className="text-right">
-                            {entry.status === "Submitted" ? (
-                              <div className="flex items-center justify-end gap-1.5">
-                                <Button
-                                  variant="default"
-                                  size="sm"
-                                  className="h-7 text-[11px] px-2 gap-1"
-                                  disabled={isMutating}
-                                  onClick={() => verifyEntry(entry.id, managerName)}
-                                >
-                                  <CheckCircle2 className="h-3 w-3" />
-                                  Verify
-                                </Button>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="h-7 text-[11px] px-2 gap-1 text-rose-600"
-                                  disabled={isMutating}
-                                  onClick={() => {
-                                    setReturnTarget(entry);
-                                    setReturnReason("");
-                                  }}
-                                >
-                                  <RotateCcw className="h-3 w-3" />
-                                  Return
-                                </Button>
-                              </div>
-                            ) : (
-                              <span className="text-[11px] text-muted-foreground">
-                                {entry.verifiedBy ? `By ${entry.verifiedBy}` : "—"}
-                              </span>
-                            )}
+                            <Button
+                              type="button"
+                              variant={group.submittedCount > 0 ? "default" : "outline"}
+                              size="sm"
+                              className="h-7 text-[11px] px-2.5 gap-1"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedGroupKey(group.key);
+                              }}
+                            >
+                              <span>{group.submittedCount > 0 ? "Review & Verify" : "View Details"}</span>
+                              <ChevronRight className="h-3 w-3" />
+                            </Button>
                           </TableCell>
                         </TableRow>
                       ))}
@@ -575,42 +557,20 @@ export function ManagerLubricantsView() {
         </TabsContent>
       </Tabs>
 
-      {/* Return for Correction Dialog */}
-      <Dialog open={!!returnTarget} onOpenChange={(open) => !open && setReturnTarget(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Return Lubricant Reading for Correction</DialogTitle>
-            <DialogDescription>
-              Specify what needs to be corrected for {returnTarget?.productName} ({returnTarget?.packLabel}).
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-2 py-2">
-            <Label htmlFor="return-reason" className="text-xs">
-              Manager Correction Reason
-            </Label>
-            <Textarea
-              id="return-reason"
-              placeholder="e.g., Closing count does not match shelf stock..."
-              value={returnReason}
-              onChange={(e) => setReturnReason(e.target.value)}
-              rows={3}
-              className="text-xs"
-            />
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setReturnTarget(null)}>
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={handleConfirmReturn}
-              disabled={!returnReason.trim() || isMutating}
-            >
-              Return to Attendant
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Shift Lubricant Detail Modal */}
+      <LubricantShiftDetailDialog
+        group={selectedGroup}
+        open={!!selectedGroup}
+        onOpenChange={(isOpen) => !isOpen && setSelectedGroupKey(null)}
+        managerName={managerName}
+        isMutating={isMutating}
+        onVerifyEntry={async (id, verifiedBy) => {
+          await verifyEntry(id, verifiedBy);
+        }}
+        onReturnEntry={async (id, reason) => {
+          await returnEntry(id, reason);
+        }}
+      />
 
       {/* Add / Edit Lubricant Catalog Dialog */}
       <LubricantCatalogFormDialog

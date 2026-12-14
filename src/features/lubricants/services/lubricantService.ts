@@ -14,6 +14,103 @@ import { apiFetch } from "@/lib/api/client";
 
 export const LUBRICANTS_UPDATED_EVENT = "bunkos:lubricants-updated";
 
+export interface LubricantShiftGroup {
+  key: string;
+  shiftId: string;
+  shiftCode: string;
+  saleDate: string;
+  attendantId: string;
+  attendantName: string;
+  entries: LubricantSaleEntry[];
+  totalItems: number;
+  totalOpeningQty: number;
+  totalClosingQty: number;
+  totalSoldQty: number;
+  totalLiquidMl: number;
+  totalGreaseGrams: number;
+  totalPacketsSold: number;
+  totalRevenue: number;
+  submittedCount: number;
+  verifiedCount: number;
+  returnedCount: number;
+  draftCount: number;
+  overallStatus: LubricantSaleEntry["status"];
+}
+
+export function groupLubricantEntriesByShift(
+  entries: LubricantSaleEntry[]
+): LubricantShiftGroup[] {
+  const map = new Map<string, LubricantShiftGroup>();
+
+  for (const entry of entries) {
+    const key = `${entry.shiftId}::${entry.attendantId}`;
+    let group = map.get(key);
+    if (!group) {
+      group = {
+        key,
+        shiftId: entry.shiftId,
+        shiftCode: entry.shiftCode,
+        saleDate: entry.saleDate,
+        attendantId: entry.attendantId,
+        attendantName: entry.attendantName,
+        entries: [],
+        totalItems: 0,
+        totalOpeningQty: 0,
+        totalClosingQty: 0,
+        totalSoldQty: 0,
+        totalLiquidMl: 0,
+        totalGreaseGrams: 0,
+        totalPacketsSold: 0,
+        totalRevenue: 0,
+        submittedCount: 0,
+        verifiedCount: 0,
+        returnedCount: 0,
+        draftCount: 0,
+        overallStatus: "Verified",
+      };
+      map.set(key, group);
+    }
+
+    group.entries.push(entry);
+    group.totalItems += 1;
+    group.totalOpeningQty += entry.openingQty;
+    group.totalClosingQty += entry.closingQty;
+    group.totalSoldQty += entry.soldQty;
+    if (entry.baseUnit === "ml") {
+      group.totalLiquidMl += entry.totalBaseQuantity;
+    } else {
+      group.totalGreaseGrams += entry.totalBaseQuantity;
+    }
+    if (entry.unitKind === "packets") {
+      group.totalPacketsSold += entry.soldQty;
+    }
+    group.totalRevenue = Number((group.totalRevenue + entry.totalAmount).toFixed(2));
+
+    if (entry.status === "Submitted") group.submittedCount += 1;
+    else if (entry.status === "Verified") group.verifiedCount += 1;
+    else if (entry.status === "Returned") group.returnedCount += 1;
+    else group.draftCount += 1;
+  }
+
+  const groups = Array.from(map.values());
+  for (const g of groups) {
+    g.overallStatus =
+      g.submittedCount > 0
+        ? "Submitted"
+        : g.returnedCount > 0
+        ? "Returned"
+        : g.draftCount > 0
+        ? "Draft"
+        : "Verified";
+  }
+
+  return groups.sort((a, b) => {
+    const dateCmp = b.saleDate.localeCompare(a.saleDate);
+    if (dateCmp !== 0) return dateCmp;
+    return b.submittedCount - a.submittedCount;
+  });
+}
+
 export function formatLubricantBaseQty(qty: number, unit: "ml" | "g"): string {
   if (unit === "ml") {
     if (qty >= 1000) {
@@ -54,6 +151,7 @@ function notifyUpdated(): void {
 function buildFilterParams(filter?: LubricantFilter): string {
   const params = new URLSearchParams();
   if (filter?.stationId && filter.stationId !== "ALL") params.set("stationId", filter.stationId);
+  if (filter?.shiftId && filter.shiftId !== "ALL") params.set("shiftId", filter.shiftId);
   if (filter?.category && filter.category !== "ALL") params.set("category", filter.category);
   if (filter?.status && filter.status !== "ALL") params.set("status", filter.status);
   if (filter?.saleDate && filter.saleDate.trim()) params.set("saleDate", filter.saleDate.trim());

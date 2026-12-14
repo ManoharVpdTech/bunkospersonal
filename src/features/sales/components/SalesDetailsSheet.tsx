@@ -9,24 +9,31 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { ReconciliationStatusBadge } from "./ReconciliationStatusBadge";
+import {
+  ReconciliationStatusBadge,
+  ShiftStreamPills,
+} from "./ReconciliationStatusBadge";
 import { PaymentBreakdown } from "./PaymentBreakdown";
 import {
   PaymentReconciliation,
   SaleRecord,
+  ShiftReconciliationGroup,
 } from "@/types/sales";
+import { LubricantSaleEntry } from "@/types/lubricants";
+import { lubricantService, formatLubricantEntryQty } from "@/features/lubricants/services/lubricantService";
+import { combinePaymentBreakdowns } from "../services/salesService";
 import { FuelStation } from "@/types/station";
 import { Shift } from "@/types/shift";
 import { ManagedUser } from "@/types/user";
 import {
   Building2,
-  Clock,
   User,
   ShieldCheck,
   Edit3,
   Calendar,
   Scale,
   Fuel,
+  Droplets,
   AlertCircle,
   CheckCircle2,
 } from "lucide-react";
@@ -34,12 +41,12 @@ import {
 interface SalesDetailsSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  reconciliation: PaymentReconciliation | null;
+  group: ShiftReconciliationGroup | null;
   shiftSales: SaleRecord[];
   stationMap: Map<string, FuelStation>;
   shiftMap: Map<string, Shift>;
   userMap: Map<string, ManagedUser>;
-  onOpenReconciliation?: (reconciliation: PaymentReconciliation) => void;
+  onOpenReconciliation?: (group: ShiftReconciliationGroup) => void;
   onEditSales?: (reconciliation: PaymentReconciliation) => void;
   userRole?: string | null;
 }
@@ -47,7 +54,7 @@ interface SalesDetailsSheetProps {
 export function SalesDetailsSheet({
   open,
   onOpenChange,
-  reconciliation,
+  group,
   shiftSales,
   stationMap,
   shiftMap,
@@ -56,21 +63,40 @@ export function SalesDetailsSheet({
   onEditSales,
   userRole,
 }: SalesDetailsSheetProps) {
-  if (!reconciliation) return null;
+  const [lubEntries, setLubEntries] = React.useState<LubricantSaleEntry[]>([]);
+  const recStationId = group?.stationId;
+  const recShiftId = group?.shiftId;
 
-  const station = stationMap.get(reconciliation.stationId);
-  const shift = shiftMap.get(reconciliation.shiftId);
-  const recorder = userMap.get(reconciliation.recordedBy);
-  const reconciler = reconciliation.reconciledBy ? userMap.get(reconciliation.reconciledBy) : null;
+  React.useEffect(() => {
+    if (!open || !recStationId || !recShiftId) return;
+    let active = true;
+    lubricantService
+      .getEntries({ stationId: recStationId, shiftId: recShiftId })
+      .then((items) => {
+        if (active) setLubEntries(items);
+      })
+      .catch(() => {
+        if (active) setLubEntries([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [open, recStationId, recShiftId]);
+
+  if (!group) return null;
+
+  const station = stationMap.get(group.stationId);
+  const shift = shiftMap.get(group.shiftId);
+  const visibleLubEntries = lubEntries.filter((e) => e.shiftId === group.shiftId);
+  const matchingSales = shiftSales.filter((s) => s.shiftId === group.shiftId);
 
   const isManager = userRole === "STATION_MANAGER" || userRole === "DEALER_OWNER";
   const isAttendant = userRole === "PUMP_OPERATOR";
-  const canReconcile =
-    isManager &&
-    (reconciliation.status === "Submitted" || reconciliation.status === "Under Reconciliation");
-  const canEdit = isAttendant && (reconciliation.status === "Draft" || reconciliation.status === "Returned");
-
-  const matchingSales = shiftSales.filter((s) => s.shiftId === reconciliation.shiftId);
+  const pendingRecs = group.records.filter(
+    (r) => r.status === "Submitted" || r.status === "Under Reconciliation"
+  );
+  const canReconcile = isManager && pendingRecs.length > 0;
+  const combinedBreakdown = combinePaymentBreakdowns(group.records);
 
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat("en-IN", {
@@ -98,48 +124,75 @@ export function SalesDetailsSheet({
     }
   };
 
-  const hasVariance = Math.abs(reconciliation.variance) > 0.01;
-  const isShortage = reconciliation.variance < -0.01;
+  const hasVariance = Math.abs(group.variance) > 0.01;
+  const isShortage = group.variance < -0.01;
+  const uniqueAttendants = Array.from(
+    new Set(group.records.map((r) => userMap.get(r.recordedBy)?.name || r.recordedBy))
+  );
+
+  const streamSections = [
+    group.fuelRec
+      ? {
+          key: "fuel",
+          title: "Fuel Sales & Collection",
+          icon: Fuel,
+          iconColor: "text-sky-600 dark:text-sky-400",
+          rec: group.fuelRec,
+        }
+      : null,
+    group.lubricantsRec
+      ? {
+          key: "lubricants",
+          title: "Lubricant Sales & Collection",
+          icon: Droplets,
+          iconColor: "text-amber-600 dark:text-amber-400",
+          rec: group.lubricantsRec,
+        }
+      : null,
+  ].filter((s): s is NonNullable<typeof s> => s !== null);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
         <SheetHeader className="pb-4 border-b">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-mono text-muted-foreground">
-              ID: {reconciliation.id}
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-mono text-muted-foreground truncate">
+              Shift: {shift?.shiftCode || group.shiftId}
             </span>
-            <ReconciliationStatusBadge status={reconciliation.status} />
+            <ReconciliationStatusBadge status={group.aggregateStatus} />
           </div>
           <SheetTitle className="text-lg font-bold flex items-center gap-2">
             <Scale className="h-5 w-5 text-primary" />
-            Shift Sales & Payment Reconciliation
+            Shift Sales & Payment Breakdown
           </SheetTitle>
           <SheetDescription className="text-xs">
-            Detailed inspection of fuel sales value, tender collections, and reconciliation variance.
+            Combined Fuel + Lubricants inspection, payment channels, and verification status for this shift.
           </SheetDescription>
+          <div className="pt-1">
+            <ShiftStreamPills fuelRec={group.fuelRec} lubricantsRec={group.lubricantsRec} />
+          </div>
         </SheetHeader>
 
         <div className="py-5 space-y-5">
-          {/* Main Financial Balance Card */}
+          {/* Combined Shift Financial Balance Card */}
           <div className="rounded-xl border bg-gradient-to-br from-card to-muted/40 p-4 space-y-3 shadow-sm">
             <div className="grid grid-cols-2 gap-3 pb-3 border-b border-border/50 text-xs">
               <div>
-                <span className="text-muted-foreground block text-[11px]">Expected Sales</span>
+                <span className="text-muted-foreground block text-[11px]">Total Shift Expected</span>
                 <span className="font-mono font-bold text-base text-foreground">
-                  {formatCurrency(reconciliation.expectedAmount)}
+                  {formatCurrency(group.expectedAmount)}
                 </span>
               </div>
               <div>
-                <span className="text-muted-foreground block text-[11px]">Recorded Collections</span>
+                <span className="text-muted-foreground block text-[11px]">Total Recorded Collections</span>
                 <span className="font-mono font-bold text-base text-foreground">
-                  {formatCurrency(reconciliation.recordedAmount)}
+                  {formatCurrency(group.recordedAmount)}
                 </span>
               </div>
             </div>
 
             <div className="flex items-center justify-between pt-1">
-              <span className="text-xs font-semibold text-foreground">Net Reconciliation Variance</span>
+              <span className="text-xs font-semibold text-foreground">Net Shift Variance</span>
               <span
                 className={`font-mono font-extrabold text-sm px-2.5 py-0.5 rounded-full ${
                   hasVariance
@@ -149,27 +202,157 @@ export function SalesDetailsSheet({
                     : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                 }`}
               >
-                {formatCurrency(reconciliation.variance)}
+                {formatCurrency(group.variance)}
               </span>
             </div>
           </div>
 
-          {/* Return Reason Banner if applicable */}
-          {reconciliation.status === "Returned" && reconciliation.returnReason && (
-            <div className="rounded-lg bg-destructive/10 border border-destructive/25 p-3.5 space-y-1.5 text-xs text-destructive">
-              <div className="flex items-center gap-2 font-semibold">
-                <AlertCircle className="h-4 w-4 shrink-0" />
-                <span>Manager Correction Reason</span>
+          {/* Per-Stream Sections: Fuel vs Lubricants */}
+          <div className="space-y-3">
+            {streamSections.map((section) => {
+              const Icon = section.icon;
+              const rec = section.rec;
+              const secVar = rec.variance;
+              const canEditRec = isAttendant && (rec.status === "Draft" || rec.status === "Returned");
+              const reconciler = rec.reconciledBy ? userMap.get(rec.reconciledBy) : null;
+
+              return (
+                <div key={section.key} className="rounded-lg border bg-card p-3.5 space-y-3">
+                  <div className="flex items-center justify-between gap-2 border-b pb-2">
+                    <div className="flex items-center gap-1.5">
+                      <Icon className={`h-4 w-4 ${section.iconColor}`} />
+                      <h4 className="font-semibold text-xs text-foreground uppercase tracking-wider">
+                        {section.title}
+                      </h4>
+                    </div>
+                    <ReconciliationStatusBadge status={rec.status} />
+                  </div>
+
+                  {rec.status === "Returned" && rec.returnReason && (
+                    <div className="rounded-md bg-destructive/10 border border-destructive/25 p-2.5 space-y-1 text-xs text-destructive">
+                      <div className="flex items-center gap-1.5 font-semibold">
+                        <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                        <span>Returned Reason</span>
+                      </div>
+                      <p className="text-destructive/90 pl-5">{rec.returnReason}</p>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-3 gap-2 rounded-md bg-muted/30 p-2.5 border text-xs">
+                    <div>
+                      <span className="text-muted-foreground text-[10px] block">Expected</span>
+                      <span className="font-mono font-bold text-foreground">
+                        {formatCurrency(rec.expectedAmount)}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground text-[10px] block">Collected</span>
+                      <span className="font-mono font-bold text-foreground">
+                        {formatCurrency(rec.recordedAmount)}
+                      </span>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-muted-foreground text-[10px] block">Variance</span>
+                      <span
+                        className={`font-mono font-bold ${
+                          Math.abs(secVar) > 0.01
+                            ? secVar < 0
+                              ? "text-rose-600 dark:text-rose-400"
+                              : "text-amber-600 dark:text-amber-400"
+                            : "text-emerald-600 dark:text-emerald-400"
+                        }`}
+                      >
+                        {formatCurrency(secVar)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {rec.paymentBreakdown.length > 0 && (
+                    <div className="flex items-center gap-2 flex-wrap text-[11px] font-mono">
+                      {rec.paymentBreakdown.map((item) => (
+                        <span
+                          key={item.method}
+                          className="rounded border bg-background px-2 py-0.5 text-muted-foreground"
+                        >
+                          {item.method}: <strong className="text-foreground">{formatCurrency(item.amount)}</strong>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {rec.reconciledBy && (
+                    <div className="flex items-center justify-between text-[11px] text-emerald-700 dark:text-emerald-400 pt-1 border-t">
+                      <span className="flex items-center gap-1 font-medium">
+                        <ShieldCheck className="h-3.5 w-3.5" />
+                        Reconciled by {reconciler?.name || rec.reconciledBy}
+                      </span>
+                      <span className="font-mono text-muted-foreground">
+                        {formatDateTime(rec.reconciledAt)}
+                      </span>
+                    </div>
+                  )}
+
+                  {rec.notes && (
+                    <p className="text-foreground text-[11px] italic bg-muted/30 rounded p-2">
+                      &quot;{rec.notes}&quot;
+                    </p>
+                  )}
+
+                  {canEditRec && onEditSales && (
+                    <div className="flex justify-end pt-1">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-7 text-xs gap-1"
+                        onClick={() => {
+                          onOpenChange(false);
+                          onEditSales(rec);
+                        }}
+                      >
+                        <Edit3 className="h-3 w-3" />
+                        Edit {section.key === "lubricants" ? "Lubricants" : "Fuel"} Collections
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Combined Payment Collection Breakdown */}
+          <PaymentBreakdown
+            breakdown={combinedBreakdown}
+            totalCollected={group.recordedAmount}
+          />
+
+          {/* Itemized Lubricant Sales Breakdown */}
+          {visibleLubEntries.length > 0 && (
+            <div className="rounded-lg border bg-card p-3.5 space-y-3">
+              <h4 className="font-semibold text-xs text-foreground uppercase tracking-wider flex items-center gap-1.5">
+                <Droplets className="h-3.5 w-3.5 text-amber-600" />
+                Sold Lubricant Items ({visibleLubEntries.length})
+              </h4>
+              <div className="space-y-2">
+                {visibleLubEntries.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between rounded-md bg-muted/30 p-2.5 text-xs border"
+                  >
+                    <div>
+                      <span className="font-semibold text-foreground">{item.productName}</span>
+                      <div className="text-[11px] text-muted-foreground font-mono">
+                        {item.packLabel} • Open {item.openingQty} / Close {item.closingQty} • Sold{" "}
+                        {formatLubricantEntryQty(item)} @ ₹{item.unitRate}
+                      </div>
+                    </div>
+                    <div className="font-mono font-bold text-foreground">
+                      {formatCurrency(item.totalAmount)}
+                    </div>
+                  </div>
+                ))}
               </div>
-              <p className="text-destructive/90 pl-6">{reconciliation.returnReason}</p>
             </div>
           )}
-
-          {/* Payment Collection Breakdown */}
-          <PaymentBreakdown
-            breakdown={reconciliation.paymentBreakdown}
-            totalCollected={reconciliation.recordedAmount}
-          />
 
           {/* Itemized Fuel Sales Breakdown */}
           {matchingSales.length > 0 && (
@@ -211,7 +394,7 @@ export function SalesDetailsSheet({
               <div>
                 <span className="text-muted-foreground text-[11px] block">Station</span>
                 <span className="font-semibold text-foreground">
-                  {station?.name || reconciliation.stationId}
+                  {station?.name || group.stationId}
                 </span>
                 {station?.city && (
                   <span className="text-[11px] text-muted-foreground block">
@@ -222,7 +405,7 @@ export function SalesDetailsSheet({
               <div>
                 <span className="text-muted-foreground text-[11px] block">Shift</span>
                 <span className="font-mono font-bold text-primary block">
-                  {shift?.shiftCode || reconciliation.shiftId}
+                  {shift?.shiftCode || group.shiftId}
                 </span>
                 {shift?.name && (
                   <span className="text-[11px] text-muted-foreground block">
@@ -230,85 +413,24 @@ export function SalesDetailsSheet({
                   </span>
                 )}
               </div>
-              {shift?.shiftDate && (
-                <div className="col-span-2 flex items-center gap-1.5 text-xs text-muted-foreground pt-1 border-t">
-                  <Calendar className="h-3.5 w-3.5 shrink-0" />
-                  <span>Shift Date: {shift.shiftDate}</span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Reconciliation Timeline */}
-          <div className="rounded-lg border bg-card p-3.5 space-y-3">
-            <h4 className="font-semibold text-xs text-foreground uppercase tracking-wider flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5 text-primary" />
-              Reconciliation Timeline & Notes
-            </h4>
-            <div className="space-y-2.5 text-xs">
-              <div className="flex items-start justify-between border-b pb-2">
-                <div className="space-y-0.5">
-                  <span className="text-muted-foreground text-[11px] block">Recorded By</span>
-                  <div className="flex items-center gap-1 font-semibold text-foreground">
-                    <User className="h-3 w-3 text-muted-foreground" />
-                    <span>{recorder?.name || reconciliation.recordedBy}</span>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <span className="text-muted-foreground text-[11px] block">Recorded At</span>
-                  <span className="font-mono text-[11px] text-foreground">
-                    {formatDateTime(reconciliation.createdAt)}
+              <div className="col-span-2 flex items-center justify-between text-xs text-muted-foreground pt-1 border-t">
+                <span className="flex items-center gap-1.5">
+                  <User className="h-3.5 w-3.5 shrink-0" />
+                  <span>{uniqueAttendants.join(", ")}</span>
+                </span>
+                {shift?.shiftDate && (
+                  <span className="flex items-center gap-1">
+                    <Calendar className="h-3.5 w-3.5 shrink-0" />
+                    <span>{shift.shiftDate}</span>
                   </span>
-                </div>
+                )}
               </div>
-
-              {reconciliation.reconciledBy && (
-                <div className="flex items-start justify-between border-b pb-2">
-                  <div className="space-y-0.5">
-                    <span className="text-muted-foreground text-[11px] block">Reconciled By</span>
-                    <div className="flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      <span>{reconciler?.name || reconciliation.reconciledBy}</span>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-muted-foreground text-[11px] block">Reconciled At</span>
-                    <span className="font-mono text-[11px] text-foreground">
-                      {formatDateTime(reconciliation.reconciledAt)}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {reconciliation.notes && (
-                <div className="pt-1">
-                  <span className="text-muted-foreground text-[11px] block">Operational Remarks</span>
-                  <p className="text-foreground text-xs italic bg-muted/30 rounded p-2 mt-0.5">
-                    &quot;{reconciliation.notes}&quot;
-                  </p>
-                </div>
-              )}
             </div>
           </div>
         </div>
 
         {/* Bottom Actions */}
         <div className="pt-4 border-t flex items-center justify-end gap-2">
-          {canEdit && onEditSales && (
-            <Button
-              variant="default"
-              size="sm"
-              className="text-xs gap-1.5"
-              onClick={() => {
-                onOpenChange(false);
-                onEditSales(reconciliation);
-              }}
-            >
-              <Edit3 className="h-3.5 w-3.5" />
-              Edit Collections
-            </Button>
-          )}
-
           {canReconcile && onOpenReconciliation && (
             <Button
               variant="default"
@@ -316,11 +438,11 @@ export function SalesDetailsSheet({
               className="text-xs gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white"
               onClick={() => {
                 onOpenChange(false);
-                onOpenReconciliation(reconciliation);
+                onOpenReconciliation(group);
               }}
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
-              Reconcile Shift
+              Reconcile / Return Shift
             </Button>
           )}
         </div>

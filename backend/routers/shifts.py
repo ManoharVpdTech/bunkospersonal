@@ -1,9 +1,30 @@
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from typing import Optional
 from datetime import datetime
+from auth_utils import get_current_user
 from database import supabase
 
-router = APIRouter(prefix="/shifts", tags=["shifts"])
+router = APIRouter(
+    prefix="/shifts",
+    tags=["shifts"],
+    dependencies=[Depends(get_current_user)],
+)
+
+
+def _get_shift_or_404(shift_id: str, columns: str = "*") -> dict:
+    """Fetch a shift row by ID or raise 404 when absent."""
+    rows = supabase.table("shifts").select(columns).eq("id", shift_id).limit(1).execute().data or []
+    if not rows:
+        raise HTTPException(status_code=404, detail="Shift not found")
+    return rows[0]
+
+
+def _first_or_404(result, detail: str = "Shift not found") -> dict:
+    """Return the first mutated shift row or raise 404."""
+    rows = result.data or []
+    if not rows:
+        raise HTTPException(status_code=404, detail=detail)
+    return rows[0]
 
 
 @router.get("")
@@ -60,10 +81,7 @@ def get_shift_summary(stationId: Optional[str] = None):
 
 @router.get("/{shift_id}")
 def get_shift(shift_id: str):
-    result = supabase.table("shifts").select("*").eq("id", shift_id).single().execute()
-    if not result.data:
-        raise HTTPException(status_code=404, detail="Shift not found")
-    return result.data
+    return _get_shift_or_404(shift_id)
 
 
 @router.post("")
@@ -104,6 +122,8 @@ def create_shift(body: dict):
         "updated_at": now,
     }
     result = supabase.table("shifts").insert(row).execute()
+    if not result.data:
+        raise HTTPException(status_code=500, detail="Failed to create shift")
     return result.data[0]
 
 
@@ -122,69 +142,65 @@ def update_shift(shift_id: str, body: dict):
         "updated_at": now,
     }
     result = supabase.table("shifts").update(row).eq("id", shift_id).execute()
-    if not result.data:
-        raise HTTPException(status_code=404, detail="Shift not found")
-    return result.data[0]
+    return _first_or_404(result)
 
 
 @router.patch("/{shift_id}/start")
 def start_shift(shift_id: str):
     now = datetime.utcnow().isoformat()
     result = supabase.table("shifts").update({"status": "Open", "started_at": now, "updated_at": now}).eq("id", shift_id).execute()
-    if not result.data:
-        raise HTTPException(status_code=404, detail="Shift not found")
-    return result.data[0]
+    return _first_or_404(result)
 
 
 @router.patch("/{shift_id}/submit")
 def submit_shift(shift_id: str, body: dict = {}):
     now = datetime.utcnow().isoformat()
-    existing = supabase.table("shifts").select("notes").eq("id", shift_id).single().execute().data
+    existing = _get_shift_or_404(shift_id, "notes")
     notes = body.get("notes")
     updated_notes = f"{existing['notes']} | Note: {notes}" if notes and existing.get("notes") else notes or existing.get("notes")
     result = supabase.table("shifts").update({"status": "Submitted", "submitted_at": now, "updated_at": now, "notes": updated_notes}).eq("id", shift_id).execute()
-    return result.data[0]
+    return _first_or_404(result)
 
 
 @router.patch("/{shift_id}/begin-verification")
 def begin_verification(shift_id: str):
     now = datetime.utcnow().isoformat()
     result = supabase.table("shifts").update({"status": "Under Verification", "updated_at": now}).eq("id", shift_id).execute()
-    return result.data[0]
+    return _first_or_404(result)
 
 
 @router.patch("/{shift_id}/verify")
 def verify_shift(shift_id: str, body: dict = {}):
     now = datetime.utcnow().isoformat()
-    existing = supabase.table("shifts").select("notes").eq("id", shift_id).single().execute().data
+    existing = _get_shift_or_404(shift_id, "notes")
     notes = body.get("notes")
     updated_notes = f"{existing['notes']} | Verification: {notes}" if notes and existing.get("notes") else notes or existing.get("notes")
     result = supabase.table("shifts").update({"status": "Verified", "verified_at": now, "updated_at": now, "notes": updated_notes}).eq("id", shift_id).execute()
-    return result.data[0]
+    return _first_or_404(result)
 
 
 @router.patch("/{shift_id}/return")
 def return_shift(shift_id: str, body: dict):
     now = datetime.utcnow().isoformat()
-    existing = supabase.table("shifts").select("notes").eq("id", shift_id).single().execute().data
+    existing = _get_shift_or_404(shift_id, "notes")
     notes = body.get("notes", "")
     updated_notes = f"{existing['notes']} | Revision requested: {notes}" if existing.get("notes") else f"Revision requested: {notes}"
     result = supabase.table("shifts").update({"status": "Open", "updated_at": now, "notes": updated_notes}).eq("id", shift_id).execute()
-    return result.data[0]
+    return _first_or_404(result)
 
 
 @router.patch("/{shift_id}/close")
 def close_shift(shift_id: str):
     now = datetime.utcnow().isoformat()
     result = supabase.table("shifts").update({"status": "Closed", "closed_at": now, "updated_at": now}).eq("id", shift_id).execute()
-    return result.data[0]
+    return _first_or_404(result)
 
 
 @router.patch("/{shift_id}/cancel")
 def cancel_shift(shift_id: str, body: dict = {}):
     now = datetime.utcnow().isoformat()
-    existing = supabase.table("shifts").select("notes").eq("id", shift_id).single().execute().data
+    existing = _get_shift_or_404(shift_id, "notes")
     reason = body.get("reason")
     updated_notes = f"{existing['notes']} | Cancelled: {reason}" if reason and existing.get("notes") else reason or existing.get("notes")
     result = supabase.table("shifts").update({"status": "Cancelled", "cancelled_at": now, "updated_at": now, "notes": updated_notes}).eq("id", shift_id).execute()
-    return result.data[0]
+    return _first_or_404(result)

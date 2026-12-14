@@ -1,7 +1,6 @@
 import { FuelPrice, FuelPriceRevision, FuelPriceUpdateFormData } from "@/types/fuel-price";
 import { MOCK_FUEL_TYPES } from "@/mocks/dispensers/dispenserMockData";
-
-const API = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
+import { apiFetch } from "@/lib/api/client";
 
 export interface IFuelPriceService {
   getStationFuelPrices(stationId: string): Promise<FuelPrice[]>;
@@ -45,12 +44,7 @@ function toRevision(row: Record<string, unknown>): FuelPriceRevision {
 }
 
 async function api(path: string, options?: RequestInit) {
-  const res = await fetch(`${API}${path}`, {
-    headers: { "Content-Type": "application/json" },
-    ...options,
-  });
-  if (!res.ok) throw new Error(`API error: ${res.status}`);
-  return res.json();
+  return apiFetch<any>(path, options);
 }
 
 class FastAPIFuelPriceService implements IFuelPriceService {

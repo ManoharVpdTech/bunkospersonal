@@ -15,8 +15,39 @@ import {
 } from "../services/lubricantService";
 
 export function useLubricants(initialFilter?: LubricantFilter) {
-  const [filter, setFilter] = React.useState<LubricantFilter>(
-    initialFilter || {}
+  const initStationId = initialFilter?.stationId;
+  const initShiftId = initialFilter?.shiftId;
+  const initCategory = initialFilter?.category;
+  const initStatus = initialFilter?.status;
+  const initSaleDate = initialFilter?.saleDate;
+  const initAttendantId = initialFilter?.attendantId;
+  const initSearch = initialFilter?.search;
+
+  const baseFilter = React.useMemo<LubricantFilter>(() => {
+    const f: LubricantFilter = {};
+    if (initStationId !== undefined) f.stationId = initStationId;
+    if (initShiftId !== undefined) f.shiftId = initShiftId;
+    if (initCategory !== undefined) f.category = initCategory;
+    if (initStatus !== undefined) f.status = initStatus;
+    if (initSaleDate !== undefined) f.saleDate = initSaleDate;
+    if (initAttendantId !== undefined) f.attendantId = initAttendantId;
+    if (initSearch !== undefined) f.search = initSearch;
+    return f;
+  }, [initStationId, initShiftId, initCategory, initStatus, initSaleDate, initAttendantId, initSearch]);
+
+  const [filterOverrides, setFilterOverrides] = React.useState<Partial<LubricantFilter> | null>(null);
+  const filter = React.useMemo<LubricantFilter>(
+    () => (filterOverrides ? { ...baseFilter, ...filterOverrides } : baseFilter),
+    [baseFilter, filterOverrides]
+  );
+  const setFilter = React.useCallback(
+    (updater: React.SetStateAction<LubricantFilter>) => {
+      setFilterOverrides((prev) => {
+        const current = prev ? { ...baseFilter, ...prev } : baseFilter;
+        return typeof updater === "function" ? updater(current) : updater;
+      });
+    },
+    [baseFilter]
   );
   const [catalog, setCatalog] = React.useState<LubricantProduct[]>(() =>
     lubricantService.getCatalog()
@@ -38,18 +69,26 @@ export function useLubricants(initialFilter?: LubricantFilter) {
     setIsLoading(true);
     setError(null);
     try {
-      const [list, metrics, catalogItems] = await Promise.all([
+      const [entriesRes, summaryRes, catalogRes] = await Promise.allSettled([
         lubricantService.getEntries(filter),
         lubricantService.getSummary(filter),
         lubricantService.fetchCatalog(),
       ]);
-      setCatalog(catalogItems);
-      setEntries(list);
-      setSummary(metrics);
-    } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : "Failed to load lubricant records."
-      );
+      if (catalogRes.status === "fulfilled" && catalogRes.value.length > 0) {
+        setCatalog(catalogRes.value);
+      }
+      if (entriesRes.status === "fulfilled") {
+        setEntries(entriesRes.value);
+      } else {
+        setError(
+          entriesRes.reason instanceof Error
+            ? entriesRes.reason.message
+            : "Failed to load lubricant records."
+        );
+      }
+      if (summaryRes.status === "fulfilled") {
+        setSummary(summaryRes.value);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -57,23 +96,29 @@ export function useLubricants(initialFilter?: LubricantFilter) {
 
   React.useEffect(() => {
     let active = true;
-    Promise.all([
+    Promise.allSettled([
       lubricantService.getEntries(filter),
       lubricantService.getSummary(filter),
       lubricantService.fetchCatalog(),
     ])
-      .then(([list, metrics, catalogItems]) => {
+      .then(([entriesRes, summaryRes, catalogRes]) => {
         if (!active) return;
-        setCatalog(catalogItems);
-        setEntries(list);
-        setSummary(metrics);
-        setError(null);
-      })
-      .catch((err: unknown) => {
-        if (!active) return;
-        setError(
-          err instanceof Error ? err.message : "Failed to load lubricant records."
-        );
+        if (catalogRes.status === "fulfilled" && catalogRes.value.length > 0) {
+          setCatalog(catalogRes.value);
+        }
+        if (entriesRes.status === "fulfilled") {
+          setEntries(entriesRes.value);
+          setError(null);
+        } else {
+          setError(
+            entriesRes.reason instanceof Error
+              ? entriesRes.reason.message
+              : "Failed to load lubricant records."
+          );
+        }
+        if (summaryRes.status === "fulfilled") {
+          setSummary(summaryRes.value);
+        }
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -92,9 +137,11 @@ export function useLubricants(initialFilter?: LubricantFilter) {
     };
 
     window.addEventListener(LUBRICANTS_UPDATED_EVENT, handleSync);
+    window.addEventListener("focus", handleSync);
     window.addEventListener("storage", handleSync);
     return () => {
       window.removeEventListener(LUBRICANTS_UPDATED_EVENT, handleSync);
+      window.removeEventListener("focus", handleSync);
       window.removeEventListener("storage", handleSync);
     };
   }, [fetchLubricants]);

@@ -1,9 +1,15 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from typing import Optional
 from datetime import datetime
+from auth_utils import get_current_user
 from database import supabase
+from routers.reconciliations import refresh_draft_reconciliation_expected
 
-router = APIRouter(prefix="/meter-readings", tags=["meter-readings"])
+router = APIRouter(
+    prefix="/meter-readings",
+    tags=["meter-readings"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @router.get("")
@@ -53,6 +59,15 @@ def get_shift_readings(shift_id: str, readingType: Optional[str] = None):
     return query.execute().data or []
 
 
+@router.get("/{reading_id}")
+def get_reading_by_id(reading_id: str):
+    """Fetch a single meter reading by ID or return 404."""
+    rows = supabase.table("meter_readings").select("*").eq("id", reading_id).limit(1).execute().data or []
+    if not rows:
+        raise HTTPException(status_code=404, detail="Meter reading not found")
+    return rows[0]
+
+
 @router.post("/save")
 def save_shift_readings(body: dict):
     now = datetime.utcnow().isoformat()
@@ -73,6 +88,8 @@ def save_shift_readings(body: dict):
                 "return_reason": None if body["status"] == "Submitted" else row.get("return_reason"),
                 "updated_at": now,
             }).eq("id", row["id"]).execute()
+            if not updated.data:
+                raise HTTPException(status_code=500, detail="Failed to update meter reading")
             results.append(updated.data[0])
         else:
             new_row = {
@@ -91,7 +108,11 @@ def save_shift_readings(body: dict):
                 "updated_at": now,
             }
             inserted = supabase.table("meter_readings").insert(new_row).execute()
+            if not inserted.data:
+                raise HTTPException(status_code=500, detail="Failed to create meter reading")
             results.append(inserted.data[0])
+    if body.get("shiftId"):
+        refresh_draft_reconciliation_expected(body["shiftId"], body.get("stationId"))
     return results
 
 

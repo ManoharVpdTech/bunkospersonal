@@ -15,7 +15,11 @@ import {
 import { FuelStation } from "@/types/station";
 import { Shift } from "@/types/shift";
 import { ManagedUser } from "@/types/user";
-import { salesService } from "../services/salesService";
+import {
+  salesService,
+  getReconciliationCategory,
+  groupReconciliationsByShift,
+} from "../services/salesService";
 import { stationService } from "@/features/stations/services/stationService";
 import { shiftService } from "@/features/shifts/services/shiftService";
 import { userService } from "@/features/users/services/userService";
@@ -247,6 +251,12 @@ export function useSales() {
       result = result.filter((r) => r.status === statusFilter);
     }
 
+    if (fuelTypeFilter === "LUBRICANTS") {
+      result = result.filter((r) => getReconciliationCategory(r) === "Lubricants");
+    } else if (fuelTypeFilter === "FUEL") {
+      result = result.filter((r) => getReconciliationCategory(r) !== "Lubricants");
+    }
+
     if (dateFilter.trim()) {
       result = result.filter((r) => r.createdAt.startsWith(dateFilter));
     }
@@ -304,6 +314,7 @@ export function useSales() {
     stationFilter,
     shiftFilter,
     statusFilter,
+    fuelTypeFilter,
     dateFilter,
     searchQuery,
     sortField,
@@ -326,10 +337,10 @@ export function useSales() {
     }
   };
 
-  const submitShiftReconciliation = async (shiftId: string) => {
+  const submitShiftReconciliation = async (shiftId: string, scope?: "fuel" | "lubricants") => {
     setIsMutating(true);
     try {
-      const res = await salesService.submitShiftReconciliation(shiftId);
+      const res = await salesService.submitShiftReconciliation(shiftId, scope);
       await fetchData();
       return res;
     } finally {
@@ -348,11 +359,11 @@ export function useSales() {
     }
   };
 
-  const reconcileShift = async (shiftId: string, notes?: string) => {
+  const reconcileShift = async (shiftId: string, notes?: string, reconciliationId?: string) => {
     setIsMutating(true);
     try {
       const reconcilerId = authUser?.id || "usr-mgr-01";
-      const res = await salesService.reconcileShift(shiftId, reconcilerId, notes);
+      const res = await salesService.reconcileShift(shiftId, reconcilerId, notes, reconciliationId);
       await fetchData();
       return res;
     } finally {
@@ -360,20 +371,102 @@ export function useSales() {
     }
   };
 
-  const returnReconciliation = async (shiftId: string, reason: string) => {
+  const reconcileShiftRecords = async (
+    shiftId: string,
+    reconciliationIds: string[],
+    notes?: string
+  ) => {
+    if (reconciliationIds.length === 0) return [];
     setIsMutating(true);
     try {
-      const res = await salesService.returnReconciliation(shiftId, reason);
+      const reconcilerId = authUser?.id || "usr-mgr-01";
+      const results = await Promise.all(
+        reconciliationIds.map((recId) =>
+          salesService.reconcileShift(shiftId, reconcilerId, notes, recId)
+        )
+      );
+      await fetchData();
+      return results;
+    } finally {
+      setIsMutating(false);
+    }
+  };
+
+  const returnReconciliation = async (shiftId: string, reason: string, reconciliationId?: string) => {
+    setIsMutating(true);
+    try {
+      const res = await salesService.returnReconciliation(shiftId, reason, reconciliationId);
       await fetchData();
       return res;
     } finally {
       setIsMutating(false);
     }
   };
+
+  const returnReconciliationRecords = async (
+    shiftId: string,
+    reconciliationIds: string[],
+    reason: string
+  ) => {
+    if (reconciliationIds.length === 0) return [];
+    setIsMutating(true);
+    try {
+      const results = await Promise.all(
+        reconciliationIds.map((recId) =>
+          salesService.returnReconciliation(shiftId, reason, recId)
+        )
+      );
+      await fetchData();
+      return results;
+    } finally {
+      setIsMutating(false);
+    }
+  };
+
+  const shiftGroups = React.useMemo(() => {
+    const groups = groupReconciliationsByShift(filteredAndSortedReconciliations);
+    groups.sort((a, b) => {
+      let comparison = 0;
+      switch (sortField) {
+        case "recordedAt":
+          comparison = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+          break;
+        case "stationId":
+          comparison = getStationName(a.stationId).localeCompare(getStationName(b.stationId));
+          break;
+        case "shiftId":
+          comparison = getShiftCode(a.shiftId).localeCompare(getShiftCode(b.shiftId));
+          break;
+        case "expectedAmount":
+          comparison = a.expectedAmount - b.expectedAmount;
+          break;
+        case "recordedAmount":
+          comparison = a.recordedAmount - b.recordedAmount;
+          break;
+        case "variance":
+          comparison = a.variance - b.variance;
+          break;
+        case "status":
+          comparison = a.aggregateStatus.localeCompare(b.aggregateStatus);
+          break;
+        default:
+          comparison = 0;
+      }
+      return sortDirection === "asc" ? comparison : -comparison;
+    });
+    return groups;
+  }, [
+    filteredAndSortedReconciliations,
+    sortField,
+    sortDirection,
+    getStationName,
+    getShiftCode,
+  ]);
 
   return {
     sales,
     reconciliations: filteredAndSortedReconciliations,
+    shiftGroups,
     allReconciliations: reconciliations,
     stations: availableStations,
     shifts: availableShifts,
@@ -404,11 +497,14 @@ export function useSales() {
     sortDirection,
     handleSort,
     refetch: fetchData,
+    getShiftExpected: salesService.getShiftExpected.bind(salesService),
     saveSalesAndPayment,
     submitShiftReconciliation,
     beginReconciliation,
     reconcileShift,
+    reconcileShiftRecords,
     returnReconciliation,
+    returnReconciliationRecords,
     getStationName,
     getShiftCode,
     getShiftName,
