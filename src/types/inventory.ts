@@ -159,3 +159,48 @@ export type InventorySortField =
   | "lastUpdatedAt";
 
 export type InventorySortDirection = "asc" | "desc";
+
+export interface DailyTankDipItem {
+  tankId: string;
+  tankNumber: string;
+  tankName: string;
+  dipLevelCm: number;
+  measuredVolumeLitres: number;
+  waterLevelMm: number;
+}
+
+export interface DailyPumpReadingItem {
+  dispenserId: string;
+  dispenserNumber: string;
+  dispenserName: string;
+  nozzleId: string;
+  nozzleNumber: string;
+  openingReading: number;
+  closingReading: number;
+  meterSales: number;
+  pumpTesting: number;
+  actualSales: number;
+}
+
+export interface DailyFuelRegisterEntry {
+  id: string;
+  stationId: string;
+  fuelType: FuelTypeRef;
+  fuelTypeCode: string;
+  registerDate: string; // YYYY-MM-DD
+  openingStock: number;
+  receiptsLitres: number;
+  totalAvailable: number;
+  meterSalesLitres: number;
+  pumpTestingLitres: number;
+  actualSalesLitres: number;
+  closingStock: number;
+  totalDipStock: number;
+  variationLitres: number;
+  waterDipMm: number;
+  tankDips: DailyTankDipItem[];
+  pumpReadings: DailyPumpReadingItem[];
+  remarks?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}

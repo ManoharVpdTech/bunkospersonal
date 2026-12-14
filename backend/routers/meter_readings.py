@@ -4,6 +4,11 @@ from datetime import datetime
 from auth_utils import get_current_user
 from database import supabase
 from routers.reconciliations import refresh_draft_reconciliation_expected
+from stock_sync import (
+    sync_daily_fuel_register,
+    sync_shift_sales_to_tank_inventory,
+    validate_shift_tank_stock,
+)
 
 router = APIRouter(
     prefix="/meter-readings",
@@ -70,9 +75,21 @@ def get_reading_by_id(reading_id: str):
 
 @router.post("/save")
 def save_shift_readings(body: dict):
+    reading_type = str(body.get("readingType") or "").upper()
+    if reading_type == "CLOSING" and body.get("shiftId"):
+        try:
+            validate_shift_tank_stock(
+                body.get("stationId"),
+                body["shiftId"],
+                override_closing_entries=body.get("entries") or [],
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
     now = datetime.utcnow().isoformat()
     results = []
     for entry in body["entries"]:
+        testing_val = max(0.0, float(entry.get("pumpTestingLitres") or 0))
         existing = supabase.table("meter_readings").select("*") \
             .eq("shift_id", body["shiftId"]) \
             .eq("nozzle_id", entry["nozzleId"]) \
@@ -81,6 +98,7 @@ def save_shift_readings(body: dict):
             row = existing[0]
             updated = supabase.table("meter_readings").update({
                 "reading_value": entry["readingValue"],
+                "pump_testing_litres": testing_val if body["readingType"] == "CLOSING" else 0.0,
                 "status": body["status"],
                 "recorded_by": body["recordedBy"],
                 "recorded_at": now,
@@ -100,6 +118,7 @@ def save_shift_readings(body: dict):
                 "nozzle_id": entry["nozzleId"],
                 "reading_type": body["readingType"],
                 "reading_value": entry["readingValue"],
+                "pump_testing_litres": testing_val if body["readingType"] == "CLOSING" else 0.0,
                 "recorded_at": now,
                 "recorded_by": body["recordedBy"],
                 "status": body["status"],
@@ -113,15 +132,29 @@ def save_shift_readings(body: dict):
             results.append(inserted.data[0])
     if body.get("shiftId"):
         refresh_draft_reconciliation_expected(body["shiftId"], body.get("stationId"))
+        if body.get("readingType") == "CLOSING" and body.get("stationId"):
+            sh_rows = supabase.table("shifts").select("shift_date").eq("id", body["shiftId"]).limit(1).execute().data or []
+            if sh_rows and sh_rows[0].get("shift_date"):
+                sync_daily_fuel_register(body["stationId"], sh_rows[0]["shift_date"])
     return results
 
 
 @router.patch("/shift/{shift_id}/submit")
 def submit_readings(shift_id: str, body: dict):
+    reading_type = str(body.get("readingType") or "").upper()
+    if reading_type == "CLOSING":
+        try:
+            validate_shift_tank_stock(None, shift_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
     now = datetime.utcnow().isoformat()
     result = supabase.table("meter_readings").update({
         "status": "Submitted", "return_reason": None, "updated_at": now
     }).eq("shift_id", shift_id).eq("reading_type", body["readingType"]).execute()
+    if reading_type == "CLOSING":
+        sh_rows = supabase.table("shifts").select("station_id, shift_date").eq("id", shift_id).limit(1).execute().data or []
+        if sh_rows and sh_rows[0].get("station_id") and sh_rows[0].get("shift_date"):
+            sync_daily_fuel_register(sh_rows[0]["station_id"], sh_rows[0]["shift_date"])
     return result.data or []
 
 
@@ -136,11 +169,34 @@ def begin_verification(shift_id: str, body: dict):
 
 @router.patch("/shift/{shift_id}/verify")
 def verify_readings(shift_id: str, body: dict):
+    reading_type = str(body.get("readingType") or "").upper()
+    should_check_stock = reading_type == "CLOSING"
+    if not should_check_stock and reading_type == "OPENING":
+        verified_closings = (
+            supabase.table("meter_readings")
+            .select("id")
+            .eq("shift_id", shift_id)
+            .eq("reading_type", "CLOSING")
+            .eq("status", "Verified")
+            .limit(1)
+            .execute()
+            .data
+            or []
+        )
+        should_check_stock = len(verified_closings) > 0
+
+    if should_check_stock:
+        try:
+            validate_shift_tank_stock(None, shift_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
     now = datetime.utcnow().isoformat()
     update = {"status": "Verified", "verified_by": body["verifiedBy"], "verified_at": now, "updated_at": now}
     if body.get("notes"):
         update["notes"] = body["notes"]
     result = supabase.table("meter_readings").update(update).eq("shift_id", shift_id).eq("reading_type", body["readingType"]).execute()
+    sync_shift_sales_to_tank_inventory(shift_id, body["verifiedBy"])
     return result.data or []
 
 
@@ -150,4 +206,5 @@ def return_readings(shift_id: str, body: dict):
     result = supabase.table("meter_readings").update({
         "status": "Returned", "return_reason": body["reason"], "updated_at": now
     }).eq("shift_id", shift_id).eq("reading_type", body["readingType"]).execute()
+    sync_shift_sales_to_tank_inventory(shift_id, body.get("returnedBy") or "manager")
     return result.data or []

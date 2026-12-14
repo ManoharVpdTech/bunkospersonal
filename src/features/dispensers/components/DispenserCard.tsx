@@ -23,10 +23,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { StatusBadge } from "@/components/status/StatusBadge";
 import { FuelDispenser, FuelNozzle } from "@/types/dispenser";
+import { FuelTank } from "@/types/tank";
 import { NozzleList } from "./NozzleList";
 
 interface DispenserCardProps {
   dispenser: FuelDispenser;
+  tankMap?: Map<string, FuelTank>;
   defaultExpanded?: boolean;
   onViewDetails: (dispenser: FuelDispenser) => void;
   onEditDispenser: (dispenser: FuelDispenser) => void;
@@ -38,6 +40,7 @@ interface DispenserCardProps {
 
 export function DispenserCard({
   dispenser,
+  tankMap,
   defaultExpanded = true,
   onViewDetails,
   onEditDispenser,
@@ -201,6 +204,7 @@ export function DispenserCard({
         {expanded && (
           <NozzleList
             dispenser={dispenser}
+            tankMap={tankMap}
             onAddNozzle={onAddNozzle}
             onEditNozzle={onEditNozzle}
             onToggleNozzleStatus={onToggleNozzleStatus}

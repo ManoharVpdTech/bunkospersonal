@@ -55,7 +55,10 @@ export function AttendantShiftWorkView() {
   const isLoading = shiftsLoading || readingsLoading;
   const isMutating = readingsMutating || salesMutating || shiftSubmitMutating;
   const currentShift = selectedShift || activeShift;
-  const dispensers = currentShift ? getDispensersForStation(currentShift.stationId) : [];
+  const dispensers = React.useMemo(
+    () => (currentShift ? getDispensersForStation(currentShift.stationId) : []),
+    [currentShift, getDispensersForStation]
+  );
 
   const [workMode, setWorkMode] = React.useState<WorkMode>("fuel");
   const [step, setStep] = React.useState<Step>("Opening");
@@ -77,6 +80,7 @@ export function AttendantShiftWorkView() {
   }, []);
   const [openingData, setOpeningData] = React.useState<Record<string, string>>({});
   const [closingData, setClosingData] = React.useState<Record<string, string>>({});
+  const [testingData, setTestingData] = React.useState<Record<string, string>>({});
   const [cash, setCash] = React.useState("");
   const [upi, setUpi] = React.useState("");
   const [card, setCard] = React.useState("");
@@ -121,8 +125,15 @@ export function AttendantShiftWorkView() {
     React.startTransition(() => {
       if (closingReadings.length > 0) {
         const d: Record<string, string> = {};
-        closingReadings.forEach(r => { d[r.nozzleId] = String(r.readingValue); });
+        const t: Record<string, string> = {};
+        closingReadings.forEach(r => {
+          d[r.nozzleId] = String(r.readingValue);
+          if (r.pumpTestingLitres && r.pumpTestingLitres > 0) {
+            t[r.nozzleId] = String(r.pumpTestingLitres);
+          }
+        });
         setClosingData(d);
+        setTestingData(t);
       }
     });
   }, [closingReadings, currentShift?.id]);
@@ -145,20 +156,23 @@ export function AttendantShiftWorkView() {
     return m;
   }, [prices]);
 
-  // Per-nozzle calculations
+  // Per-nozzle calculations (Net Billable Sold = Meter Dispensed - Pump Testing)
   const nozzleCalcs = React.useMemo(() => {
-    const result: Record<string, { qty: number; rate: number; gross: number }> = {};
+    const result: Record<string, { rawQty: number; testing: number; qty: number; rate: number; gross: number }> = {};
     dispensers.forEach(d => {
       d.nozzles.forEach(n => {
         const open = parseFloat(openingData[n.id] || "");
         const close = parseFloat(closingData[n.id] || "");
-        const qty = (!isNaN(open) && !isNaN(close) && close >= open) ? close - open : 0;
+        const rawQty = (!isNaN(open) && !isNaN(close) && close >= open) ? close - open : 0;
+        const rawTest = parseFloat(testingData[n.id] || "0");
+        const testing = (!isNaN(rawTest) && rawTest > 0) ? Math.min(rawQty, rawTest) : 0;
+        const qty = Math.max(0, rawQty - testing);
         const rate = priceMap.get(n.fuelType.id) || 0;
-        result[n.id] = { qty, rate, gross: qty * rate };
+        result[n.id] = { rawQty, testing, qty, rate, gross: qty * rate };
       });
     });
     return result;
-  }, [dispensers, openingData, closingData, priceMap]);
+  }, [dispensers, openingData, closingData, testingData, priceMap]);
 
   const totalCollection = Object.values(nozzleCalcs).reduce((s, c) => s + c.gross, 0);
   const totalCash = (parseFloat(cash) || 0) + (parseFloat(upi) || 0) + (parseFloat(card) || 0) + (parseFloat(other) || 0);
@@ -237,8 +251,17 @@ export function AttendantShiftWorkView() {
       for (const n of d.nozzles) {
         const open = parseFloat(openingData[n.id] || "");
         const close = parseFloat(closingData[n.id] || "");
+        const testing = parseFloat(testingData[n.id] || "0") || 0;
         if (!isNaN(open) && !isNaN(close) && close < open) {
           setLocalError(`Closing reading for Nozzle ${n.nozzleNumber} cannot be lower than opening.`);
+          return;
+        }
+        if (testing < 0) {
+          setLocalError(`Pump testing for Nozzle ${n.nozzleNumber} cannot be negative.`);
+          return;
+        }
+        if (!isNaN(open) && !isNaN(close) && testing > (close - open)) {
+          setLocalError(`Pump testing (${testing} L) for Nozzle ${n.nozzleNumber} cannot exceed dispensed volume.`);
           return;
         }
       }
@@ -254,6 +277,7 @@ export function AttendantShiftWorkView() {
           dispenserId: d.id,
           nozzleId: n.id,
           readingValue: parseFloat(closingData[n.id] || ""),
+          pumpTestingLitres: Math.max(0, parseFloat(testingData[n.id] || "0") || 0),
           notes: "",
         }))).filter(e => !isNaN(e.readingValue)),
       };
@@ -570,10 +594,34 @@ export function AttendantShiftWorkView() {
                         </div>
                       </div>
 
-                      {calc && calc.qty > 0 && (
+                      <div className="mb-3 space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <Label className="text-xs text-muted-foreground">Pump Testing (Litres)</Label>
+                          <span className="text-[10px] text-muted-foreground">5L test poured back into tank (optional)</span>
+                        </div>
+                        <Input
+                          type="number" step="0.01" min="0" placeholder="0"
+                          value={testingData[n.id] || ""}
+                          onChange={e => setTestingData(p => ({ ...p, [n.id]: e.target.value }))}
+                          disabled={readOnly || isMutating}
+                          className="h-8 font-mono text-xs"
+                        />
+                      </div>
+
+                      {calc && calc.rawQty > 0 && (
                         <div className="rounded bg-muted/40 p-2 text-xs space-y-1 border">
                           <div className="flex justify-between">
-                            <span className="text-muted-foreground">Qty Dispensed:</span>
+                            <span className="text-muted-foreground">Meter Dispensed:</span>
+                            <span className="font-mono font-medium">{calc.rawQty.toFixed(2)} L</span>
+                          </div>
+                          {calc.testing > 0 && (
+                            <div className="flex justify-between text-amber-700 dark:text-amber-400">
+                              <span>Less: Pump Testing:</span>
+                              <span className="font-mono">-{calc.testing.toFixed(2)} L</span>
+                            </div>
+                          )}
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">Net Billable Sold:</span>
                             <span className="font-mono font-bold">{calc.qty.toFixed(2)} L</span>
                           </div>
                           <div className="flex justify-between">
@@ -594,14 +642,23 @@ export function AttendantShiftWorkView() {
           ))}
 
           {!isReadOnly && !isClosingSubmitted && (
-            <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-md border-t z-10 flex gap-3 sm:relative sm:bg-transparent sm:border-0 sm:p-0">
-              <Button variant="outline" className="flex-1" onClick={() => handleSaveClosing(false)} disabled={isMutating}>
-                {isMutating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-                Save Draft
-              </Button>
-              <Button className="flex-1" onClick={() => handleSaveClosing(true)} disabled={isMutating}>
-                {isMutating ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit & Next"}
-              </Button>
+            <div className="space-y-3">
+              {error && (
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertTitle>Error</AlertTitle>
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
+              <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-md border-t z-10 flex gap-3 sm:relative sm:bg-transparent sm:border-0 sm:p-0">
+                <Button variant="outline" className="flex-1" onClick={() => handleSaveClosing(false)} disabled={isMutating}>
+                  {isMutating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                  Save Draft
+                </Button>
+                <Button className="flex-1" onClick={() => handleSaveClosing(true)} disabled={isMutating}>
+                  {isMutating ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit & Next"}
+                </Button>
+              </div>
             </div>
           )}
           {isClosingSubmitted && (

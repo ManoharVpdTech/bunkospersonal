@@ -19,6 +19,7 @@ export interface FuelNozzle {
   id: string;
   stationId: string;
   dispenserId: string;
+  tankId?: string | null;
   nozzleNumber: string;
   fuelType: FuelTypeRef;
   status: BunkOSStatus;
@@ -61,6 +62,7 @@ export interface DispenserFormData {
 export interface NozzleFormData {
   nozzleNumber: string;
   fuelTypeId: string;
+  tankId?: string | null;
   status: BunkOSStatus;
 }
 

@@ -24,12 +24,44 @@ def _serialize_nozzle(row: Dict[str, Any]) -> Dict[str, Any]:
         "id": row["id"],
         "stationId": row["station_id"],
         "dispenserId": row["dispenser_id"],
+        "tankId": row.get("tank_id"),
         "nozzleNumber": row["nozzle_number"],
         "fuelType": _serialize_fuel_type(ft) if ft else None,
         "status": row.get("status") or "Active",
         "createdAt": row.get("created_at"),
         "updatedAt": row.get("updated_at"),
     }
+
+
+def _validate_tank_for_nozzle(
+    station_id: str,
+    tank_id: Optional[str],
+    fuel_type: Dict[str, Any],
+) -> Optional[str]:
+    clean = str(tank_id or "").strip()
+    if not clean:
+        return None
+    rows = (
+        supabase.table("tanks")
+        .select("*")
+        .eq("id", clean)
+        .eq("station_id", station_id)
+        .limit(1)
+        .execute()
+        .data
+        or []
+    )
+    if not rows:
+        raise HTTPException(status_code=404, detail=f'Tank "{clean}" not found at this station.')
+    tank_ft = rows[0].get("fuel_type") or {}
+    tank_code = str(tank_ft.get("code") or tank_ft.get("id") or "").upper()
+    nz_code = str(fuel_type.get("code") or fuel_type.get("id") or "").upper()
+    if tank_code and nz_code and tank_code != nz_code:
+        raise HTTPException(
+            status_code=400,
+            detail=f'Fuel mismatch: Nozzle ({nz_code}) cannot connect to Tank {rows[0].get("tank_number")} ({tank_code}).',
+        )
+    return clean
 
 
 def _serialize_dispenser(row: Dict[str, Any], nozzles: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -341,6 +373,7 @@ def add_nozzle(
         )
 
     fuel_type = _resolve_fuel_type(fuel_type_id)
+    resolved_tank_id = _validate_tank_for_nozzle(station_id, body.get("tankId"), fuel_type)
     existing_nozzles = supabase.table("nozzles").select("id").eq("dispenser_id", dispenser_id).execute().data or []
     now = datetime.now(timezone.utc).isoformat()
     new_id = f"nz-{dispenser_id.replace('dsp-', '')}-{str(len(existing_nozzles) + 1).zfill(2)}-{int(datetime.now(timezone.utc).timestamp()) % 1000}"
@@ -349,6 +382,7 @@ def add_nozzle(
         "id": new_id,
         "station_id": station_id,
         "dispenser_id": dispenser_id,
+        "tank_id": resolved_tank_id,
         "nozzle_number": nozzle_number,
         "fuel_type": fuel_type,
         "status": body.get("status") or "Active",
@@ -396,11 +430,14 @@ def update_nozzle(
 
     fuel_type_id = body.get("fuelTypeId")
     fuel_type = _resolve_fuel_type(fuel_type_id) if fuel_type_id else current["fuel_type"]
+    raw_tank_id = body["tankId"] if "tankId" in body else current.get("tank_id")
+    resolved_tank_id = _validate_tank_for_nozzle(current["station_id"], raw_tank_id, fuel_type)
     now = datetime.now(timezone.utc).isoformat()
 
     updates = {
         "nozzle_number": nozzle_number,
         "fuel_type": fuel_type,
+        "tank_id": resolved_tank_id,
         "status": body.get("status") or current.get("status", "Active"),
         "updated_at": now,
     }

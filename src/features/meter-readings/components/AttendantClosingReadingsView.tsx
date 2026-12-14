@@ -429,24 +429,33 @@ export function AttendantClosingReadingsView() {
 
       {/* Actions Fixed Bottom */}
       {!isReadOnly && (
-        <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-md border-t shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10 flex gap-3 flex-col sm:relative sm:bg-transparent sm:border-0 sm:shadow-none sm:p-0">
-          <div className="flex gap-3">
-            <Button 
-              variant="outline" 
-              className="flex-1"
-              onClick={handleSaveDraft}
-              disabled={isMutating || filledNozzles === 0}
-            >
-              {isMutating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-              Save Draft
-            </Button>
-            <Button 
-              className="flex-1"
-              onClick={handleSubmit}
-              disabled={isMutating || filledNozzles < totalNozzles}
-            >
-              {isMutating ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit All"}
-            </Button>
+        <div className="space-y-3">
+          {validationError && (
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Error</AlertTitle>
+              <AlertDescription>{validationError}</AlertDescription>
+            </Alert>
+          )}
+          <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-md border-t shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10 flex gap-3 flex-col sm:relative sm:bg-transparent sm:border-0 sm:shadow-none sm:p-0">
+            <div className="flex gap-3">
+              <Button 
+                variant="outline" 
+                className="flex-1"
+                onClick={handleSaveDraft}
+                disabled={isMutating || filledNozzles === 0}
+              >
+                {isMutating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                Save Draft
+              </Button>
+              <Button 
+                className="flex-1"
+                onClick={handleSubmit}
+                disabled={isMutating || filledNozzles < totalNozzles}
+              >
+                {isMutating ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit All"}
+              </Button>
+            </div>
           </div>
         </div>
       )}

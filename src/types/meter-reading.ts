@@ -34,6 +34,7 @@ export interface MeterReading {
   nozzleId: string;
   readingType: MeterReadingType;
   readingValue: number;
+  pumpTestingLitres?: number;
   recordedAt: string;
   recordedBy: string; // Attendant user ID
   status: MeterReadingStatus;
@@ -71,6 +72,7 @@ export interface ShiftMeterReadingsFormData {
     dispenserId: string;
     nozzleId: string;
     readingValue: number;
+    pumpTestingLitres?: number;
     notes?: string;
   }[];
 }

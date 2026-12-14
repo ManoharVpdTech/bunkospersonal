@@ -220,9 +220,16 @@ export function MeterReadingTable({
                       {/* Total Dispensed Volume */}
                       <TableCell className="text-right">
                         {group.pairedCount > 0 ? (
-                          <span className="font-mono font-bold text-sm text-foreground">
-                            {fmt(group.totalVolumeDispensed)} L
-                          </span>
+                          <div className="flex flex-col items-end gap-0.5">
+                            <span className="font-mono font-bold text-sm text-foreground">
+                              {fmt(group.totalActualSales)} L
+                            </span>
+                            {group.totalPumpTesting > 0 && (
+                              <span className="text-[10px] font-mono text-amber-600 dark:text-amber-400">
+                                Meter: {fmt(group.totalVolumeDispensed)} L • Test: -{fmt(group.totalPumpTesting)} L
+                              </span>
+                            )}
+                          </div>
                         ) : (
                           <span className="text-xs text-muted-foreground">Pending closing</span>
                         )}
@@ -299,7 +306,8 @@ export function MeterReadingTable({
                                     <TableHead className="text-[11px] font-semibold uppercase">Fuel</TableHead>
                                     <TableHead className="text-[11px] font-semibold uppercase text-right">Opening</TableHead>
                                     <TableHead className="text-[11px] font-semibold uppercase text-right">Closing</TableHead>
-                                    <TableHead className="text-[11px] font-semibold uppercase text-right">Dispensed (L)</TableHead>
+                                    <TableHead className="text-[11px] font-semibold uppercase text-right">Testing</TableHead>
+                                    <TableHead className="text-[11px] font-semibold uppercase text-right">Net Sold (L)</TableHead>
                                     <TableHead className="text-[11px] font-semibold uppercase">Status</TableHead>
                                     <TableHead className="text-[11px] font-semibold uppercase text-right">Inspect</TableHead>
                                   </TableRow>
@@ -340,17 +348,33 @@ export function MeterReadingTable({
                                             <span className="text-muted-foreground">Pending</span>
                                           )}
                                         </TableCell>
-                                        <TableCell className="text-right">
-                                          {pair.volumeDispensed !== null ? (
-                                            <span
-                                              className={`font-mono font-bold text-xs px-2 py-0.5 rounded-full inline-block ${
-                                                pair.volumeDispensed < 0
-                                                  ? "bg-rose-500/10 text-rose-700 dark:text-rose-400"
-                                                  : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                                              }`}
-                                            >
-                                              {fmt(pair.volumeDispensed)} L
+                                        <TableCell className="text-right font-mono text-xs">
+                                          {pair.pumpTestingLitres > 0 ? (
+                                            <span className="text-amber-700 dark:text-amber-400 font-medium">
+                                              -{fmt(pair.pumpTestingLitres)} L
                                             </span>
+                                          ) : (
+                                            <span className="text-muted-foreground">0.00</span>
+                                          )}
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                          {pair.actualSalesLitres !== null ? (
+                                            <div className="flex flex-col items-end">
+                                              <span
+                                                className={`font-mono font-bold text-xs px-2 py-0.5 rounded-full inline-block ${
+                                                  pair.volumeDispensed !== null && pair.volumeDispensed < 0
+                                                    ? "bg-rose-500/10 text-rose-700 dark:text-rose-400"
+                                                    : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                                                }`}
+                                              >
+                                                {fmt(pair.actualSalesLitres)} L
+                                              </span>
+                                              {pair.pumpTestingLitres > 0 && pair.volumeDispensed !== null && (
+                                                <span className="text-[10px] font-mono text-muted-foreground">
+                                                  Meter: {fmt(pair.volumeDispensed)} L
+                                                </span>
+                                              )}
+                                            </div>
                                           ) : "—"}
                                         </TableCell>
                                         <TableCell>

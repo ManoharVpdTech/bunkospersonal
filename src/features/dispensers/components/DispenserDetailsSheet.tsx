@@ -21,12 +21,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/status/StatusBadge";
 import { FuelDispenser, FuelNozzle } from "@/types/dispenser";
+import { FuelTank } from "@/types/tank";
 import { NozzleRow } from "./NozzleRow";
 
 interface DispenserDetailsSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   dispenser: FuelDispenser | null;
+  tankMap?: Map<string, FuelTank>;
   stationName: string;
   onEdit: (dispenser: FuelDispenser) => void;
   onToggleStatus: (dispenser: FuelDispenser) => void;
@@ -39,6 +41,7 @@ export function DispenserDetailsSheet({
   open,
   onOpenChange,
   dispenser,
+  tankMap,
   stationName,
   onEdit,
   onToggleStatus,
@@ -185,6 +188,7 @@ export function DispenserDetailsSheet({
                 <NozzleRow
                   key={nz.id}
                   nozzle={nz}
+                  tankMap={tankMap}
                   onEdit={(item) => onEditNozzle(dispenser, item)}
                   onToggleStatus={(item) => onToggleNozzleStatus(dispenser, item)}
                 />

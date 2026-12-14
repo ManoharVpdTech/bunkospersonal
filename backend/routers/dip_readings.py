@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from auth_utils import get_current_user, require_roles
 from database import supabase
+from stock_sync import sync_daily_fuel_register
 
 router = APIRouter(prefix="/dip-readings", tags=["dip-readings"])
 
@@ -218,4 +219,5 @@ def submit_batch_dip_readings(
             inserted = supabase.table("dip_readings").insert(payload).execute().data
             saved.append(_serialize_dip_reading(inserted[0]))
 
+    sync_daily_fuel_register(station_id, reading_date)
     return saved
