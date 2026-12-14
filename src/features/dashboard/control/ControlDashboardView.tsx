@@ -45,8 +45,8 @@ export function ControlDashboardView() {
     <div className="space-y-6 select-none">
       {/* 1. Header with Control Plane Badge */}
       <DashboardHeader
-        title="BunkOS Platform Governance & Telemetry"
-        description="Global multi-tenant oversight, station connectivity, subscription tiers, and security audits."
+        title="Platform overview"
+        description="Check station connections, plans and account activity"
         lastRefreshedAt={data.lastRefreshedAt}
         isRefreshing={isRefreshing}
         onRefresh={refresh}
@@ -73,7 +73,7 @@ export function ControlDashboardView() {
           />
 
           {/* Recently Onboarded Dealer Orgs */}
-          <Card className="border-border bg-card shadow-xs">
+          <Card className="border-border bg-card">
             <CardHeader className="p-4 pb-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -107,14 +107,14 @@ export function ControlDashboardView() {
                       <TableCell className="font-medium text-xs">
                         <div>
                           <p className="font-semibold text-foreground">{d.orgName}</p>
-                          <p className="text-[10px] text-muted-foreground">{d.ownerName}</p>
+                          <p className="text-xs text-muted-foreground">{d.ownerName}</p>
                         </div>
                       </TableCell>
-                      <TableCell className="text-center font-mono text-xs font-bold">
+                      <TableCell className="text-center font-mono text-xs font-semibold">
                         {d.stationsCount}
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" size="sm" className="font-mono text-[10px]">
+                        <Badge variant="outline" size="sm" className="font-mono text-xs">
                           {d.plan}
                         </Badge>
                       </TableCell>

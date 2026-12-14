@@ -176,7 +176,7 @@ export function StationTable({
                       {station.name}
                     </div>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${
                             station.operatingStatus === "Open"
@@ -209,7 +209,7 @@ export function StationTable({
                     <MapPin className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                     <span>{station.city}, {station.state}</span>
                   </div>
-                  <div className="text-muted-foreground text-[11px] truncate max-w-[240px] pl-4">
+                  <div className="text-muted-foreground text-xs truncate max-w-[240px] pl-4">
                     {station.address}
                   </div>
                 </div>
@@ -223,7 +223,7 @@ export function StationTable({
                     <span>{station.phone}</span>
                   </div>
                   {station.email && (
-                    <div className="flex items-center gap-1 text-[11px] text-muted-foreground truncate max-w-[160px]">
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground truncate max-w-[160px]">
                       <Mail className="h-3 w-3 text-muted-foreground shrink-0" />
                       <span className="truncate">{station.email}</span>
                     </div>

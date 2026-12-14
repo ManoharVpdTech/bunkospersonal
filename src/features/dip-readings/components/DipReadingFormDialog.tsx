@@ -290,7 +290,7 @@ function InnerDipForm({
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-2">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-muted text-foreground">
+                    <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-muted text-foreground">
                       {tank.tankNumber}
                     </span>
                     <span className="text-sm font-semibold text-foreground">
@@ -300,7 +300,7 @@ function InnerDipForm({
                       {tank.fuelType.code}
                     </Badge>
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     Capacity: {tank.capacity.toLocaleString("en-IN")} L &bull; System
                     Book Stock:{" "}
                     <span className="font-mono font-semibold text-foreground">
@@ -357,7 +357,7 @@ function InnerDipForm({
                       <button
                         type="button"
                         onClick={() => handleAutoEstimate(tank)}
-                        className="text-[10px] text-primary hover:underline inline-flex items-center gap-0.5 font-medium"
+                        className="text-xs text-primary hover:underline inline-flex items-center gap-0.5 font-medium"
                         title="Estimate calibrated volume from dip cm"
                       >
                         <Calculator className="h-2.5 w-2.5" />
@@ -483,7 +483,7 @@ export function DipReadingFormDialog({
             <Ruler className="h-5 w-5 text-primary" />
             {preselectedTankId
               ? "Log Tank Dip Meter Reading"
-              : "Log Daily Dip Meter Readings"}
+              : "Log Tank dip readings"}
           </DialogTitle>
           <DialogDescription>
             Record calibrated dip rod measurements (cm), water finder level (mm),

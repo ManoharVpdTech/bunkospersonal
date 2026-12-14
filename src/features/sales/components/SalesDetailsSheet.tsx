@@ -161,7 +161,7 @@ export function SalesDetailsSheet({
             </span>
             <ReconciliationStatusBadge status={group.aggregateStatus} />
           </div>
-          <SheetTitle className="text-lg font-bold flex items-center gap-2">
+          <SheetTitle className="text-lg font-semibold flex items-center gap-2">
             <Scale className="h-5 w-5 text-primary" />
             Shift Sales & Payment Breakdown
           </SheetTitle>
@@ -175,17 +175,17 @@ export function SalesDetailsSheet({
 
         <div className="py-5 space-y-5">
           {/* Combined Shift Financial Balance Card */}
-          <div className="rounded-xl border bg-gradient-to-br from-card to-muted/40 p-4 space-y-3 shadow-sm">
+          <div className="rounded-xl border bg-muted/50 p-4 space-y-3 shadow-sm">
             <div className="grid grid-cols-2 gap-3 pb-3 border-b border-border/50 text-xs">
               <div>
-                <span className="text-muted-foreground block text-[11px]">Total Shift Expected</span>
-                <span className="font-mono font-bold text-base text-foreground">
+                <span className="text-muted-foreground block text-xs">Total Shift Expected</span>
+                <span className="font-mono font-semibold text-base text-foreground">
                   {formatCurrency(group.expectedAmount)}
                 </span>
               </div>
               <div>
-                <span className="text-muted-foreground block text-[11px]">Total Recorded Collections</span>
-                <span className="font-mono font-bold text-base text-foreground">
+                <span className="text-muted-foreground block text-xs">Total Recorded Collections</span>
+                <span className="font-mono font-semibold text-base text-foreground">
                   {formatCurrency(group.recordedAmount)}
                 </span>
               </div>
@@ -194,7 +194,7 @@ export function SalesDetailsSheet({
             <div className="flex items-center justify-between pt-1">
               <span className="text-xs font-semibold text-foreground">Net Shift Variance</span>
               <span
-                className={`font-mono font-extrabold text-sm px-2.5 py-0.5 rounded-full ${
+                className={`font-mono font-semibold text-sm px-2.5 py-0.5 rounded-full ${
                   hasVariance
                     ? isShortage
                       ? "bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20"
@@ -221,7 +221,7 @@ export function SalesDetailsSheet({
                   <div className="flex items-center justify-between gap-2 border-b pb-2">
                     <div className="flex items-center gap-1.5">
                       <Icon className={`h-4 w-4 ${section.iconColor}`} />
-                      <h4 className="font-semibold text-xs text-foreground uppercase tracking-wider">
+                      <h4 className="font-semibold text-xs text-foreground tracking-normal">
                         {section.title}
                       </h4>
                     </div>
@@ -240,21 +240,21 @@ export function SalesDetailsSheet({
 
                   <div className="grid grid-cols-3 gap-2 rounded-md bg-muted/30 p-2.5 border text-xs">
                     <div>
-                      <span className="text-muted-foreground text-[10px] block">Expected</span>
-                      <span className="font-mono font-bold text-foreground">
+                      <span className="text-muted-foreground text-xs block">Expected</span>
+                      <span className="font-mono font-semibold text-foreground">
                         {formatCurrency(rec.expectedAmount)}
                       </span>
                     </div>
                     <div>
-                      <span className="text-muted-foreground text-[10px] block">Collected</span>
-                      <span className="font-mono font-bold text-foreground">
+                      <span className="text-muted-foreground text-xs block">Collected</span>
+                      <span className="font-mono font-semibold text-foreground">
                         {formatCurrency(rec.recordedAmount)}
                       </span>
                     </div>
                     <div className="text-right">
-                      <span className="text-muted-foreground text-[10px] block">Variance</span>
+                      <span className="text-muted-foreground text-xs block">Variance</span>
                       <span
-                        className={`font-mono font-bold ${
+                        className={`font-mono font-semibold ${
                           Math.abs(secVar) > 0.01
                             ? secVar < 0
                               ? "text-rose-600 dark:text-rose-400"
@@ -268,7 +268,7 @@ export function SalesDetailsSheet({
                   </div>
 
                   {rec.paymentBreakdown.length > 0 && (
-                    <div className="flex items-center gap-2 flex-wrap text-[11px] font-mono">
+                    <div className="flex items-center gap-2 flex-wrap text-xs font-mono">
                       {rec.paymentBreakdown.map((item) => (
                         <span
                           key={item.method}
@@ -281,7 +281,7 @@ export function SalesDetailsSheet({
                   )}
 
                   {rec.reconciledBy && (
-                    <div className="flex items-center justify-between text-[11px] text-emerald-700 dark:text-emerald-400 pt-1 border-t">
+                    <div className="flex items-center justify-between text-xs text-emerald-700 dark:text-emerald-400 pt-1 border-t">
                       <span className="flex items-center gap-1 font-medium">
                         <ShieldCheck className="h-3.5 w-3.5" />
                         Reconciled by {reconciler?.name || rec.reconciledBy}
@@ -293,7 +293,7 @@ export function SalesDetailsSheet({
                   )}
 
                   {rec.notes && (
-                    <p className="text-foreground text-[11px] italic bg-muted/30 rounded p-2">
+                    <p className="text-foreground text-xs italic bg-muted/30 rounded p-2">
                       &quot;{rec.notes}&quot;
                     </p>
                   )}
@@ -328,7 +328,7 @@ export function SalesDetailsSheet({
           {/* Itemized Lubricant Sales Breakdown */}
           {visibleLubEntries.length > 0 && (
             <div className="rounded-lg border bg-card p-3.5 space-y-3">
-              <h4 className="font-semibold text-xs text-foreground uppercase tracking-wider flex items-center gap-1.5">
+              <h4 className="font-semibold text-xs text-foreground tracking-normal flex items-center gap-1.5">
                 <Droplets className="h-3.5 w-3.5 text-amber-600" />
                 Sold Lubricant Items ({visibleLubEntries.length})
               </h4>
@@ -340,12 +340,12 @@ export function SalesDetailsSheet({
                   >
                     <div>
                       <span className="font-semibold text-foreground">{item.productName}</span>
-                      <div className="text-[11px] text-muted-foreground font-mono">
+                      <div className="text-xs text-muted-foreground font-mono">
                         {item.packLabel} • Open {item.openingQty} / Close {item.closingQty} • Sold{" "}
                         {formatLubricantEntryQty(item)} @ ₹{item.unitRate}
                       </div>
                     </div>
-                    <div className="font-mono font-bold text-foreground">
+                    <div className="font-mono font-semibold text-foreground">
                       {formatCurrency(item.totalAmount)}
                     </div>
                   </div>
@@ -357,7 +357,7 @@ export function SalesDetailsSheet({
           {/* Itemized Fuel Sales Breakdown */}
           {matchingSales.length > 0 && (
             <div className="rounded-lg border bg-card p-3.5 space-y-3">
-              <h4 className="font-semibold text-xs text-foreground uppercase tracking-wider flex items-center gap-1.5">
+              <h4 className="font-semibold text-xs text-foreground tracking-normal flex items-center gap-1.5">
                 <Fuel className="h-3.5 w-3.5 text-primary" />
                 Dispensed Fuel Sales Items ({matchingSales.length})
               </h4>
@@ -371,11 +371,11 @@ export function SalesDetailsSheet({
                       <span className="font-semibold text-foreground">
                         {sale.fuelType.name}
                       </span>
-                      <div className="text-[11px] text-muted-foreground">
+                      <div className="text-xs text-muted-foreground">
                         {sale.quantity.toLocaleString("en-IN", { minimumFractionDigits: 2 })} {sale.unit} @ ₹{sale.ratePerUnit}/unit
                       </div>
                     </div>
-                    <div className="font-mono font-bold text-foreground">
+                    <div className="font-mono font-semibold text-foreground">
                       {formatCurrency(sale.amount)}
                     </div>
                   </div>
@@ -386,29 +386,29 @@ export function SalesDetailsSheet({
 
           {/* Station & Shift Details */}
           <div className="rounded-lg border bg-card p-3.5 space-y-3">
-            <h4 className="font-semibold text-xs text-foreground uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="font-semibold text-xs text-foreground tracking-normal flex items-center gap-1.5">
               <Building2 className="h-3.5 w-3.5 text-primary" />
               Station & Shift Context
             </h4>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <span className="text-muted-foreground text-[11px] block">Station</span>
+                <span className="text-muted-foreground text-xs block">Station</span>
                 <span className="font-semibold text-foreground">
                   {station?.name || group.stationId}
                 </span>
                 {station?.city && (
-                  <span className="text-[11px] text-muted-foreground block">
+                  <span className="text-xs text-muted-foreground block">
                     {station.city}, {station.state}
                   </span>
                 )}
               </div>
               <div>
-                <span className="text-muted-foreground text-[11px] block">Shift</span>
-                <span className="font-mono font-bold text-primary block">
+                <span className="text-muted-foreground text-xs block">Shift</span>
+                <span className="font-mono font-semibold text-primary block">
                   {shift?.shiftCode || group.shiftId}
                 </span>
                 {shift?.name && (
-                  <span className="text-[11px] text-muted-foreground block">
+                  <span className="text-xs text-muted-foreground block">
                     {shift.name} ({shift.startTime} - {shift.endTime})
                   </span>
                 )}

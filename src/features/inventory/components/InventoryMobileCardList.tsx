@@ -76,7 +76,7 @@ export function InventoryMobileCardList({
               {/* Progress Bar & Percent */}
               <div className="flex flex-col gap-1.5 bg-muted/40 p-2.5 rounded-md">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-foreground">
+                  <span className="font-semibold text-foreground">
                     {formatVol(inv.closingStock)}
                   </span>
                   <span className="font-mono text-muted-foreground">
@@ -85,13 +85,13 @@ export function InventoryMobileCardList({
                 </div>
                 <div className="w-full bg-secondary h-2.5 rounded-full overflow-hidden">
                   <div
-                    className={`h-full transition-all ${getProgressColor(inv.stockStatus)}`}
+                    className={`h-full transition-colors ${getProgressColor(inv.stockStatus)}`}
                     style={{
                       width: `${Math.min(100, Math.max(0, inv.stockLevelPercentage))}%`,
                     }}
                   />
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-0.5">
+                <div className="flex items-center justify-between text-xs text-muted-foreground pt-0.5">
                   <span>Available: {formatVol(inv.availableCapacity)}</span>
                   <span>
                     Updated: {new Date(inv.lastUpdatedAt).toLocaleDateString("en-IN")}
@@ -100,7 +100,7 @@ export function InventoryMobileCardList({
               </div>
 
               {/* Quick Formula Row */}
-              <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground bg-card border border-border/50 px-2 py-1.5 rounded">
+              <div className="flex items-center justify-between text-xs font-mono text-muted-foreground bg-card border border-border/50 px-2 py-1.5 rounded">
                 <span>Op: {inv.openingStock.toLocaleString()}</span>
                 {inv.fuelReceived > 0 && (
                   <span className="text-emerald-600 dark:text-emerald-400">

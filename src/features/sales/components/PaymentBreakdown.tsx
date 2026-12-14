@@ -56,10 +56,10 @@ export function PaymentBreakdown({
   return (
     <div className={`rounded-lg border bg-card/60 p-3.5 space-y-3 ${className}`}>
       <div className="flex items-center justify-between border-b pb-2">
-        <h4 className="font-semibold text-xs text-foreground uppercase tracking-wider">
+        <h4 className="font-semibold text-xs text-foreground tracking-normal">
           Payment Collection Breakdown
         </h4>
-        <span className="text-[11px] text-muted-foreground">Tender Reconciliation</span>
+        <span className="text-xs text-muted-foreground">Tender Reconciliation</span>
       </div>
 
       <div className="space-y-2">
@@ -77,17 +77,17 @@ export function PaymentBreakdown({
                   {getMethodLabel(item.method)}
                 </span>
                 {item.transactionCount !== undefined && (
-                  <span className="text-[11px] text-muted-foreground ml-2">
+                  <span className="text-xs text-muted-foreground ml-2">
                     ({item.transactionCount} txn{item.transactionCount === 1 ? "" : "s"})
                   </span>
                 )}
                 {item.notes && (
-                  <p className="text-[10px] text-muted-foreground">{item.notes}</p>
+                  <p className="text-xs text-muted-foreground">{item.notes}</p>
                 )}
               </div>
             </div>
 
-            <div className="font-mono font-bold text-foreground">
+            <div className="font-mono font-semibold text-foreground">
               {formatCurrency(item.amount)}
             </div>
           </div>
@@ -96,8 +96,8 @@ export function PaymentBreakdown({
 
       {/* Total Collected Row */}
       <div className="rounded-md bg-primary/5 border border-primary/20 p-2.5 flex items-center justify-between text-xs">
-        <span className="font-bold text-foreground">Total Recorded Collections</span>
-        <span className="font-mono font-extrabold text-sm text-primary">
+        <span className="font-semibold text-foreground">Total Recorded Collections</span>
+        <span className="font-mono font-semibold text-sm text-primary">
           {formatCurrency(total)}
         </span>
       </div>

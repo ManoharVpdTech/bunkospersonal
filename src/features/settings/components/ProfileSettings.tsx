@@ -88,7 +88,7 @@ export function ProfileSettings({ settings, onSave, saving }: ProfileSettingsPro
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label>Shift Verifications</Label>
-                <p className="text-[11px] text-muted-foreground">Alerts for shift submissions</p>
+                <p className="text-xs text-muted-foreground">Alerts for shift submissions</p>
               </div>
               <Switch 
                 checked={formData.notificationPreferences.shiftVerification} 
@@ -98,7 +98,7 @@ export function ProfileSettings({ settings, onSave, saving }: ProfileSettingsPro
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label>Low Stock Alerts</Label>
-                <p className="text-[11px] text-muted-foreground">When tank levels drop</p>
+                <p className="text-xs text-muted-foreground">When tank levels drop</p>
               </div>
               <Switch 
                 checked={formData.notificationPreferences.lowStock} 
@@ -108,7 +108,7 @@ export function ProfileSettings({ settings, onSave, saving }: ProfileSettingsPro
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label>Delivery Discrepancies</Label>
-                <p className="text-[11px] text-muted-foreground">Variance in decantation</p>
+                <p className="text-xs text-muted-foreground">Variance in decantation</p>
               </div>
               <Switch 
                 checked={formData.notificationPreferences.deliveryDiscrepancies} 
@@ -118,7 +118,7 @@ export function ProfileSettings({ settings, onSave, saving }: ProfileSettingsPro
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label>Compliance Expiry</Label>
-                <p className="text-[11px] text-muted-foreground">Documents expiring soon</p>
+                <p className="text-xs text-muted-foreground">Documents expiring soon</p>
               </div>
               <Switch 
                 checked={formData.notificationPreferences.complianceExpiry} 

@@ -65,7 +65,7 @@ export function DispenserCard({
   }, [dispenser.nozzles]);
 
   return (
-    <Card className="border-border bg-card shadow-2xs hover:border-border/90 transition-all overflow-hidden">
+    <Card className="border-border bg-card shadow-2xs hover:border-border/90 transition-colors overflow-hidden">
       <CardContent className="p-4 sm:p-5 space-y-4">
         {/* Dispenser Header Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -77,7 +77,7 @@ export function DispenserCard({
 
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-muted text-foreground border border-border">
+                <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-muted text-foreground border border-border">
                   {dispenser.dispenserNumber}
                 </span>
                 <h3 className="font-semibold text-foreground text-sm sm:text-base">
@@ -87,12 +87,12 @@ export function DispenserCard({
 
               <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
                 {dispenser.makeModel && (
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {dispenser.makeModel}
                   </span>
                 )}
                 {dispenser.makeModel && <span>•</span>}
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium">
+                <span className="inline-flex items-center gap-1 text-xs font-medium">
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
                       dispenser.operatingStatus === "Open"
@@ -107,7 +107,7 @@ export function DispenserCard({
                 {fuelTypeSummary && (
                   <>
                     <span>•</span>
-                    <span className="font-mono text-[11px] text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded">
+                    <span className="font-mono text-xs text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded">
                       {fuelTypeSummary}
                     </span>
                   </>

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { ShellProvider, useShell } from "./ShellContext";
 import { AuthProvider } from "@/lib/auth/AuthContext";
 import { UserRole, AppPlane } from "@/types/common";
@@ -25,13 +25,14 @@ function AppShellInner({
   return (
     <div className="flex min-h-screen w-full bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary">
       {/* Desktop Persistent Sidebar */}
-      <div className="hidden md:flex shrink-0">
+      <div className="hidden lg:flex shrink-0">
         <Sidebar className="sticky top-0 h-screen" />
       </div>
 
       {/* Mobile Drawer Navigation */}
       <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
         <SheetContent side="left" className="p-0 w-72 bg-card border-r border-border">
+          <SheetTitle className="sr-only">Navigation</SheetTitle>
           <Sidebar
             className="w-full border-0 h-full"
             onNavigate={() => setMobileMenuOpen(false)}
@@ -44,8 +45,8 @@ function AppShellInner({
         <Topbar />
         <main
           className={cn(
-            "flex-1 p-3 sm:p-5 md:p-6 lg:p-8 w-full mx-auto",
-            maxWidth === "default" && "max-w-7xl",
+            "flex-1 p-4 sm:p-6 xl:px-8 xl:py-7 w-full mx-auto",
+            maxWidth === "default" && "max-w-[1440px]",
             maxWidth === "constrained" && "max-w-5xl",
             maxWidth === "full" && "max-w-none",
             className

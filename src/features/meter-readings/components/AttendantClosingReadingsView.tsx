@@ -276,7 +276,7 @@ export function AttendantClosingReadingsView() {
           </Link>
         </Button>
         <div className="flex-1">
-          <h1 className="text-xl font-bold tracking-tight">Closing Readings</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Closing Readings</h1>
           <p className="text-xs text-muted-foreground">{currentShift.name} ({currentShift.shiftCode}) • {currentShift.shiftDate}</p>
         </div>
       </div>
@@ -328,7 +328,7 @@ export function AttendantClosingReadingsView() {
           </div>
           <div className="w-16 h-2 bg-muted rounded-full overflow-hidden">
             <div 
-              className="h-full bg-primary transition-all" 
+              className="h-full bg-primary transition-colors"
               style={{ width: `${totalNozzles > 0 ? (filledNozzles / totalNozzles) * 100 : 0}%` }} 
             />
           </div>
@@ -365,8 +365,8 @@ export function AttendantClosingReadingsView() {
                     <div className="flex justify-between items-start mb-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-bold">Nozzle {nozzle.nozzleNumber}</span>
-                          <Badge variant="outline" className="text-[10px] uppercase">{nozzle.fuelType.name}</Badge>
+                          <span className="font-semibold">Nozzle {nozzle.nozzleNumber}</span>
+                          <Badge variant="outline" className="text-xs uppercase">{nozzle.fuelType.name}</Badge>
                         </div>
                         {existingRecord && (
                           <div className="mt-1">
@@ -398,7 +398,7 @@ export function AttendantClosingReadingsView() {
                           className={`h-9 font-mono text-xs font-semibold ${isNozzleReturned ? "border-destructive focus-visible:ring-destructive" : isLower ? "border-amber-500 focus-visible:ring-amber-500" : ""}`}
                         />
                         {isLower && (
-                          <p className="text-[10px] text-amber-600 flex items-center gap-0.5 mt-0.5">
+                          <p className="text-xs text-amber-600 flex items-center gap-0.5 mt-0.5">
                             <AlertTriangle className="h-3 w-3" /> Lower than opening
                           </p>
                         )}
@@ -408,7 +408,7 @@ export function AttendantClosingReadingsView() {
                     {estimatedQty !== null && (
                       <div className="rounded bg-muted/40 p-2 mt-3 text-xs flex items-center justify-between border">
                         <span className="text-muted-foreground">Estimated Dispensed:</span>
-                        <span className="font-mono font-bold text-foreground">
+                        <span className="font-mono font-semibold text-foreground">
                           {estimatedQty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {nozzle.fuelType.code === "CNG" ? "KG" : "L"}
                         </span>
                       </div>
@@ -437,7 +437,7 @@ export function AttendantClosingReadingsView() {
               <AlertDescription>{validationError}</AlertDescription>
             </Alert>
           )}
-          <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-md border-t shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10 flex gap-3 flex-col sm:relative sm:bg-transparent sm:border-0 sm:shadow-none sm:p-0">
+          <div className="fixed bottom-0 left-0 right-0 p-4 bg-card border-t shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10 flex gap-3 flex-col sm:relative sm:bg-transparent sm:border-0 sm:shadow-none sm:p-0">
             <div className="flex gap-3">
               <Button 
                 variant="outline" 

@@ -85,14 +85,14 @@ export function UserDetailsSheet({
       <SheetContent className="flex flex-col sm:max-w-md w-full overflow-y-auto">
         <SheetHeader className="space-y-2 pb-4 border-b border-border">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-base border border-primary/20">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-semibold text-base border border-primary/20">
               {getInitials(user.name)}
             </div>
             <div className="space-y-0.5 min-w-0">
-              <SheetTitle className="text-base font-bold text-foreground flex items-center gap-2">
+              <SheetTitle className="text-base font-semibold text-foreground flex items-center gap-2">
                 <span className="truncate">{user.name}</span>
                 {isSelf && (
-                  <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-primary/15 text-primary border border-primary/30">
+                  <span className="text-xs font-semibold px-1.5 py-0.2 rounded-full bg-primary/15 text-primary border border-primary/30">
                     You
                   </span>
                 )}
@@ -113,7 +113,7 @@ export function UserDetailsSheet({
         <div className="flex-1 py-4 space-y-5 text-xs">
           {/* Contact Information */}
           <div className="space-y-2.5">
-            <h4 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+            <h4 className="text-xs font-semibold text-muted-foreground tracking-normal">
               Contact Details
             </h4>
             <div className="rounded-md border border-border bg-card p-3 space-y-2">
@@ -136,7 +136,7 @@ export function UserDetailsSheet({
 
           {/* Assigned Station Access */}
           <div className="space-y-2.5">
-            <h4 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+            <h4 className="text-xs font-semibold text-muted-foreground tracking-normal">
               Station Access Scope
             </h4>
 
@@ -146,7 +146,7 @@ export function UserDetailsSheet({
                   <Globe className="h-4 w-4 text-purple-600 dark:text-purple-400" />
                   <span>Organization-Wide Access</span>
                 </div>
-                <p className="text-[11px] text-purple-700/80 dark:text-purple-400">
+                <p className="text-xs text-purple-700/80 dark:text-purple-400">
                   This user holds Dealer / Owner authority with unrestricted visibility and management over all stations in the organization.
                 </p>
               </div>
@@ -166,11 +166,11 @@ export function UserDetailsSheet({
                         <Building2 className="h-3.5 w-3.5 text-primary" />
                         <span>{stn.name}</span>
                       </div>
-                      <span className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border/70">
+                      <span className="font-mono text-xs font-semibold px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border/70">
                         {stn.code}
                       </span>
                     </div>
-                    <div className="text-[11px] text-muted-foreground pl-5">
+                    <div className="text-xs text-muted-foreground pl-5">
                       {stn.address}, {stn.city}, {stn.state}
                     </div>
                   </div>
@@ -181,7 +181,7 @@ export function UserDetailsSheet({
 
           {/* System & Audit Metadata */}
           <div className="space-y-2.5">
-            <h4 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+            <h4 className="text-xs font-semibold text-muted-foreground tracking-normal">
               Audit & Activity
             </h4>
             <div className="rounded-md border border-border bg-card p-3 space-y-2">

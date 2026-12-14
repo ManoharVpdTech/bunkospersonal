@@ -67,7 +67,7 @@ export function DispenserSummaryCards({
         title="Total Nozzles"
         value={summary.totalNozzles}
         secondaryValue="Connected"
-        icon={<Zap className="text-sky-600" />}
+        icon={<Zap className="text-primary" />}
         footer={
           <span className="text-xs text-muted-foreground">
             Across all fuel grades at this station

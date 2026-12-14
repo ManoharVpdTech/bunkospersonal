@@ -104,8 +104,8 @@ export function SupplierManagementView({ dealerId = "dealer-01" }: SupplierManag
     <div className="flex flex-col min-h-full">
       {/* Page Header */}
       <PageHeader
-        title="Tanker / Supplier Management"
-        description="Manage fuel suppliers and OMCs used for future fuel procurement and tanker delivery workflows."
+        title="Fuel suppliers"
+        description="Keep supplier and oil company details here for tanker deliveries"
         actions={
           <Button
             onClick={handleOpenAddModal}

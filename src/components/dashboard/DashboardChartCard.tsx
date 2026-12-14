@@ -88,14 +88,14 @@ export function DashboardChartCard({
               <span className="text-muted-foreground font-sans">
                 {data[hoveredIdx].label}:
               </span>
-              <span className="font-bold text-foreground">
+              <span className="font-semibold text-foreground">
                 {valuePrefix}
                 {data[hoveredIdx].formattedValue || data[hoveredIdx].value.toLocaleString("en-IN")}
                 {valueSuffix}
               </span>
             </>
           ) : (
-            <span className="text-[11px] text-muted-foreground/60 font-sans">
+            <span className="text-xs text-muted-foreground/60 font-sans">
               Hover over points to inspect telemetry
             </span>
           )}
@@ -165,7 +165,7 @@ export function DashboardChartCard({
                   cy={p.y}
                   r={hoveredIdx === idx ? 5.5 : 3.5}
                   className={cn(
-                    "transition-all duration-150 cursor-pointer",
+                    "transition-colors duration-150 cursor-pointer",
                     hoveredIdx === idx
                       ? "fill-primary stroke-background stroke-2"
                       : "fill-background stroke-primary stroke-2"
@@ -191,12 +191,12 @@ export function DashboardChartCard({
                 >
                   <div
                     className={cn(
-                      "w-full rounded-t-xs transition-all duration-150",
+                      "w-full rounded-t-xs transition-colors duration-150",
                       isHovered ? "bg-primary" : "bg-primary/70 hover:bg-primary"
                     )}
                     style={{ height: `${heightPct}%` }}
                   />
-                  <span className="text-[10px] text-muted-foreground truncate font-mono">
+                  <span className="text-xs text-muted-foreground truncate font-mono">
                     {d.label}
                   </span>
                 </div>
@@ -207,7 +207,7 @@ export function DashboardChartCard({
 
         {/* X-axis labels */}
         {type === "area" && (
-          <div className="flex justify-between text-[10px] text-muted-foreground font-mono mt-2 px-1 border-t border-border/40 pt-1">
+          <div className="flex justify-between text-xs text-muted-foreground font-mono mt-2 px-1 border-t border-border/40 pt-1">
             {data.map((d, idx) => (
               <span key={idx}>{d.label}</span>
             ))}

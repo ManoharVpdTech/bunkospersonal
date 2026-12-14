@@ -106,12 +106,12 @@ export function VerificationStepper({ stage, className }: VerificationStepperPro
   }, [stage]);
 
   return (
-    <div className={cn("w-full bg-card rounded-lg border border-border p-4 shadow-xs", className)}>
+    <div className={cn("w-full bg-card rounded-lg border border-border p-4", className)}>
       <div className="flex items-center justify-between mb-3">
-        <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+        <h4 className="text-xs font-semibold text-muted-foreground tracking-normal">
           Verification Workflow
         </h4>
-        <span className="text-[11px] font-mono text-muted-foreground">
+        <span className="text-xs font-mono text-muted-foreground">
           Step {steps.findIndex((s) => s.status === "current" || s.status === "warning") + 1} of {steps.length}
         </span>
       </div>
@@ -144,13 +144,13 @@ export function VerificationStepper({ stage, className }: VerificationStepperPro
                 {/* Step indicator node */}
                 <div
                   className={cn(
-                    "relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold z-10 transition-all",
+                    "relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold z-10 transition-colors",
                     isComplete &&
-                      "bg-emerald-500 border-emerald-600 text-white shadow-xs dark:bg-emerald-600",
+                      "bg-emerald-500 border-emerald-600 text-white dark:bg-emerald-600",
                     isCurrent &&
-                      "bg-primary border-primary text-primary-foreground shadow-xs ring-4 ring-primary/20",
+                      "bg-primary border-primary text-primary-foreground ring-4 ring-primary/20",
                     isWarning &&
-                      "bg-amber-500 border-amber-600 text-white shadow-xs ring-4 ring-amber-500/20 animate-pulse",
+                      "bg-amber-500 border-amber-600 text-white ring-4 ring-amber-500/20 animate-pulse",
                     isUpcoming &&
                       "bg-muted border-border text-muted-foreground opacity-60"
                   )}
@@ -163,8 +163,8 @@ export function VerificationStepper({ stage, className }: VerificationStepperPro
                   <p
                     className={cn(
                       "text-xs font-semibold leading-tight truncate",
-                      isCurrent && "text-primary dark:text-primary-foreground font-bold",
-                      isWarning && "text-amber-600 dark:text-amber-400 font-bold",
+                      isCurrent && "text-primary dark:text-primary-foreground font-semibold",
+                      isWarning && "text-amber-600 dark:text-amber-400 font-semibold",
                       isComplete && "text-foreground",
                       isUpcoming && "text-muted-foreground"
                     )}
@@ -172,7 +172,7 @@ export function VerificationStepper({ stage, className }: VerificationStepperPro
                     {step.label}
                   </p>
                   {step.sublabel && (
-                    <p className="text-[11px] text-muted-foreground leading-tight mt-0.5 truncate">
+                    <p className="text-xs text-muted-foreground leading-tight mt-0.5 truncate">
                       {step.sublabel}
                     </p>
                   )}

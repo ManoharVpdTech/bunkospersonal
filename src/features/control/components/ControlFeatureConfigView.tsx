@@ -45,7 +45,7 @@ export function ControlFeatureConfigView() {
       {/* 1. Header */}
       <PageHeader
         title="Feature Entitlements & Flags"
-        description="Global feature flags, SaaS tier capability constraints, and customer tenant override entitlements."
+        description="Check which features are enabled for each plan and organization"
       />
 
       {/* 2. Metrics */}
@@ -76,7 +76,7 @@ export function ControlFeatureConfigView() {
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            <h2 className="text-sm font-semibold tracking-normal text-muted-foreground">
               Global Platform Capabilities
             </h2>
             <p className="text-xs text-muted-foreground">
@@ -92,7 +92,7 @@ export function ControlFeatureConfigView() {
             ))}
           </div>
         ) : (
-          <div className="rounded-lg border border-border bg-card shadow-xs overflow-hidden">
+          <div className="rounded-lg border border-border bg-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -109,11 +109,11 @@ export function ControlFeatureConfigView() {
                     <TableCell className="font-medium text-xs">
                       <div>
                         <p className="font-semibold text-foreground">{feat.name}</p>
-                        <p className="text-[10px] text-muted-foreground font-mono">{feat.key}</p>
+                        <p className="text-xs text-muted-foreground font-mono">{feat.key}</p>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" size="sm" className="text-[10px]">
+                      <Badge variant="outline" size="sm" className="text-xs">
                         {feat.category}
                       </Badge>
                     </TableCell>
@@ -128,7 +128,7 @@ export function ControlFeatureConfigView() {
                         <Button
                           variant={feat.globalStatus === "ENABLED" ? "default" : "outline"}
                           size="sm"
-                          className="h-6 px-2 text-[10px] font-mono"
+                          className="h-6 px-2 text-xs font-mono"
                           onClick={() => updateGlobalStatus(feat.key, "ENABLED")}
                         >
                           ENABLED
@@ -136,7 +136,7 @@ export function ControlFeatureConfigView() {
                         <Button
                           variant={feat.globalStatus === "BETA" ? "secondary" : "outline"}
                           size="sm"
-                          className="h-6 px-2 text-[10px] font-mono"
+                          className="h-6 px-2 text-xs font-mono"
                           onClick={() => updateGlobalStatus(feat.key, "BETA")}
                         >
                           BETA
@@ -144,7 +144,7 @@ export function ControlFeatureConfigView() {
                         <Button
                           variant={feat.globalStatus === "DISABLED" ? "destructive" : "outline"}
                           size="sm"
-                          className="h-6 px-2 text-[10px] font-mono"
+                          className="h-6 px-2 text-xs font-mono"
                           onClick={() => updateGlobalStatus(feat.key, "DISABLED")}
                         >
                           DISABLED
@@ -160,7 +160,7 @@ export function ControlFeatureConfigView() {
       </div>
 
       {/* 4. Organization-Level Feature Overrides Matrix */}
-      <Card className="border-border bg-card shadow-xs">
+      <Card className="border-border bg-card">
         <CardHeader className="p-4 pb-2">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
@@ -224,7 +224,7 @@ export function ControlFeatureConfigView() {
                         <h4 className="text-xs font-semibold text-foreground leading-tight truncate">
                           {feat.name}
                         </h4>
-                        <p className="text-[10px] text-muted-foreground font-mono">{feat.category}</p>
+                        <p className="text-xs text-muted-foreground font-mono">{feat.category}</p>
                       </div>
 
                       <Button

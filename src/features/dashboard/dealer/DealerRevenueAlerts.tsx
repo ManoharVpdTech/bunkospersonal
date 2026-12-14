@@ -59,7 +59,7 @@ export function DealerRevenueAlerts({
           <div className="py-6 text-center text-xs text-muted-foreground">
             <CheckCircle2 className="h-6 w-6 mx-auto mb-1.5 text-emerald-600/70" />
             <p className="font-semibold text-foreground">All Financial Operations Healthy</p>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               No overdue credit accounts or unresolved payment variances.
             </p>
           </div>
@@ -92,13 +92,13 @@ export function DealerRevenueAlerts({
                     <div className="flex items-center gap-2">
                       <h4 className="text-xs font-semibold text-foreground">{alert.title}</h4>
                       {alert.stationName && (
-                        <span className="text-[10px] font-mono text-muted-foreground bg-background/80 px-1.5 py-0.5 rounded border border-border/50">
+                        <span className="text-xs font-mono text-muted-foreground bg-background/80 px-1.5 py-0.5 rounded border border-border/50">
                           {alert.stationName}
                         </span>
                       )}
                     </div>
                     <p className="text-xs text-muted-foreground">{alert.description}</p>
-                    <span className="text-[10px] text-muted-foreground font-mono inline-block pt-0.5">
+                    <span className="text-xs text-muted-foreground font-mono inline-block pt-0.5">
                       {alert.timestamp}
                     </span>
                   </div>

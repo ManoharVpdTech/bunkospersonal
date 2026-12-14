@@ -75,7 +75,7 @@ const statusConfigurations: Record<BunkOSStatus, StatusConfig> = {
   },
   Overdue: {
     icon: AlertCircle,
-    classes: "bg-rose-100 text-rose-900 border-rose-300 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-700 font-bold",
+    classes: "bg-rose-100 text-rose-900 border-rose-300 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-700 font-semibold",
     iconClasses: "text-rose-700 dark:text-rose-300",
   },
   "In Progress": {
@@ -86,7 +86,7 @@ const statusConfigurations: Record<BunkOSStatus, StatusConfig> = {
 };
 
 const sizeClasses = {
-  sm: "text-[11px] px-2 py-0.5 gap-1",
+  sm: "text-xs px-2 py-0.5 gap-1",
   default: "text-xs px-2.5 py-0.5 gap-1.5",
   lg: "text-sm px-3 py-1 gap-2",
 };

@@ -68,7 +68,7 @@ export function SupplierDetailsSheet({
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
                 <Truck className="h-5 w-5" />
               </div>
-              <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-muted text-foreground border border-border">
+              <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-muted text-foreground border border-border">
                 {supplier.code}
               </span>
             </div>
@@ -76,7 +76,7 @@ export function SupplierDetailsSheet({
           </div>
 
           <div>
-            <SheetTitle className="text-lg font-bold text-foreground">
+            <SheetTitle className="text-lg font-semibold text-foreground">
               {supplier.name}
             </SheetTitle>
             <SheetDescription className="text-xs text-muted-foreground flex items-center gap-1.5 mt-1">
@@ -128,7 +128,7 @@ export function SupplierDetailsSheet({
               <p>
                 {supplier.city}, {supplier.state} — {supplier.postalCode}
               </p>
-              <p className="text-[11px] text-muted-foreground">Region: India (Domestic Supply)</p>
+              <p className="text-xs text-muted-foreground">Region: India (Domestic Supply)</p>
             </div>
           </div>
 
@@ -145,7 +145,7 @@ export function SupplierDetailsSheet({
               </div>
               <div className="flex items-center justify-between">
                 <span>System Supplier ID:</span>
-                <span className="font-mono text-[11px] text-muted-foreground">
+                <span className="font-mono text-xs text-muted-foreground">
                   {supplier.id}
                 </span>
               </div>
@@ -172,11 +172,11 @@ export function SupplierDetailsSheet({
 
           {/* Downstream Tanker Delivery Integration Note */}
           <div className="p-3 rounded-md bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800 text-sky-900 dark:text-sky-200 space-y-1">
-            <div className="flex items-center gap-1.5 font-semibold text-[11px]">
+            <div className="flex items-center gap-1.5 font-semibold text-xs">
               <Info className="h-3.5 w-3.5 shrink-0" />
               <span>Downstream Tanker Delivery Module</span>
             </div>
-            <p className="text-[11px] leading-relaxed text-sky-800/90 dark:text-sky-300">
+            <p className="text-xs leading-relaxed text-sky-800/90 dark:text-sky-300">
               When fuel delivery tankers arrive at your stations, station managers will select
               from active suppliers to verify invoice challans, record physical density @ 15°C,
               and log decantations into designated storage tanks.

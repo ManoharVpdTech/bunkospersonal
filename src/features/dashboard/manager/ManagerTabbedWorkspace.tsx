@@ -49,7 +49,7 @@ function ManagerTabbedWorkspaceInner({
     <div className={cn("space-y-5", className)}>
       <div className="flex flex-col gap-3 border-b border-border/80 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
-          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
             {title}
           </h1>
           {description && (
@@ -71,7 +71,7 @@ function ManagerTabbedWorkspaceInner({
                 {tab.icon}
                 <span>{tab.label}</span>
                 {tab.badge !== undefined && (
-                  <span className="ml-1 rounded-full bg-primary/15 px-1.5 py-0.2 text-[10px] font-semibold text-primary">
+                  <span className="ml-1 rounded-full bg-primary/15 px-1.5 py-0.2 text-xs font-semibold text-primary">
                     {tab.badge}
                   </span>
                 )}

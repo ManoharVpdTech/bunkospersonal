@@ -14,7 +14,7 @@ export default function ManagerVerificationPage() {
       <AuthGuard requiredRole="STATION_MANAGER">
         <ManagerTabbedWorkspace
           title="Verification & Exceptions"
-          description="Verify or return attendant submissions and investigate and resolve operational variances."
+          description="Check submitted shifts and investigate variances (differences between expected and recorded amounts)"
           basePath="/manager/verification"
           defaultTab="attendants"
           tabs={[

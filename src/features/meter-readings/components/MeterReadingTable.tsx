@@ -126,28 +126,28 @@ export function MeterReadingTable({
             <TableHeader>
               <TableRow className="bg-muted/30">
                 <TableHead className="w-[36px]" />
-                <TableHead className="text-xs font-semibold uppercase tracking-wider">
+                <TableHead className="text-xs font-semibold tracking-normal">
                   <button className="flex items-center gap-1.5 hover:text-primary" onClick={() => onSort("stationId")}>
                     Station / Shift {renderSortIcon("stationId")}
                   </button>
                 </TableHead>
-                <TableHead className="text-xs font-semibold uppercase tracking-wider">
+                <TableHead className="text-xs font-semibold tracking-normal">
                   Nozzles Logged
                 </TableHead>
-                <TableHead className="text-xs font-semibold uppercase tracking-wider text-right">
+                <TableHead className="text-xs font-semibold tracking-normal text-right">
                   Total Dispensed (L)
                 </TableHead>
-                <TableHead className="text-xs font-semibold uppercase tracking-wider">
+                <TableHead className="text-xs font-semibold tracking-normal">
                   <button className="flex items-center gap-1.5 hover:text-primary" onClick={() => onSort("recordedAt")}>
                     Recorded By {renderSortIcon("recordedAt")}
                   </button>
                 </TableHead>
-                <TableHead className="text-xs font-semibold uppercase tracking-wider">
+                <TableHead className="text-xs font-semibold tracking-normal">
                   <button className="flex items-center gap-1.5 hover:text-primary" onClick={() => onSort("status")}>
                     Status {renderSortIcon("status")}
                   </button>
                 </TableHead>
-                <TableHead className="text-xs font-semibold uppercase tracking-wider text-right">Actions</TableHead>
+                <TableHead className="text-xs font-semibold tracking-normal text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -184,11 +184,11 @@ export function MeterReadingTable({
                             <span className="truncate max-w-[160px]">{station?.name || group.stationId}</span>
                           </div>
                           <div className="flex items-center gap-1.5 pl-5">
-                            <span className="text-[11px] font-mono font-semibold text-primary">
+                            <span className="text-xs font-mono font-semibold text-primary">
                               {shift?.shiftCode || group.shiftId}
                             </span>
                             {shift?.shiftDate && (
-                              <span className="text-[10px] font-mono text-muted-foreground">
+                              <span className="text-xs font-mono text-muted-foreground">
                                 • {shift.shiftDate}
                               </span>
                             )}
@@ -200,18 +200,18 @@ export function MeterReadingTable({
                       <TableCell>
                         <div className="flex flex-col gap-1">
                           <div className="flex items-center gap-1.5">
-                            <Badge variant="outline" className="text-[11px] font-mono gap-1">
+                            <Badge variant="outline" className="text-xs font-mono gap-1">
                               <Fuel className="h-3 w-3 text-primary" />
                               {group.nozzles.length} Nozzle{group.nozzles.length === 1 ? "" : "s"}
                             </Badge>
                             {group.hasNegativeAnomaly && (
-                              <Badge variant="destructive" className="text-[10px] gap-1 px-1.5 py-0">
+                              <Badge variant="destructive" className="text-xs gap-1 px-1.5 py-0">
                                 <AlertTriangle className="h-2.5 w-2.5" />
                                 Check
                               </Badge>
                             )}
                           </div>
-                          <span className="text-[10px] text-muted-foreground font-mono">
+                          <span className="text-xs text-muted-foreground font-mono">
                             Open: {openingDone}/{group.nozzles.length} • Close: {closingDone}/{group.nozzles.length}
                           </span>
                         </div>
@@ -221,11 +221,11 @@ export function MeterReadingTable({
                       <TableCell className="text-right">
                         {group.pairedCount > 0 ? (
                           <div className="flex flex-col items-end gap-0.5">
-                            <span className="font-mono font-bold text-sm text-foreground">
+                            <span className="font-mono font-semibold text-sm text-foreground">
                               {fmt(group.totalActualSales)} L
                             </span>
                             {group.totalPumpTesting > 0 && (
-                              <span className="text-[10px] font-mono text-amber-600 dark:text-amber-400">
+                              <span className="text-xs font-mono text-amber-600 dark:text-amber-400">
                                 Meter: {fmt(group.totalVolumeDispensed)} L • Test: -{fmt(group.totalPumpTesting)} L
                               </span>
                             )}
@@ -244,7 +244,7 @@ export function MeterReadingTable({
                               {uniqueRecorders.join(", ")}
                             </span>
                           </div>
-                          <div className="flex items-center gap-1 text-[11px] text-muted-foreground pl-5">
+                          <div className="flex items-center gap-1 text-xs text-muted-foreground pl-5">
                             <Clock className="h-3 w-3 shrink-0" />
                             <span>{fmtTime(group.latestRecordedAt)}</span>
                           </div>
@@ -302,14 +302,14 @@ export function MeterReadingTable({
                               <Table>
                                 <TableHeader>
                                   <TableRow className="bg-muted/40">
-                                    <TableHead className="text-[11px] font-semibold uppercase">Dispenser / Nozzle</TableHead>
-                                    <TableHead className="text-[11px] font-semibold uppercase">Fuel</TableHead>
-                                    <TableHead className="text-[11px] font-semibold uppercase text-right">Opening</TableHead>
-                                    <TableHead className="text-[11px] font-semibold uppercase text-right">Closing</TableHead>
-                                    <TableHead className="text-[11px] font-semibold uppercase text-right">Testing</TableHead>
-                                    <TableHead className="text-[11px] font-semibold uppercase text-right">Net Sold (L)</TableHead>
-                                    <TableHead className="text-[11px] font-semibold uppercase">Status</TableHead>
-                                    <TableHead className="text-[11px] font-semibold uppercase text-right">Inspect</TableHead>
+                                    <TableHead className="text-xs font-semibold uppercase">Dispenser / Nozzle</TableHead>
+                                    <TableHead className="text-xs font-semibold uppercase">Fuel</TableHead>
+                                    <TableHead className="text-xs font-semibold uppercase text-right">Opening</TableHead>
+                                    <TableHead className="text-xs font-semibold uppercase text-right">Closing</TableHead>
+                                    <TableHead className="text-xs font-semibold uppercase text-right">Testing</TableHead>
+                                    <TableHead className="text-xs font-semibold uppercase text-right">Net Sold (L)</TableHead>
+                                    <TableHead className="text-xs font-semibold uppercase">Status</TableHead>
+                                    <TableHead className="text-xs font-semibold uppercase text-right">Inspect</TableHead>
                                   </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -321,28 +321,28 @@ export function MeterReadingTable({
                                       <TableRow key={pair.nozzleId} className="hover:bg-muted/30">
                                         <TableCell className="text-xs">
                                           <div className="font-semibold text-foreground">{info.dispenserName}</div>
-                                          <div className="text-[11px] font-mono text-muted-foreground">
+                                          <div className="text-xs font-mono text-muted-foreground">
                                             Nozzle {info.nozzleNumber}
                                           </div>
                                         </TableCell>
                                         <TableCell>
-                                          <Badge variant="outline" className="text-[10px] font-mono">
+                                          <Badge variant="outline" className="text-xs font-mono">
                                             {info.fuelCode}
                                           </Badge>
                                         </TableCell>
                                         <TableCell className="text-right font-mono text-xs">
                                           {pair.opening ? (
                                             <div>
-                                              <span className="font-bold text-foreground">{fmt(pair.opening.readingValue)}</span>
-                                              <div className="text-[10px] text-muted-foreground">{fmtTime(pair.opening.recordedAt)}</div>
+                                              <span className="font-semibold text-foreground">{fmt(pair.opening.readingValue)}</span>
+                                              <div className="text-xs text-muted-foreground">{fmtTime(pair.opening.recordedAt)}</div>
                                             </div>
                                           ) : "—"}
                                         </TableCell>
                                         <TableCell className="text-right font-mono text-xs">
                                           {pair.closing ? (
                                             <div>
-                                              <span className="font-bold text-foreground">{fmt(pair.closing.readingValue)}</span>
-                                              <div className="text-[10px] text-muted-foreground">{fmtTime(pair.closing.recordedAt)}</div>
+                                              <span className="font-semibold text-foreground">{fmt(pair.closing.readingValue)}</span>
+                                              <div className="text-xs text-muted-foreground">{fmtTime(pair.closing.recordedAt)}</div>
                                             </div>
                                           ) : (
                                             <span className="text-muted-foreground">Pending</span>
@@ -361,7 +361,7 @@ export function MeterReadingTable({
                                           {pair.actualSalesLitres !== null ? (
                                             <div className="flex flex-col items-end">
                                               <span
-                                                className={`font-mono font-bold text-xs px-2 py-0.5 rounded-full inline-block ${
+                                                className={`font-mono font-semibold text-xs px-2 py-0.5 rounded-full inline-block ${
                                                   pair.volumeDispensed !== null && pair.volumeDispensed < 0
                                                     ? "bg-rose-500/10 text-rose-700 dark:text-rose-400"
                                                     : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
@@ -370,7 +370,7 @@ export function MeterReadingTable({
                                                 {fmt(pair.actualSalesLitres)} L
                                               </span>
                                               {pair.pumpTestingLitres > 0 && pair.volumeDispensed !== null && (
-                                                <span className="text-[10px] font-mono text-muted-foreground">
+                                                <span className="text-xs font-mono text-muted-foreground">
                                                   Meter: {fmt(pair.volumeDispensed)} L
                                                 </span>
                                               )}
@@ -386,7 +386,7 @@ export function MeterReadingTable({
                                               <Button
                                                 variant="ghost"
                                                 size="sm"
-                                                className="h-7 px-2 text-[11px]"
+                                                className="h-7 px-2 text-xs"
                                                 onClick={() => onViewDetails(pair.opening!)}
                                               >
                                                 Open
@@ -396,7 +396,7 @@ export function MeterReadingTable({
                                               <Button
                                                 variant="ghost"
                                                 size="sm"
-                                                className="h-7 px-2 text-[11px]"
+                                                className="h-7 px-2 text-xs"
                                                 onClick={() => onViewDetails(pair.closing!)}
                                               >
                                                 Close
@@ -432,31 +432,31 @@ export function MeterReadingTable({
           <TableHeader>
             <TableRow className="bg-muted/30">
               <TableHead>
-                <button className="flex items-center gap-1.5 font-semibold text-xs uppercase tracking-wider hover:text-primary" onClick={() => onSort("stationId")}>
+                <button className="flex items-center gap-1.5 font-semibold text-xs tracking-normal hover:text-primary" onClick={() => onSort("stationId")}>
                   Station / Shift {renderSortIcon("stationId")}
                 </button>
               </TableHead>
               <TableHead>
-                <button className="flex items-center gap-1.5 font-semibold text-xs uppercase tracking-wider hover:text-primary" onClick={() => onSort("readingType")}>
+                <button className="flex items-center gap-1.5 font-semibold text-xs tracking-normal hover:text-primary" onClick={() => onSort("readingType")}>
                   Type {renderSortIcon("readingType")}
                 </button>
               </TableHead>
               <TableHead className="text-right">
-                <button className="flex items-center justify-end gap-1.5 w-full font-semibold text-xs uppercase tracking-wider hover:text-primary" onClick={() => onSort("readingValue")}>
+                <button className="flex items-center justify-end gap-1.5 w-full font-semibold text-xs tracking-normal hover:text-primary" onClick={() => onSort("readingValue")}>
                   Reading (Units) {renderSortIcon("readingValue")}
                 </button>
               </TableHead>
               <TableHead>
-                <button className="flex items-center gap-1.5 font-semibold text-xs uppercase tracking-wider hover:text-primary" onClick={() => onSort("recordedAt")}>
+                <button className="flex items-center gap-1.5 font-semibold text-xs tracking-normal hover:text-primary" onClick={() => onSort("recordedAt")}>
                   Recorded By & At {renderSortIcon("recordedAt")}
                 </button>
               </TableHead>
               <TableHead>
-                <button className="flex items-center gap-1.5 font-semibold text-xs uppercase tracking-wider hover:text-primary" onClick={() => onSort("status")}>
+                <button className="flex items-center gap-1.5 font-semibold text-xs tracking-normal hover:text-primary" onClick={() => onSort("status")}>
                   Status {renderSortIcon("status")}
                 </button>
               </TableHead>
-              <TableHead className="text-right font-semibold text-xs uppercase tracking-wider">Actions</TableHead>
+              <TableHead className="text-right font-semibold text-xs tracking-normal">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -475,13 +475,13 @@ export function MeterReadingTable({
                         <Building2 className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                         <span className="truncate max-w-[160px]">{station?.name || reading.stationId}</span>
                       </div>
-                      <span className="text-[11px] font-mono font-semibold text-primary pl-5">
+                      <span className="text-xs font-mono font-semibold text-primary pl-5">
                         {shift?.shiftCode || reading.shiftId}
                       </span>
                     </div>
                   </TableCell>
                   <TableCell onClick={e => e.stopPropagation()}>
-                    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider ${
+                    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold tracking-normal ${
                       isOpening
                         ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20"
                         : "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border border-indigo-500/20"
@@ -491,8 +491,8 @@ export function MeterReadingTable({
                     </span>
                   </TableCell>
                   <TableCell className="text-right" onClick={e => e.stopPropagation()}>
-                    <span className="font-mono font-bold text-sm">{fmt(reading.readingValue)}</span>
-                    <div className="text-[11px] text-muted-foreground">Units / Litres</div>
+                    <span className="font-mono font-semibold text-sm">{fmt(reading.readingValue)}</span>
+                    <div className="text-xs text-muted-foreground">Units / Litres</div>
                   </TableCell>
                   <TableCell onClick={e => e.stopPropagation()}>
                     <div className="flex flex-col gap-0.5">
@@ -500,7 +500,7 @@ export function MeterReadingTable({
                         <User className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                         <span className="truncate max-w-[130px]">{recorder?.name || reading.recordedBy}</span>
                       </div>
-                      <div className="flex items-center gap-1 text-[11px] text-muted-foreground pl-5">
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground pl-5">
                         <Clock className="h-3 w-3 shrink-0" />
                         <span>{fmtTime(reading.recordedAt)}</span>
                       </div>

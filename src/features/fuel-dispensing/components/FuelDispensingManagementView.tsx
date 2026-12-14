@@ -203,7 +203,7 @@ export function FuelDispensingManagementView({ forcedRole }: FuelDispensingManag
             <EmptyState
               icon={SearchX}
               title="No dispensing records match filters"
-              description="Try adjusting or clearing your search queries and filter options."
+              description="Try a different search or clear the filters."
               actionLabel="Clear All Filters"
               onAction={() => {
                 setSearchQuery("");

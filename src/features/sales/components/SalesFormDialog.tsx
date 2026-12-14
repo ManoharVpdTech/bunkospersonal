@@ -211,7 +211,7 @@ function InnerSalesForm({
 
       {/* Payment Tender Collection Inputs */}
       <div className="rounded-lg border bg-card/60 p-3.5 space-y-3">
-        <h4 className="font-semibold text-xs text-foreground uppercase tracking-wider">
+        <h4 className="font-semibold text-xs text-foreground tracking-normal">
           Payment Tender Collections (INR)
         </h4>
 
@@ -289,7 +289,7 @@ function InnerSalesForm({
         <div className="rounded-md bg-muted/40 p-3 space-y-2 border text-xs">
           <div className="flex items-center justify-between">
             <span className="text-muted-foreground">Total Recorded Collections:</span>
-            <span className="font-mono font-bold text-foreground">{formatCurrency(totalRecorded)}</span>
+            <span className="font-mono font-semibold text-foreground">{formatCurrency(totalRecorded)}</span>
           </div>
           {initialExpected > 0 && (
             <>
@@ -300,7 +300,7 @@ function InnerSalesForm({
               <div className="flex items-center justify-between pt-1 border-t font-semibold">
                 <span>Calculated Variance:</span>
                 <span
-                  className={`font-mono font-bold ${
+                  className={`font-mono font-semibold ${
                     Math.abs(variance) > 0.01
                       ? variance < 0
                         ? "text-rose-600 dark:text-rose-400"
@@ -331,7 +331,7 @@ function InnerSalesForm({
         />
       </div>
 
-      <div className="rounded-md bg-muted/40 p-2.5 text-[11px] text-muted-foreground flex items-center gap-2 border">
+      <div className="rounded-md bg-muted/40 p-2.5 text-xs text-muted-foreground flex items-center gap-2 border">
         <Info className="h-4 w-4 text-primary shrink-0" />
         <span>
           Recorded collections will be submitted for Manager Verification and Reconciliation against
@@ -411,7 +411,7 @@ export function SalesFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-base font-bold">
+          <DialogTitle className="flex items-center gap-2 text-base font-semibold">
             <IndianRupee className="h-5 w-5 text-primary" />
             {editingReconciliation
               ? "Edit Shift Payment Collections"

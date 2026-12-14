@@ -71,7 +71,7 @@ export function DailyActivityReportSection({
   return (
     <div className="space-y-5">
       {/* 1. Bunk Information */}
-      <Card className="border-border bg-card shadow-xs">
+      <Card className="border-border bg-card">
         <CardHeader className="pb-3 border-b border-border/60">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -88,7 +88,7 @@ export function DailyActivityReportSection({
         <CardContent className="pt-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs font-semibold tracking-normal text-muted-foreground">
                 Bunk Name
               </p>
               <p className="mt-1 font-semibold text-foreground text-sm">
@@ -96,7 +96,7 @@ export function DailyActivityReportSection({
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs font-semibold tracking-normal text-muted-foreground">
                 Bunk ID
               </p>
               <p className="mt-1 font-mono font-semibold text-foreground text-sm">
@@ -104,7 +104,7 @@ export function DailyActivityReportSection({
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs font-semibold tracking-normal text-muted-foreground">
                 Company Name
               </p>
               <p className="mt-1 font-medium text-foreground text-sm">
@@ -112,7 +112,7 @@ export function DailyActivityReportSection({
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs font-semibold tracking-normal text-muted-foreground">
                 Location
               </p>
               <p className="mt-1 font-medium text-foreground text-sm">
@@ -120,7 +120,7 @@ export function DailyActivityReportSection({
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs font-semibold tracking-normal text-muted-foreground">
                 Report Date / Period
               </p>
               <p className="mt-1 font-mono font-semibold text-primary text-sm">
@@ -133,7 +133,7 @@ export function DailyActivityReportSection({
 
       {/* 2. Fuel Sales & Fuel Stock */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        <Card className="xl:col-span-5 border-border bg-card shadow-xs">
+        <Card className="xl:col-span-5 border-border bg-card">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
               <Fuel className="h-4 w-4 text-primary" />
@@ -181,12 +181,12 @@ export function DailyActivityReportSection({
               </TableBody>
               <TableFooter>
                 <TableRow>
-                  <TableCell className="font-bold">Total Fuel Sales</TableCell>
-                  <TableCell className="text-right font-mono font-bold">
+                  <TableCell className="font-semibold">Total Fuel Sales</TableCell>
+                  <TableCell className="text-right font-mono font-semibold">
                     {formatVolume(fuelSales.totalFuelQtyLitres)}
                   </TableCell>
                   <TableCell className="text-right text-muted-foreground">-</TableCell>
-                  <TableCell className="text-right font-mono font-bold text-primary">
+                  <TableCell className="text-right font-mono font-semibold text-primary">
                     {formatCurrency(fuelSales.totalFuelRevenue)}
                   </TableCell>
                 </TableRow>
@@ -195,7 +195,7 @@ export function DailyActivityReportSection({
           </CardContent>
         </Card>
 
-        <Card className="xl:col-span-7 border-border bg-card shadow-xs">
+        <Card className="xl:col-span-7 border-border bg-card">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
               <Gauge className="h-4 w-4 text-primary" />
@@ -242,20 +242,20 @@ export function DailyActivityReportSection({
               <TableFooter>
                 {fuelStock.slice(2).map((row) => (
                   <TableRow key={row.fuelType}>
-                    <TableCell className="font-bold">{row.fuelType}</TableCell>
-                    <TableCell className="text-right font-mono font-bold">
+                    <TableCell className="font-semibold">{row.fuelType}</TableCell>
+                    <TableCell className="text-right font-mono font-semibold">
                       {formatVolume(row.openingStock)}
                     </TableCell>
-                    <TableCell className="text-right font-mono font-bold">
+                    <TableCell className="text-right font-mono font-semibold">
                       {formatVolume(row.fuelReceived)}
                     </TableCell>
-                    <TableCell className="text-right font-mono font-bold">
+                    <TableCell className="text-right font-mono font-semibold">
                       {formatVolume(row.totalAvailableStock)}
                     </TableCell>
-                    <TableCell className="text-right font-mono font-bold">
+                    <TableCell className="text-right font-mono font-semibold">
                       {formatVolume(row.fuelSold)}
                     </TableCell>
-                    <TableCell className="text-right font-mono font-bold text-primary">
+                    <TableCell className="text-right font-mono font-semibold text-primary">
                       {formatVolume(row.closingStock)}
                     </TableCell>
                   </TableRow>
@@ -267,7 +267,7 @@ export function DailyActivityReportSection({
       </div>
 
       {/* 3. Lubricant Sales */}
-      <Card className="border-border bg-card shadow-xs">
+      <Card className="border-border bg-card">
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2">
@@ -323,14 +323,14 @@ export function DailyActivityReportSection({
             </TableBody>
             <TableFooter>
               <TableRow>
-                <TableCell colSpan={3} className="font-bold">
+                <TableCell colSpan={3} className="font-semibold">
                   Total Lubricant Sales
                 </TableCell>
-                <TableCell className="text-right font-mono font-bold">
+                <TableCell className="text-right font-mono font-semibold">
                   {totalLubricantQty.toLocaleString("en-IN")}
                 </TableCell>
                 <TableCell className="text-right text-muted-foreground">-</TableCell>
-                <TableCell className="text-right font-mono font-bold text-primary">
+                <TableCell className="text-right font-mono font-semibold text-primary">
                   {formatCurrency(financialSummary.totalLubricantRevenue)}
                 </TableCell>
               </TableRow>
@@ -341,7 +341,7 @@ export function DailyActivityReportSection({
 
       {/* 4. Payment Collection, Operating Expenses & Financial Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <Card className="lg:col-span-4 border-border bg-card shadow-xs">
+        <Card className="lg:col-span-4 border-border bg-card">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
               <CreditCard className="h-4 w-4 text-primary" />
@@ -374,10 +374,10 @@ export function DailyActivityReportSection({
               </TableBody>
               <TableFooter>
                 <TableRow>
-                  <TableCell colSpan={2} className="font-bold text-xs">
+                  <TableCell colSpan={2} className="font-semibold text-xs">
                     Total Collected
                   </TableCell>
-                  <TableCell className="text-right font-mono text-xs font-bold">
+                  <TableCell className="text-right font-mono text-xs font-semibold">
                     {formatCurrency(financialSummary.totalRevenue)}
                   </TableCell>
                 </TableRow>
@@ -386,7 +386,7 @@ export function DailyActivityReportSection({
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-4 border-border bg-card shadow-xs">
+        <Card className="lg:col-span-4 border-border bg-card">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
               <Receipt className="h-4 w-4 text-primary" />
@@ -409,11 +409,11 @@ export function DailyActivityReportSection({
                   <TableRow key={exp.id}>
                     <TableCell className="font-medium text-xs">
                       <div>{exp.category}</div>
-                      <div className="text-[10px] text-muted-foreground line-clamp-1">
+                      <div className="text-xs text-muted-foreground line-clamp-1">
                         {exp.description}
                       </div>
                     </TableCell>
-                    <TableCell className="text-right font-mono text-[11px] text-muted-foreground">
+                    <TableCell className="text-right font-mono text-xs text-muted-foreground">
                       {exp.voucherNo}
                     </TableCell>
                     <TableCell className="text-right font-mono text-xs font-semibold text-rose-700 dark:text-rose-400">
@@ -424,10 +424,10 @@ export function DailyActivityReportSection({
               </TableBody>
               <TableFooter>
                 <TableRow>
-                  <TableCell colSpan={2} className="font-bold text-xs">
+                  <TableCell colSpan={2} className="font-semibold text-xs">
                     Total Expenses
                   </TableCell>
-                  <TableCell className="text-right font-mono text-xs font-bold text-rose-700 dark:text-rose-400">
+                  <TableCell className="text-right font-mono text-xs font-semibold text-rose-700 dark:text-rose-400">
                     {formatCurrency(financialSummary.operatingExpenses)}
                   </TableCell>
                 </TableRow>
@@ -436,7 +436,7 @@ export function DailyActivityReportSection({
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-4 border-border bg-card shadow-xs flex flex-col">
+        <Card className="lg:col-span-4 border-border bg-card flex flex-col">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
               <IndianRupee className="h-4 w-4 text-primary" />
@@ -461,7 +461,7 @@ export function DailyActivityReportSection({
               </div>
               <div className="border-t border-border pt-2 flex items-center justify-between">
                 <span className="font-semibold text-foreground">Total Revenue</span>
-                <span className="font-mono font-bold text-sm text-foreground">
+                <span className="font-mono font-semibold text-sm text-foreground">
                   {formatCurrency(financialSummary.totalRevenue)}
                 </span>
               </div>
@@ -476,14 +476,14 @@ export function DailyActivityReportSection({
             <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 dark:border-emerald-800 dark:bg-emerald-950/30 p-3.5">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                  <p className="text-xs font-semibold tracking-normal text-emerald-800 dark:text-emerald-300">
                     Net Summary
                   </p>
-                  <p className="text-[11px] text-emerald-700/80 dark:text-emerald-400/80">
+                  <p className="text-xs text-emerald-700/80 dark:text-emerald-400/80">
                     Operating Margin: {financialSummary.netMarginPercent.toFixed(2)}%
                   </p>
                 </div>
-                <div className="text-lg font-bold font-mono text-emerald-800 dark:text-emerald-300">
+                <div className="text-lg font-semibold font-mono text-emerald-800 dark:text-emerald-300">
                   {formatCurrency(financialSummary.netSummary)}
                 </div>
               </div>
@@ -494,7 +494,7 @@ export function DailyActivityReportSection({
 
       {/* 5. Multi-Day / Monthly Date-Wise Breakdown */}
       {showDailyBreakdown && dailyBreakdown.length > 1 && (
-        <Card className="border-border bg-card shadow-xs">
+        <Card className="border-border bg-card">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
@@ -559,7 +559,7 @@ export function DailyActivityReportSection({
                     <TableCell className="text-right font-mono text-xs font-semibold">
                       {formatCurrency(row.dailyRevenue)}
                     </TableCell>
-                    <TableCell className="text-right font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                    <TableCell className="text-right font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                       {formatCurrency(row.netSummary)}
                     </TableCell>
                   </TableRow>
@@ -567,37 +567,37 @@ export function DailyActivityReportSection({
               </TableBody>
               <TableFooter>
                 <TableRow>
-                  <TableCell className="font-bold text-xs">
+                  <TableCell className="font-semibold text-xs">
                     Consolidated ({dailyBreakdown.length}d)
                   </TableCell>
-                  <TableCell className="text-right font-mono text-xs font-bold">
+                  <TableCell className="text-right font-mono text-xs font-semibold">
                     {fuelSales.petrolQtyLitres.toLocaleString("en-IN", {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2,
                     })}
                   </TableCell>
-                  <TableCell className="text-right font-mono text-xs font-bold">
+                  <TableCell className="text-right font-mono text-xs font-semibold">
                     {formatCurrency(fuelSales.petrolRevenue)}
                   </TableCell>
-                  <TableCell className="text-right font-mono text-xs font-bold">
+                  <TableCell className="text-right font-mono text-xs font-semibold">
                     {fuelSales.dieselQtyLitres.toLocaleString("en-IN", {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2,
                     })}
                   </TableCell>
-                  <TableCell className="text-right font-mono text-xs font-bold">
+                  <TableCell className="text-right font-mono text-xs font-semibold">
                     {formatCurrency(fuelSales.dieselRevenue)}
                   </TableCell>
-                  <TableCell className="text-right font-mono text-xs font-bold">
+                  <TableCell className="text-right font-mono text-xs font-semibold">
                     {formatCurrency(financialSummary.totalLubricantRevenue)}
                   </TableCell>
-                  <TableCell className="text-right font-mono text-xs font-bold text-rose-700 dark:text-rose-400">
+                  <TableCell className="text-right font-mono text-xs font-semibold text-rose-700 dark:text-rose-400">
                     {formatCurrency(financialSummary.operatingExpenses)}
                   </TableCell>
-                  <TableCell className="text-right font-mono text-xs font-bold">
+                  <TableCell className="text-right font-mono text-xs font-semibold">
                     {formatCurrency(financialSummary.totalRevenue)}
                   </TableCell>
-                  <TableCell className="text-right font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                  <TableCell className="text-right font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                     {formatCurrency(financialSummary.netSummary)}
                   </TableCell>
                 </TableRow>

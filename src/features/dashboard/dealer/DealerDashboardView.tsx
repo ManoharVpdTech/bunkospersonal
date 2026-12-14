@@ -8,7 +8,6 @@ import { DashboardLoadingState } from "@/components/dashboard/DashboardLoadingSt
 import { DashboardErrorState } from "@/components/dashboard/DashboardErrorState";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -16,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Building2, Calendar, RefreshCw, DollarSign } from "lucide-react";
+import { Fuel, RefreshCw, IndianRupee } from "lucide-react";
 
 import { DealerRevenueSummaryCards } from "./DealerRevenueSummaryCards";
 import { DealerSalesPerformanceCards } from "./DealerSalesPerformanceCards";
@@ -58,7 +57,7 @@ export function DealerDashboardView() {
   if (!hasRevenueData) {
     return (
       <EmptyState
-        icon={DollarSign}
+        icon={IndianRupee}
         title="No revenue data available"
         description="There are currently no recorded sales or revenue transactions for this organization."
         actionLabel="Refresh Data"
@@ -67,44 +66,22 @@ export function DealerDashboardView() {
     );
   }
 
-  const selectedStationName =
-    selectedStationId === "ALL"
-      ? "All Fuel Stations"
-      : stations.find((s) => s.id === selectedStationId)?.name || "Selected Station";
-
   return (
-    <div className="space-y-6 select-none pb-8">
-      {/* 1. Header with Business Overview & Station Selector */}
-      <div className="flex flex-col gap-3 pb-5 border-b border-border/70 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-5 pb-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              Business Revenue & Performance
-            </h1>
-            <Badge variant="outline" size="sm" className="gap-1 font-medium bg-card">
-              <Building2 className="h-3 w-3 text-primary" />
-              <span>{selectedStationName}</span>
-            </Badge>
-            <Badge variant="secondary" size="sm" className="gap-1 font-medium">
-              <Calendar className="h-3 w-3 text-muted-foreground" />
-              <span>Today (Live)</span>
-            </Badge>
-          </div>
-          <p className="text-xs text-muted-foreground sm:text-sm">
-            Executive revenue analytics, sales velocity, multi-station comparison, and financial insights.
-          </p>
+          <h1>Sales overview</h1>
+          <p className="text-muted-foreground">Compare station revenue and review collections</p>
         </div>
-
-        {/* Action Controls & Station Selector */}
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
-          {/* Station Filter Dropdown */}
-          <div className="w-[200px]">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="w-44 max-w-full">
             <Select value={selectedStationId} onValueChange={setSelectedStationId}>
-              <SelectTrigger className="h-8 text-xs bg-card">
-                <SelectValue placeholder="Filter Station" />
+              <SelectTrigger aria-label="Filter sales by station" className="h-10 gap-2 bg-card [&>span]:truncate">
+                <Fuel className="size-4 shrink-0" />
+                <SelectValue placeholder="Filter by station" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="ALL">All Fuel Stations (Consolidated)</SelectItem>
+                <SelectItem value="ALL">All stations</SelectItem>
                 {stations.map((stn) => (
                   <SelectItem key={stn.id} value={stn.id}>
                     {stn.name}
@@ -115,79 +92,87 @@ export function DealerDashboardView() {
           </div>
 
           {data.lastRefreshedAt && (
-            <span className="text-[11px] text-muted-foreground hidden lg:inline font-mono">
+            <span className="text-xs text-muted-foreground hidden 2xl:inline">
               Updated {data.lastRefreshedAt}
             </span>
           )}
 
           <Button
-            variant="outline"
-            size="sm"
-            className="h-8 px-2.5 text-xs gap-1"
+            title={data.lastRefreshedAt ? "Updated " + data.lastRefreshedAt : undefined}
             onClick={refresh}
             disabled={isRefreshing}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
-            <span className="hidden sm:inline">{isRefreshing ? "Refreshing..." : "Refresh"}</span>
+            <span>{isRefreshing ? "Refreshing..." : "Refresh"}</span>
           </Button>
         </div>
       </div>
 
       {/* 2. REVENUE SUMMARY (Top-level KPI Cards) */}
-      <DealerRevenueSummaryCards metrics={data.revenueMetrics} />
+      <DealerRevenueSummaryCards metrics={data.revenueMetrics} sales={data.salesMetrics} />
 
-      {/* 3. REVENUE TREND & TOP PERFORMING STATIONS */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {/* 3. STATION COMPARISON & FUEL VOLUMES */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Large Revenue Chart (2 Columns on Desktop) */}
         <div className="lg:col-span-2">
           <DealerRevenueTrendCard
             trendByRange={data.revenueTrendByRange}
             fallbackData={data.salesTrend}
-            className="border-border bg-card shadow-xs h-full"
+            rankings={data.stationRankings}
+            className="border-border bg-card h-full"
           />
         </div>
 
-        {/* Top Performing Stations Leaderboard (1 Column on Desktop) */}
-        <div>
-          <DealerTopStationsRank
-            rankings={data.stationRankings}
-            onSelectStation={(id) => setSelectedStationId(id)}
-            className="border-border bg-card shadow-xs h-full"
-          />
-        </div>
+        <section className="rounded-[14px] border bg-card p-5">
+          <h2 className="text-lg font-semibold">Fuel sales</h2>
+          <p className="text-sm text-muted-foreground">Volume by fuel type</p>
+          <dl className="mt-3 max-h-64 divide-y divide-border overflow-y-auto">
+            {data.fuelRevenueBreakdown?.map(item => (
+              <div key={item.code} className="flex flex-wrap justify-between gap-2 py-4 text-sm">
+                <dt>{item.fuelType}</dt>
+                <dd className="font-semibold text-primary">{item.volume.toLocaleString("en-IN", { maximumFractionDigits: 6 })} {item.unit}</dd>
+              </div>
+            ))}
+          </dl>
+          {!data.fuelRevenueBreakdown?.length && (
+            <p className="text-sm text-muted-foreground">No fuel sales to show for this selection</p>
+          )}
+        </section>
       </div>
 
-      {/* 4. SALES PERFORMANCE (Gross, Net, Transactions, Average Ticket) */}
-      <DealerSalesPerformanceCards metrics={data.salesMetrics} />
-
-      {/* 5. REVENUE BY STATION (Station-level Financial Comparison Table) */}
       <DealerStationRevenueTable
         rankings={data.stationRankings}
         selectedStationId={selectedStationId}
         onSelectStation={(id) => setSelectedStationId(id === selectedStationId ? "ALL" : id)}
-        className="border-border bg-card shadow-xs"
+        className="border-border bg-card"
+      />
+
+      <DealerSalesPerformanceCards metrics={data.salesMetrics} revenue={data.revenueMetrics} />
+      <DealerTopStationsRank
+        rankings={data.stationRankings}
+        onSelectStation={(id) => setSelectedStationId(id)}
       />
 
       {/* 6. REVENUE BREAKDOWN BY FUEL TYPE & PAYMENT COLLECTION SUMMARY */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         {/* Revenue by Fuel Type */}
         <DealerFuelRevenueBreakdown
           fuelRevenue={data.fuelRevenueBreakdown}
-          className="border-border bg-card shadow-xs"
+          className="border-border bg-card"
         />
 
         {/* Payment & Collection Summary */}
         <DealerPaymentCollectionSummary
           paymentBreakdown={data.paymentBreakdown}
           reconciliationRate={data.metrics.reconciliationRate.rawNumericValue || 99.8}
-          className="border-border bg-card shadow-xs"
+          className="border-border bg-card"
         />
       </div>
 
       {/* 7. BUSINESS INSIGHTS & REVENUE ALERTS */}
       <DealerRevenueAlerts
         alerts={data.revenueAlerts}
-        className="border-border bg-card shadow-xs"
+        className="border-border bg-card"
       />
     </div>
   );

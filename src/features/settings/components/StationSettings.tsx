@@ -178,7 +178,7 @@ export function StationSettingsSection({ settings, onSave, saving, roleMode = "D
                   </div>
                   <div className="flex-1">
                     <p className="text-sm text-muted-foreground">Dispensers</p>
-                    <p className="text-2xl font-bold text-foreground">{stationConfig.dispenserCount}</p>
+                    <p className="text-2xl font-semibold text-foreground">{stationConfig.dispenserCount}</p>
                   </div>
                   <ExternalLink className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
@@ -191,7 +191,7 @@ export function StationSettingsSection({ settings, onSave, saving, roleMode = "D
                   </div>
                   <div className="flex-1">
                     <p className="text-sm text-muted-foreground">Nozzles</p>
-                    <p className="text-2xl font-bold text-foreground">{stationConfig.nozzleCount}</p>
+                    <p className="text-2xl font-semibold text-foreground">{stationConfig.nozzleCount}</p>
                   </div>
                   <ExternalLink className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
@@ -204,7 +204,7 @@ export function StationSettingsSection({ settings, onSave, saving, roleMode = "D
                   </div>
                   <div className="flex-1">
                     <p className="text-sm text-muted-foreground">Tanks</p>
-                    <p className="text-2xl font-bold text-foreground">{stationConfig.tankCount}</p>
+                    <p className="text-2xl font-semibold text-foreground">{stationConfig.tankCount}</p>
                   </div>
                   <ExternalLink className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>

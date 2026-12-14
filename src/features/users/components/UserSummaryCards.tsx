@@ -57,7 +57,7 @@ export function UserSummaryCards({ summary, isLoading }: UserSummaryCardsProps) 
         title="Station Managers"
         value={summary.stationManagers}
         secondaryValue="Bunk In-Charge"
-        icon={<ShieldCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />}
+        icon={<ShieldCheck className="h-4 w-4 text-primary dark:text-primary" />}
         badge={{
           text: "Operations",
           variant: "info",

@@ -218,7 +218,7 @@ export function MeterReadingManagementView({ forcedRole }: MeterReadingManagemen
             <EmptyState
               icon={SearchX}
               title="No meter readings match filters"
-              description="Try adjusting or clearing your search queries and filter options."
+              description="Try a different search or clear the filters."
               actionLabel="Clear All Filters"
               onAction={() => {
                 setSearchQuery("");

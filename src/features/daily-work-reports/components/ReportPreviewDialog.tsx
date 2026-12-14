@@ -61,7 +61,7 @@ export function ReportPreviewDialog({
         <DialogHeader className="px-5 pt-5 pb-3 border-b border-border bg-card">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pr-6">
             <div>
-              <DialogTitle className="text-base font-bold flex items-center gap-2">
+              <DialogTitle className="text-base font-semibold flex items-center gap-2">
                 <FileText className="h-4 w-4 text-primary" />
                 Report Preview — {bunkInfo.reportTypeLabel}
                 {reportId && (
@@ -100,7 +100,7 @@ export function ReportPreviewDialog({
                 Rendered PDF Viewer
               </TabsTrigger>
             </TabsList>
-            <span className="text-[11px] text-muted-foreground hidden sm:inline">
+            <span className="text-xs text-muted-foreground hidden sm:inline">
               All 12 report sections included
             </span>
           </div>
@@ -114,30 +114,30 @@ export function ReportPreviewDialog({
               {/* 1. BunkOS Logo & Report Title */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-[#0f3b5f] pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#0f3b5f] text-white shadow-xs">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#0f3b5f] text-white">
                     <Fuel className="h-5 w-5" />
                   </div>
                   <div>
-                    <div className="text-lg font-extrabold tracking-tight text-slate-900">
+                    <div className="text-lg font-semibold tracking-tight text-slate-900">
                       Bunk<span className="text-[#0f3b5f]">OS</span>
                     </div>
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                    <div className="text-xs font-semibold tracking-normal text-slate-500">
                       Station Operations &amp; Petroleum ERP
                     </div>
                   </div>
                 </div>
                 <div className="sm:text-right">
-                  <div className="text-sm font-bold text-[#0f3b5f]">
+                  <div className="text-sm font-semibold text-[#0f3b5f]">
                     DAILY WORK &amp; OPERATIONS REPORT
                   </div>
-                  <div className="text-[11px] text-slate-600 font-medium">
+                  <div className="text-xs text-slate-600 font-medium">
                     {bunkInfo.reportTypeLabel} •{" "}
                     {formatDisplayDate(bunkInfo.fromDate)} to{" "}
                     {formatDisplayDate(bunkInfo.toDate)} ({bunkInfo.totalDays}{" "}
                     {bunkInfo.totalDays === 1 ? "Day" : "Days"})
                   </div>
                   {reportId && (
-                    <div className="text-[10px] font-mono text-slate-500">
+                    <div className="text-xs font-mono text-slate-500">
                       Report ID: {reportId}
                     </div>
                   )}
@@ -145,7 +145,7 @@ export function ReportPreviewDialog({
               </div>
 
               {/* 2, 3, 4. Company, Bunk & Period Info */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded border border-slate-200 bg-slate-50 p-3 text-[11px]">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded border border-slate-200 bg-slate-50 p-3 text-xs">
                 <div>
                   <span className="text-slate-500 block font-semibold">Company</span>
                   <span className="font-semibold">{bunkInfo.companyName}</span>
@@ -168,10 +168,10 @@ export function ReportPreviewDialog({
 
               {/* 5. Fuel Sales Summary */}
               <section className="space-y-1.5">
-                <h4 className="bg-slate-100 border-l-4 border-[#0f3b5f] px-2.5 py-1 font-bold text-[#0f3b5f] uppercase text-[11px]">
+                <h4 className="bg-slate-100 border-l-4 border-[#0f3b5f] px-2.5 py-1 font-semibold text-[#0f3b5f] uppercase text-xs">
                   1. Fuel Sales Summary
                 </h4>
-                <table className="w-full border-collapse text-[11px]">
+                <table className="w-full border-collapse text-xs">
                   <thead>
                     <tr className="bg-[#0f3b5f] text-white">
                       <th className="p-1.5 text-left">Fuel Product</th>
@@ -195,7 +195,7 @@ export function ReportPreviewDialog({
                     </tr>
                   </tbody>
                   <tfoot>
-                    <tr className="bg-slate-100 font-bold border border-slate-200">
+                    <tr className="bg-slate-100 font-semibold border border-slate-200">
                       <td className="p-1.5">Total Fuel Sales</td>
                       <td className="p-1.5 text-right font-mono">{formatVolume(fs.totalFuelQtyLitres)}</td>
                       <td className="p-1.5 text-right">-</td>
@@ -207,10 +207,10 @@ export function ReportPreviewDialog({
 
               {/* 6. Fuel Stock Details */}
               <section className="space-y-1.5">
-                <h4 className="bg-slate-100 border-l-4 border-[#0f3b5f] px-2.5 py-1 font-bold text-[#0f3b5f] uppercase text-[11px]">
+                <h4 className="bg-slate-100 border-l-4 border-[#0f3b5f] px-2.5 py-1 font-semibold text-[#0f3b5f] uppercase text-xs">
                   2. Fuel Stock Details
                 </h4>
-                <table className="w-full border-collapse text-[11px]">
+                <table className="w-full border-collapse text-xs">
                   <thead>
                     <tr className="bg-[#0f3b5f] text-white">
                       <th className="p-1.5 text-left">Fuel Type</th>
@@ -235,7 +235,7 @@ export function ReportPreviewDialog({
                   </tbody>
                   <tfoot>
                     {report.consolidatedFuelStock.slice(2).map((row) => (
-                      <tr key={row.fuelType} className="bg-slate-100 font-bold border border-slate-200">
+                      <tr key={row.fuelType} className="bg-slate-100 font-semibold border border-slate-200">
                         <td className="p-1.5">{row.fuelType}</td>
                         <td className="p-1.5 text-right font-mono">{formatVolume(row.openingStock)}</td>
                         <td className="p-1.5 text-right font-mono">{formatVolume(row.fuelReceived)}</td>
@@ -250,10 +250,10 @@ export function ReportPreviewDialog({
 
               {/* 7. Lubricant Sales Details */}
               <section className="space-y-1.5">
-                <h4 className="bg-slate-100 border-l-4 border-[#0f3b5f] px-2.5 py-1 font-bold text-[#0f3b5f] uppercase text-[11px]">
+                <h4 className="bg-slate-100 border-l-4 border-[#0f3b5f] px-2.5 py-1 font-semibold text-[#0f3b5f] uppercase text-xs">
                   3. Lubricant Sales Details
                 </h4>
-                <table className="w-full border-collapse text-[11px]">
+                <table className="w-full border-collapse text-xs">
                   <thead>
                     <tr className="bg-[#0f3b5f] text-white">
                       <th className="p-1.5 text-left">Product</th>
@@ -275,7 +275,7 @@ export function ReportPreviewDialog({
                     ))}
                   </tbody>
                   <tfoot>
-                    <tr className="bg-slate-100 font-bold border border-slate-200">
+                    <tr className="bg-slate-100 font-semibold border border-slate-200">
                       <td colSpan={2} className="p-1.5">Total Lubricant Sales</td>
                       <td className="p-1.5 text-right font-mono">{report.totalLubricantQty}</td>
                       <td className="p-1.5 text-right">-</td>
@@ -287,10 +287,10 @@ export function ReportPreviewDialog({
 
               {/* 8. Shift-Wise Activity */}
               <section className="space-y-1.5">
-                <h4 className="bg-slate-100 border-l-4 border-[#0f3b5f] px-2.5 py-1 font-bold text-[#0f3b5f] uppercase text-[11px]">
+                <h4 className="bg-slate-100 border-l-4 border-[#0f3b5f] px-2.5 py-1 font-semibold text-[#0f3b5f] uppercase text-xs">
                   4. Shift-Wise Activity
                 </h4>
-                <table className="w-full border-collapse text-[11px]">
+                <table className="w-full border-collapse text-xs">
                   <thead>
                     <tr className="bg-[#0f3b5f] text-white">
                       <th className="p-1.5 text-left">Shift</th>
@@ -306,7 +306,7 @@ export function ReportPreviewDialog({
                     {report.shiftSummary.map((sh) => (
                       <tr key={sh.id}>
                         <td className="p-1.5 font-medium">{sh.shiftName}</td>
-                        <td className="p-1.5 font-mono text-[10px]">{sh.timings}</td>
+                        <td className="p-1.5 font-mono text-xs">{sh.timings}</td>
                         <td className="p-1.5">{sh.assignedEmployees.join(", ")}</td>
                         <td className="p-1.5 text-right font-mono">{sh.petrolQtyLitres.toFixed(2)}</td>
                         <td className="p-1.5 text-right font-mono">{sh.dieselQtyLitres.toFixed(2)}</td>
@@ -320,10 +320,10 @@ export function ReportPreviewDialog({
 
               {/* 9. Employee Activity */}
               <section className="space-y-1.5">
-                <h4 className="bg-slate-100 border-l-4 border-[#0f3b5f] px-2.5 py-1 font-bold text-[#0f3b5f] uppercase text-[11px]">
+                <h4 className="bg-slate-100 border-l-4 border-[#0f3b5f] px-2.5 py-1 font-semibold text-[#0f3b5f] uppercase text-xs">
                   5. Employee Activity
                 </h4>
-                <table className="w-full border-collapse text-[11px]">
+                <table className="w-full border-collapse text-xs">
                   <thead>
                     <tr className="bg-[#0f3b5f] text-white">
                       <th className="p-1.5 text-left">ID</th>
@@ -352,10 +352,10 @@ export function ReportPreviewDialog({
               {/* 10, 11, 12. Payment, Expenses & Final Financial Summary */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <section className="space-y-1.5">
-                  <h4 className="bg-slate-100 border-l-4 border-[#0f3b5f] px-2.5 py-1 font-bold text-[#0f3b5f] uppercase text-[11px]">
+                  <h4 className="bg-slate-100 border-l-4 border-[#0f3b5f] px-2.5 py-1 font-semibold text-[#0f3b5f] uppercase text-xs">
                     6. Payment Collection Summary
                   </h4>
-                  <table className="w-full border-collapse text-[11px]">
+                  <table className="w-full border-collapse text-xs">
                     <tbody className="divide-y divide-slate-200 border border-slate-200">
                       {report.consolidatedPaymentSummary.map((p) => (
                         <tr key={p.method}>
@@ -364,7 +364,7 @@ export function ReportPreviewDialog({
                           <td className="p-1.5 text-right font-mono font-semibold">{formatCurrency(p.amount)}</td>
                         </tr>
                       ))}
-                      <tr className="bg-slate-100 font-bold">
+                      <tr className="bg-slate-100 font-semibold">
                         <td colSpan={2} className="p-1.5">Total Collected</td>
                         <td className="p-1.5 text-right font-mono">{formatCurrency(fin.totalRevenue)}</td>
                       </tr>
@@ -373,10 +373,10 @@ export function ReportPreviewDialog({
                 </section>
 
                 <section className="space-y-1.5">
-                  <h4 className="bg-slate-100 border-l-4 border-[#0f3b5f] px-2.5 py-1 font-bold text-[#0f3b5f] uppercase text-[11px]">
+                  <h4 className="bg-slate-100 border-l-4 border-[#0f3b5f] px-2.5 py-1 font-semibold text-[#0f3b5f] uppercase text-xs">
                     7. Operating Expenses &amp; Net Summary
                   </h4>
-                  <table className="w-full border-collapse text-[11px]">
+                  <table className="w-full border-collapse text-xs">
                     <tbody className="divide-y divide-slate-200 border border-slate-200">
                       {report.consolidatedExpenses.map((e) => (
                         <tr key={e.id}>
@@ -384,11 +384,11 @@ export function ReportPreviewDialog({
                           <td className="p-1.5 text-right font-mono">{formatCurrency(e.amount)}</td>
                         </tr>
                       ))}
-                      <tr className="bg-slate-100 font-bold">
+                      <tr className="bg-slate-100 font-semibold">
                         <td className="p-1.5">Total Operating Expenses</td>
                         <td className="p-1.5 text-right font-mono text-rose-700">{formatCurrency(fin.operatingExpenses)}</td>
                       </tr>
-                      <tr className="bg-emerald-50 font-bold text-emerald-900">
+                      <tr className="bg-emerald-50 font-semibold text-emerald-900">
                         <td className="p-1.5">FINAL NET SUMMARY ({fin.netMarginPercent.toFixed(2)}%)</td>
                         <td className="p-1.5 text-right font-mono">{formatCurrency(fin.netSummary)}</td>
                       </tr>
@@ -400,10 +400,10 @@ export function ReportPreviewDialog({
               {/* Multi-Day / Monthly Date-Wise Breakdown */}
               {report.isMultiDay && report.dailyBreakdown.length > 1 && (
                 <section className="space-y-1.5">
-                  <h4 className="bg-slate-100 border-l-4 border-[#0f3b5f] px-2.5 py-1 font-bold text-[#0f3b5f] uppercase text-[11px]">
+                  <h4 className="bg-slate-100 border-l-4 border-[#0f3b5f] px-2.5 py-1 font-semibold text-[#0f3b5f] uppercase text-xs">
                     8. Multi-Day / Monthly Date-Wise Breakdown ({bunkInfo.totalDays} Days)
                   </h4>
-                  <table className="w-full border-collapse text-[10px]">
+                  <table className="w-full border-collapse text-xs">
                     <thead>
                       <tr className="bg-[#0f3b5f] text-white">
                         <th className="p-1 text-left">Date</th>
@@ -424,12 +424,12 @@ export function ReportPreviewDialog({
                           <td className="p-1 text-right font-mono">{formatCurrency(d.lubricantRevenue)}</td>
                           <td className="p-1 text-right font-mono">{formatCurrency(d.dailyExpenses)}</td>
                           <td className="p-1 text-right font-mono font-semibold">{formatCurrency(d.dailyRevenue)}</td>
-                          <td className="p-1 text-right font-mono font-bold text-emerald-800">{formatCurrency(d.netSummary)}</td>
+                          <td className="p-1 text-right font-mono font-semibold text-emerald-800">{formatCurrency(d.netSummary)}</td>
                         </tr>
                       ))}
                     </tbody>
                     <tfoot>
-                      <tr className="bg-slate-100 font-bold border border-slate-200">
+                      <tr className="bg-slate-100 font-semibold border border-slate-200">
                         <td className="p-1">Consolidated ({bunkInfo.totalDays}d)</td>
                         <td className="p-1 text-right font-mono">{formatCurrency(fs.petrolRevenue)}</td>
                         <td className="p-1 text-right font-mono">{formatCurrency(fs.dieselRevenue)}</td>
@@ -461,7 +461,7 @@ export function ReportPreviewDialog({
         </Tabs>
 
         <DialogFooter className="px-5 py-3 border-t border-border bg-card flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[11px] text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             Demonstration mock operational report • Ready for PDF export or print
           </span>
           <div className="flex items-center gap-2">

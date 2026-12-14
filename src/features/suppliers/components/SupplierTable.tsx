@@ -181,7 +181,7 @@ export function SupplierTable({
                       {supplier.name}
                     </div>
                     <div>
-                      <span className="font-mono text-[11px] font-semibold px-1.5 py-0.2 rounded bg-muted text-muted-foreground border border-border/70">
+                      <span className="font-mono text-xs font-semibold px-1.5 py-0.2 rounded bg-muted text-muted-foreground border border-border/70">
                         {supplier.code}
                       </span>
                     </div>
@@ -204,7 +204,7 @@ export function SupplierTable({
                     <MapPin className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                     <span>{supplier.city}, {supplier.state}</span>
                   </div>
-                  <div className="text-muted-foreground text-[11px] truncate max-w-[200px] pl-4">
+                  <div className="text-muted-foreground text-xs truncate max-w-[200px] pl-4">
                     {supplier.address}
                   </div>
                 </div>
@@ -218,7 +218,7 @@ export function SupplierTable({
                     <span>{supplier.phone}</span>
                   </div>
                   {supplier.email && (
-                    <div className="flex items-center gap-1 text-[11px] text-muted-foreground truncate max-w-[160px]">
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground truncate max-w-[160px]">
                       <Mail className="h-3 w-3 text-muted-foreground shrink-0" />
                       <span className="truncate">{supplier.email}</span>
                     </div>

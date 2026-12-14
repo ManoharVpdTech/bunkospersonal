@@ -65,7 +65,7 @@ export function ManagerDomainOverviewCards({ stationId }: ManagerDomainOverviewC
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-bold tracking-tight text-foreground">
+          <h3 className="text-sm font-semibold tracking-tight text-foreground">
             Station Operational Domains
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -74,20 +74,20 @@ export function ManagerDomainOverviewCards({ stationId }: ManagerDomainOverviewC
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-4">
         {/* 1. Dispensers & Nozzles */}
-        <Card className="border-border bg-card shadow-xs flex flex-col justify-between hover:border-primary/40 transition-colors">
+        <Card className="border-border bg-card flex flex-col justify-between hover:border-primary/40 transition-colors">
           <CardHeader className="p-4 pb-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="h-7 w-7 rounded-md bg-primary/10 text-primary flex items-center justify-center">
                   <Gauge className="h-4 w-4" />
                 </div>
-                <CardTitle className="text-xs font-bold text-foreground">
+                <CardTitle className="text-xs font-semibold text-foreground">
                   Dispensers & Nozzles
                 </CardTitle>
               </div>
-              <Badge variant="outline" size="sm" className="font-mono text-[10px]">
+              <Badge variant="outline" size="sm" className="font-mono text-xs">
                 {dispenserSummary?.totalDispensers ?? 0} Units
               </Badge>
             </div>
@@ -123,18 +123,18 @@ export function ManagerDomainOverviewCards({ stationId }: ManagerDomainOverviewC
         </Card>
 
         {/* 2. Compliance & Safety */}
-        <Card className="border-border bg-card shadow-xs flex flex-col justify-between hover:border-primary/40 transition-colors">
+        <Card className="border-border bg-card flex flex-col justify-between hover:border-primary/40 transition-colors">
           <CardHeader className="p-4 pb-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="h-7 w-7 rounded-md bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center">
                   <FileCheck2 className="h-4 w-4" />
                 </div>
-                <CardTitle className="text-xs font-bold text-foreground">
+                <CardTitle className="text-xs font-semibold text-foreground">
                   Compliance & Safety
                 </CardTitle>
               </div>
-              <Badge variant="outline" size="sm" className="font-mono text-[10px]">
+              <Badge variant="outline" size="sm" className="font-mono text-xs">
                 {complianceSummary?.totalDocuments ?? 0} Docs
               </Badge>
             </div>
@@ -170,18 +170,18 @@ export function ManagerDomainOverviewCards({ stationId }: ManagerDomainOverviewC
         </Card>
 
         {/* 3. Equipment & Maintenance */}
-        <Card className="border-border bg-card shadow-xs flex flex-col justify-between hover:border-primary/40 transition-colors">
+        <Card className="border-border bg-card flex flex-col justify-between hover:border-primary/40 transition-colors">
           <CardHeader className="p-4 pb-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="h-7 w-7 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
                   <Wrench className="h-4 w-4" />
                 </div>
-                <CardTitle className="text-xs font-bold text-foreground">
+                <CardTitle className="text-xs font-semibold text-foreground">
                   Maintenance & Assets
                 </CardTitle>
               </div>
-              <Badge variant="outline" size="sm" className="font-mono text-[10px]">
+              <Badge variant="outline" size="sm" className="font-mono text-xs">
                 {maintenanceSummary?.totalOpen ?? 0} Open
               </Badge>
             </div>
@@ -217,18 +217,18 @@ export function ManagerDomainOverviewCards({ stationId }: ManagerDomainOverviewC
         </Card>
 
         {/* 4. Audit & Reconciliation */}
-        <Card className="border-border bg-card shadow-xs flex flex-col justify-between hover:border-primary/40 transition-colors">
+        <Card className="border-border bg-card flex flex-col justify-between hover:border-primary/40 transition-colors">
           <CardHeader className="p-4 pb-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="h-7 w-7 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
                   <ClipboardCheck className="h-4 w-4" />
                 </div>
-                <CardTitle className="text-xs font-bold text-foreground">
+                <CardTitle className="text-xs font-semibold text-foreground">
                   Audit & Reconciliation
                 </CardTitle>
               </div>
-              <Badge variant="outline" size="sm" className="font-mono text-[10px]">
+              <Badge variant="outline" size="sm" className="font-mono text-xs">
                 {auditSummary?.openReconciliations ?? 0} Variances
               </Badge>
             </div>
@@ -264,18 +264,18 @@ export function ManagerDomainOverviewCards({ stationId }: ManagerDomainOverviewC
         </Card>
 
         {/* 5. Pump Attendants */}
-        <Card className="border-border bg-card shadow-xs flex flex-col justify-between hover:border-primary/40 transition-colors">
+        <Card className="border-border bg-card flex flex-col justify-between hover:border-primary/40 transition-colors">
           <CardHeader className="p-4 pb-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="h-7 w-7 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
                   <Users className="h-4 w-4" />
                 </div>
-                <CardTitle className="text-xs font-bold text-foreground">
+                <CardTitle className="text-xs font-semibold text-foreground">
                   Pump Attendants
                 </CardTitle>
               </div>
-              <Badge variant="outline" size="sm" className="font-mono text-[10px]">
+              <Badge variant="outline" size="sm" className="font-mono text-xs">
                 {attendantSummary?.totalAttendants ?? 0} Staff
               </Badge>
             </div>

@@ -15,7 +15,7 @@ export default function ManagerInventoryPage() {
       <AuthGuard requiredRole="STATION_MANAGER">
         <ManagerTabbedWorkspace
           title="Inventory & Lubricants"
-          description="Tank fuel stock, daily stock register (DSR), movement ledger, and lubricant catalog and sales."
+          description="Check fuel levels, review the daily stock register (DSR) or update lubricant prices"
           basePath="/manager/inventory"
           defaultTab="fuel"
           tabs={[

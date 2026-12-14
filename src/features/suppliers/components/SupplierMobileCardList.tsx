@@ -48,7 +48,7 @@ export function SupplierMobileCardList({
                     {supplier.name}
                   </h3>
                   <div className="mt-0.5">
-                    <span className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border/70">
+                    <span className="font-mono text-xs font-semibold px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border/70">
                       {supplier.code}
                     </span>
                   </div>

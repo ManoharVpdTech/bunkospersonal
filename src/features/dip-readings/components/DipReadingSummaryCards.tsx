@@ -86,7 +86,7 @@ export function DipReadingSummaryCards({
             ? "Water trace detected (> 0 mm)"
             : "0 mm water across all tanks"
         }
-        icon={<Droplets className="h-4 w-4 text-sky-500" />}
+        icon={<Droplets className="h-4 w-4 text-primary" />}
         badge={{
           text: summary.waterAlertCount > 0 ? "Alert" : "Clean",
           variant: summary.waterAlertCount > 0 ? "warning" : "success",

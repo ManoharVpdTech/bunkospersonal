@@ -72,7 +72,7 @@ export function ComplianceVersionHistory({ documentId, getVersions }: Compliance
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span className="font-semibold">Version {v.version}</span>
-                  {isLatest && <span className="text-[10px] uppercase tracking-wider bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-400 px-1.5 py-0.5 rounded-sm font-semibold">Current</span>}
+                  {isLatest && <span className="text-xs tracking-normal bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-400 px-1.5 py-0.5 rounded-sm font-semibold">Current</span>}
                 </div>
                 <div className="text-sm text-muted-foreground space-y-1">
                   <p>Uploaded: {new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(v.uploadedAt))}</p>

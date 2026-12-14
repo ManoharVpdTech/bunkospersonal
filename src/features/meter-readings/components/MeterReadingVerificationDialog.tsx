@@ -111,7 +111,7 @@ function InnerVerificationContent({
             <span className="font-semibold text-foreground">
               {dispenser?.name || reading.dispenserId} • Nozzle {nozzle?.nozzleNumber || reading.nozzleId}
             </span>
-            <span className="rounded bg-muted px-1.5 py-0.2 font-mono text-[10px]">
+            <span className="rounded bg-muted px-1.5 py-0.2 font-mono text-xs">
               {nozzle?.fuelType?.name || "Fuel"}
             </span>
           </div>
@@ -141,7 +141,7 @@ function InnerVerificationContent({
 
         <div className="rounded bg-background p-2.5 flex items-center justify-between border">
           <span className="text-muted-foreground font-medium">Recorded Value</span>
-          <span className="font-mono font-bold text-base text-foreground">
+          <span className="font-mono font-semibold text-base text-foreground">
             {reading.readingValue.toLocaleString("en-IN", {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,
@@ -244,7 +244,7 @@ export function MeterReadingVerificationDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-base font-bold">
+          <DialogTitle className="flex items-center gap-2 text-base font-semibold">
             {isVerify ? (
               <>
                 <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />

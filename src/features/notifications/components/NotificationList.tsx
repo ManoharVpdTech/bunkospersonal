@@ -85,13 +85,13 @@ export function NotificationList({ notifications, stations, onMarkAsRead }: Noti
                     <span
                       className={cn(
                         "text-sm leading-tight truncate",
-                        isUnread ? "font-bold text-foreground" : "font-medium text-foreground/80"
+                        isUnread ? "font-semibold text-foreground" : "font-medium text-foreground/80"
                       )}
                     >
                       {item.title}
                     </span>
                     {isUnread && (
-                      <Badge variant="destructive" className="h-4 px-1 py-0 text-[9px]">NEW</Badge>
+                      <Badge variant="destructive" className="h-4 px-1 py-0 text-xs">NEW</Badge>
                     )}
                   </div>
                   <span className="text-xs text-muted-foreground whitespace-nowrap">
@@ -104,18 +104,18 @@ export function NotificationList({ notifications, stations, onMarkAsRead }: Noti
                 </p>
 
                 <div className="flex flex-wrap items-center gap-2 pt-2">
-                  <Badge variant="outline" className="text-[10px] font-mono text-muted-foreground bg-muted/30">
+                  <Badge variant="outline" className="text-xs font-mono text-muted-foreground bg-muted/30">
                     {item.type.replace(/_/g, " ")}
                   </Badge>
                   
                   {stationName && (
-                    <Badge variant="outline" className="text-[10px] text-muted-foreground">
+                    <Badge variant="outline" className="text-xs text-muted-foreground">
                       {stationName}
                     </Badge>
                   )}
                   
                   {item.actionUrl && (
-                    <Button asChild variant="link" className="h-auto p-0 text-[11px] ml-auto">
+                    <Button asChild variant="link" className="h-auto p-0 text-xs ml-auto">
                       <Link href={item.actionUrl} onClick={(e) => e.stopPropagation()}>
                         View Details <ExternalLink className="h-3 w-3 ml-1" />
                       </Link>

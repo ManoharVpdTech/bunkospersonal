@@ -14,7 +14,7 @@ export default function ManagerReportsPage() {
       <AuthGuard requiredRole="STATION_MANAGER">
         <ManagerTabbedWorkspace
           title="Reports & PDF"
-          description="Station operational reports, daily and shift-wise activity summaries, report history, and PDF generation."
+          description="Review station activity by day or shift and download PDF reports"
           basePath="/manager/reports"
           defaultTab="reports"
           tabs={[

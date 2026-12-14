@@ -27,11 +27,11 @@ export function EmptyState({
         className
       )}
     >
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground mb-4">
+      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted text-muted-foreground mb-4">
         <Icon className="h-6 w-6" />
       </div>
       <h4 className="text-base font-semibold text-foreground mb-1">{title}</h4>
-      <p className="max-w-sm text-xs text-muted-foreground mb-5 leading-relaxed">
+      <p className="max-w-md text-sm text-muted-foreground mb-5 leading-relaxed">
         {description}
       </p>
       {actionLabel && onAction && (

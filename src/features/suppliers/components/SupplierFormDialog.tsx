@@ -149,7 +149,7 @@ function SupplierFormFields({
               className="h-9 text-sm"
             />
             {errors.name && (
-              <p className="text-[11px] text-destructive">{errors.name}</p>
+              <p className="text-xs text-destructive">{errors.name}</p>
             )}
           </div>
 
@@ -171,7 +171,7 @@ function SupplierFormFields({
               className="h-9 text-sm font-mono uppercase"
             />
             {errors.code && (
-              <p className="text-[11px] text-destructive">{errors.code}</p>
+              <p className="text-xs text-destructive">{errors.code}</p>
             )}
           </div>
 
@@ -190,14 +190,14 @@ function SupplierFormFields({
               className="h-9 text-sm"
             />
             {errors.contactPerson && (
-              <p className="text-[11px] text-destructive">{errors.contactPerson}</p>
+              <p className="text-xs text-destructive">{errors.contactPerson}</p>
             )}
           </div>
         </div>
 
         {/* Contact Information */}
         <div className="space-y-3 pt-2 border-t border-border">
-          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          <h4 className="text-xs font-semibold text-muted-foreground tracking-normal">
             Contact & Communication
           </h4>
 
@@ -217,7 +217,7 @@ function SupplierFormFields({
                 className="h-9 text-sm font-mono"
               />
               {errors.phone && (
-                <p className="text-[11px] text-destructive">{errors.phone}</p>
+                <p className="text-xs text-destructive">{errors.phone}</p>
               )}
             </div>
 
@@ -237,7 +237,7 @@ function SupplierFormFields({
                 className="h-9 text-sm"
               />
               {errors.email && (
-                <p className="text-[11px] text-destructive">{errors.email}</p>
+                <p className="text-xs text-destructive">{errors.email}</p>
               )}
             </div>
           </div>
@@ -245,7 +245,7 @@ function SupplierFormFields({
 
         {/* Dispatch Terminal / Location */}
         <div className="space-y-3 pt-2 border-t border-border">
-          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          <h4 className="text-xs font-semibold text-muted-foreground tracking-normal">
             Terminal / Depot Location
           </h4>
 
@@ -264,7 +264,7 @@ function SupplierFormFields({
               className="h-9 text-sm"
             />
             {errors.address && (
-              <p className="text-[11px] text-destructive">{errors.address}</p>
+              <p className="text-xs text-destructive">{errors.address}</p>
             )}
           </div>
 
@@ -284,7 +284,7 @@ function SupplierFormFields({
                 className="h-9 text-sm"
               />
               {errors.city && (
-                <p className="text-[11px] text-destructive">{errors.city}</p>
+                <p className="text-xs text-destructive">{errors.city}</p>
               )}
             </div>
 
@@ -303,7 +303,7 @@ function SupplierFormFields({
                 className="h-9 text-sm"
               />
               {errors.state && (
-                <p className="text-[11px] text-destructive">{errors.state}</p>
+                <p className="text-xs text-destructive">{errors.state}</p>
               )}
             </div>
 
@@ -323,7 +323,7 @@ function SupplierFormFields({
                 maxLength={6}
               />
               {errors.postalCode && (
-                <p className="text-[11px] text-destructive">{errors.postalCode}</p>
+                <p className="text-xs text-destructive">{errors.postalCode}</p>
               )}
             </div>
           </div>

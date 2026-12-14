@@ -65,7 +65,7 @@ function SectionHeader({
   return (
     <div className="flex items-center gap-2 mb-2">
       {icon}
-      <h4 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+      <h4 className="text-sm font-semibold tracking-normal text-muted-foreground">
         {title}
       </h4>
     </div>
@@ -167,21 +167,21 @@ export function FuelReceiptDetailsSheet({
           <div className="grid grid-cols-3 gap-3 bg-muted/30 rounded-xl p-4 my-2">
             <div className="text-center">
               <p className="text-xs text-muted-foreground mb-1">Expected</p>
-              <p className="text-lg font-bold tabular-nums">
+              <p className="text-lg font-semibold tabular-nums">
                 {receipt.expectedQuantity.toLocaleString("en-IN")}
               </p>
               <p className="text-xs text-muted-foreground">Litres</p>
             </div>
             <div className="text-center border-x border-border">
               <p className="text-xs text-muted-foreground mb-1">Received</p>
-              <p className="text-lg font-bold tabular-nums">
+              <p className="text-lg font-semibold tabular-nums">
                 {receipt.receivedQuantity.toLocaleString("en-IN")}
               </p>
               <p className="text-xs text-muted-foreground">Litres</p>
             </div>
             <div className="text-center">
               <p className="text-xs text-muted-foreground mb-1">Variance</p>
-              <p className={`text-lg font-bold tabular-nums ${varianceColor}`}>
+              <p className={`text-lg font-semibold tabular-nums ${varianceColor}`}>
                 {varianceSign}{receipt.variance.toLocaleString("en-IN")}
               </p>
               <p className="text-xs text-muted-foreground">Litres</p>

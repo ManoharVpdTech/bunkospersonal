@@ -22,7 +22,7 @@ export function TankStatusCard({
   className,
 }: TankStatusCardProps) {
   return (
-    <Card className={cn("border-border bg-card shadow-xs", className)}>
+    <Card className={cn("border-border bg-card", className)}>
       <CardHeader className="p-4 pb-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -49,10 +49,10 @@ export function TankStatusCard({
               >
                 <div className="flex items-start justify-between gap-1">
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-foreground leading-none truncate">
+                    <p className="text-xs font-semibold text-foreground leading-none truncate">
                       {tank.tankName}
                     </p>
-                    <p className="text-[11px] font-mono text-muted-foreground pt-1">
+                    <p className="text-xs font-mono text-muted-foreground pt-1">
                       {tank.fuelGrade}
                     </p>
                   </div>
@@ -73,8 +73,8 @@ export function TankStatusCard({
 
                 {/* Progress Bar for Tank Level */}
                 <div className="space-y-1">
-                  <div className="flex justify-between text-[11px] font-mono">
-                    <span className="font-bold text-foreground">
+                  <div className="flex justify-between text-xs font-mono">
+                    <span className="font-semibold text-foreground">
                       {formatVolume(tank.currentVolumeLitres)}
                     </span>
                     <span className="text-muted-foreground">
@@ -85,7 +85,7 @@ export function TankStatusCard({
                   <div className="w-full h-2 rounded-full bg-muted overflow-hidden">
                     <div
                       className={cn(
-                        "h-full rounded-full transition-all duration-300",
+                        "h-full rounded-full transition-colors duration-300",
                         isCritical
                           ? "bg-rose-500"
                           : isLow
@@ -98,7 +98,7 @@ export function TankStatusCard({
                 </div>
 
                 {/* Dip Rod measurement details */}
-                <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-1 border-t border-border/40 font-mono">
+                <div className="flex items-center justify-between text-xs text-muted-foreground pt-1 border-t border-border/40 font-mono">
                   <span>Dip: {tank.lastDipCm} cm</span>
                   <span className="flex items-center gap-0.5">
                     <Droplets className="h-3 w-3 text-sky-600" />

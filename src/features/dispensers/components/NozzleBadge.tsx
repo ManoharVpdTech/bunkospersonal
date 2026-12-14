@@ -32,13 +32,13 @@ export function NozzleBadge({
     <span
       className={cn(
         "inline-flex items-center font-medium rounded-full border font-mono select-none tracking-tight",
-        size === "sm" ? "text-[11px] px-2 py-0.5" : "text-xs px-2.5 py-0.5",
+        size === "sm" ? "text-xs px-2 py-0.5" : "text-xs px-2.5 py-0.5",
         variantStyles[fuelType.badgeVariant] || "bg-muted text-muted-foreground border-border",
         className
       )}
     >
-      <span className="font-bold mr-1">{fuelType.code}</span>
-      <span className="opacity-80 text-[10px] hidden sm:inline">({fuelType.name.split(" ")[0]})</span>
+      <span className="font-semibold mr-1">{fuelType.code}</span>
+      <span className="opacity-80 text-xs hidden sm:inline">({fuelType.name.split(" ")[0]})</span>
     </span>
   );
 }

@@ -115,7 +115,7 @@ export function EmployeeActivitySection({
   }, [employees, search, shiftFilter]);
 
   return (
-    <Card className="border-border bg-card shadow-xs">
+    <Card className="border-border bg-card">
       <CardHeader className="pb-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
@@ -194,7 +194,7 @@ export function EmployeeActivitySection({
                       <div className="font-medium text-xs text-foreground">
                         {emp.employeeName}
                       </div>
-                      <div className="text-[10px] text-muted-foreground">
+                      <div className="text-xs text-muted-foreground">
                         {emp.role}
                       </div>
                     </TableCell>
@@ -245,7 +245,7 @@ export function EmployeeActivitySection({
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="font-semibold text-xs">{emp.employeeName}</div>
-                  <div className="text-[11px] font-mono text-muted-foreground">
+                  <div className="text-xs font-mono text-muted-foreground">
                     {emp.employeeId} • {emp.assignedShift}
                   </div>
                 </div>

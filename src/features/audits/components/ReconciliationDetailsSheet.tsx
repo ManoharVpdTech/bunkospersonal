@@ -87,7 +87,7 @@ export function ReconciliationDetailsSheet({
           </div>
 
           <div className="bg-muted/30 border border-border rounded-lg p-4 space-y-3">
-            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center">
+            <h4 className="text-xs font-semibold text-muted-foreground tracking-normal flex items-center">
               <Activity className="h-4 w-4 mr-1" /> Variance Details
             </h4>
             <div className="grid grid-cols-3 gap-2 mt-2">
@@ -101,7 +101,7 @@ export function ReconciliationDetailsSheet({
               </div>
               <div>
                 <span className="text-xs text-muted-foreground block">Variance</span>
-                <span className={`font-mono font-bold ${document.variance && document.variance < 0 ? 'text-rose-600' : document.variance && document.variance > 0 ? 'text-blue-600' : 'text-slate-600'}`}>
+                <span className={`font-mono font-semibold ${document.variance && document.variance < 0 ? 'text-rose-600' : document.variance && document.variance > 0 ? 'text-blue-600' : 'text-slate-600'}`}>
                   {document.variance !== undefined ? `${document.variance > 0 ? '+' : ''}${document.variance} ${document.unit || ''}` : "N/A"}
                 </span>
               </div>
@@ -127,7 +127,7 @@ export function ReconciliationDetailsSheet({
             
             {document.resolutionNotes && (
               <div className="space-y-2 mt-4">
-                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">Resolution Notes</span>
+                <span className="text-xs font-semibold text-muted-foreground tracking-normal block">Resolution Notes</span>
                 <p className="text-sm bg-background border border-border rounded-lg p-3 whitespace-pre-wrap">
                   {document.resolutionNotes}
                 </p>

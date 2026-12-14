@@ -126,7 +126,7 @@ export function ShiftWiseReportSection({
         )}
       >
         {visibleShifts.map((sh) => (
-          <Card key={sh.id} className="border-border bg-card shadow-xs">
+          <Card key={sh.id} className="border-border bg-card">
             <CardHeader className="pb-3 border-b border-border/60">
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -147,7 +147,7 @@ export function ShiftWiseReportSection({
               <div className="flex items-start gap-2">
                 <Users className="h-3.5 w-3.5 text-muted-foreground mt-0.5 shrink-0" />
                 <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
+                  <span className="text-xs font-semibold tracking-normal text-muted-foreground block">
                     Assigned Employees
                   </span>
                   <span className="font-medium text-foreground">
@@ -158,27 +158,27 @@ export function ShiftWiseReportSection({
 
               <div className="grid grid-cols-2 gap-2.5 pt-1">
                 <div className="rounded-md bg-muted/40 border border-border/60 p-2.5">
-                  <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Fuel className="h-3 w-3 text-primary" />
                     Petrol Sales
                   </div>
-                  <div className="font-mono font-bold text-foreground mt-1">
+                  <div className="font-mono font-semibold text-foreground mt-1">
                     {formatCurrency(sh.petrolRevenue)}
                   </div>
-                  <div className="font-mono text-[11px] text-muted-foreground">
+                  <div className="font-mono text-xs text-muted-foreground">
                     {formatVolume(sh.petrolQtyLitres)}
                   </div>
                 </div>
 
                 <div className="rounded-md bg-muted/40 border border-border/60 p-2.5">
-                  <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Droplets className="h-3 w-3 text-amber-600" />
                     Diesel Sales
                   </div>
-                  <div className="font-mono font-bold text-foreground mt-1">
+                  <div className="font-mono font-semibold text-foreground mt-1">
                     {formatCurrency(sh.dieselRevenue)}
                   </div>
-                  <div className="font-mono text-[11px] text-muted-foreground">
+                  <div className="font-mono text-xs text-muted-foreground">
                     {formatVolume(sh.dieselQtyLitres)}
                   </div>
                 </div>
@@ -189,12 +189,12 @@ export function ShiftWiseReportSection({
                   <IndianRupee className="h-3.5 w-3.5 text-primary" />
                   Total Shift Revenue
                 </span>
-                <span className="font-mono font-bold text-sm text-primary">
+                <span className="font-mono font-semibold text-sm text-primary">
                   {formatCurrency(sh.totalShiftRevenue)}
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 text-[11px] pt-1 border-t border-border/50">
+              <div className="grid grid-cols-3 gap-2 text-xs pt-1 border-t border-border/50">
                 <div>
                   <span className="text-muted-foreground block">Cash</span>
                   <span className="font-mono font-semibold">
@@ -215,7 +215,7 @@ export function ShiftWiseReportSection({
                 </div>
               </div>
 
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 {sh.notes}
               </p>
             </CardContent>
@@ -224,7 +224,7 @@ export function ShiftWiseReportSection({
       </div>
 
       {/* Shift Comparison Table */}
-      <Card className="border-border bg-card shadow-xs">
+      <Card className="border-border bg-card">
         <CardHeader className="pb-3">
           <CardTitle className="text-sm font-semibold">
             Shift Reconciliation Matrix
@@ -257,17 +257,17 @@ export function ShiftWiseReportSection({
                   </TableCell>
                   <TableCell className="text-right font-mono text-xs">
                     <div>{formatCurrency(sh.petrolRevenue)}</div>
-                    <div className="text-[10px] text-muted-foreground">
+                    <div className="text-xs text-muted-foreground">
                       {formatVolume(sh.petrolQtyLitres)}
                     </div>
                   </TableCell>
                   <TableCell className="text-right font-mono text-xs">
                     <div>{formatCurrency(sh.dieselRevenue)}</div>
-                    <div className="text-[10px] text-muted-foreground">
+                    <div className="text-xs text-muted-foreground">
                       {formatVolume(sh.dieselQtyLitres)}
                     </div>
                   </TableCell>
-                  <TableCell className="text-right font-mono text-xs font-bold">
+                  <TableCell className="text-right font-mono text-xs font-semibold">
                     {formatCurrency(sh.totalShiftRevenue)}
                   </TableCell>
                   <TableCell>
@@ -280,18 +280,18 @@ export function ShiftWiseReportSection({
             </TableBody>
             <TableFooter>
               <TableRow>
-                <TableCell colSpan={3} className="font-bold text-xs">
+                <TableCell colSpan={3} className="font-semibold text-xs">
                   {selectedShift === "ALL"
                     ? "Total Across All Shifts"
                     : `${selectedShift} Subtotal`}
                 </TableCell>
-                <TableCell className="text-right font-mono text-xs font-bold">
+                <TableCell className="text-right font-mono text-xs font-semibold">
                   {formatCurrency(totals.petrolRev)}
                 </TableCell>
-                <TableCell className="text-right font-mono text-xs font-bold">
+                <TableCell className="text-right font-mono text-xs font-semibold">
                   {formatCurrency(totals.dieselRev)}
                 </TableCell>
-                <TableCell className="text-right font-mono text-xs font-bold text-primary">
+                <TableCell className="text-right font-mono text-xs font-semibold text-primary">
                   {formatCurrency(totals.totalRev)}
                 </TableCell>
                 <TableCell />

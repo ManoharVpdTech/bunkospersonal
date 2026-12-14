@@ -66,7 +66,7 @@ export function ReturnedCorrectionPanel({
     >
       <CardHeader className="pb-3 border-b border-status-warning-border/50">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-base font-bold flex items-center gap-2 text-amber-900 dark:text-amber-300">
+          <CardTitle className="text-base font-semibold flex items-center gap-2 text-amber-900 dark:text-amber-300">
             <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0" />
             Corrections Required by Station Manager
           </CardTitle>
@@ -134,7 +134,7 @@ export function ReturnedCorrectionPanel({
                       <p className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors truncate">
                         {action.label}
                       </p>
-                      <p className="text-[11px] text-muted-foreground truncate">
+                      <p className="text-xs text-muted-foreground truncate">
                         {action.description}
                       </p>
                     </div>

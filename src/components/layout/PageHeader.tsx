@@ -19,13 +19,13 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 border-b border-border bg-card/50 px-6 py-5 backdrop-blur-xs sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between",
         className
       )}
     >
       <div className="space-y-1">
         {breadcrumbs && <div className="mb-2">{breadcrumbs}</div>}
-        <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
           {title}
         </h1>
         {description && (
@@ -35,7 +35,7 @@ export function PageHeader({
         )}
       </div>
       {actions && (
-        <div className="flex flex-wrap items-center gap-2.5 sm:self-center">
+        <div className="flex flex-wrap items-center gap-2 lg:self-center">
           {actions}
         </div>
       )}

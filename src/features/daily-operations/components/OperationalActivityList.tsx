@@ -39,7 +39,7 @@ export function OperationalActivityList({ activities }: OperationalActivityListP
               </div>
               
               <div className="flex flex-col">
-                <span className="text-[10px] font-medium text-muted-foreground mb-1">
+                <span className="text-xs font-medium text-muted-foreground mb-1">
                   {format(new Date(activity.timestamp), "HH:mm")} • {activity.category}
                 </span>
                 <p className="text-sm text-foreground">

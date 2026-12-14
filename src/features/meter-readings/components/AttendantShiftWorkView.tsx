@@ -319,7 +319,7 @@ export function AttendantShiftWorkView() {
             <Link href={ROUTES.ATTENDANT.SHIFTS}><ChevronLeft className="h-4 w-4" /></Link>
           </Button>
           <div className="flex-1">
-            <h1 className="text-xl font-bold tracking-tight">Shift Work</h1>
+            <h1 className="text-xl font-semibold tracking-tight">Shift Work</h1>
             <p className="text-xs text-muted-foreground">
               {currentShift ? `${currentShift.name} (${currentShift.shiftCode})` : "Fuel meters & lubricant stock shift entries"}
             </p>
@@ -332,7 +332,7 @@ export function AttendantShiftWorkView() {
             onClick={() => setWorkMode("fuel")}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
               workMode === "fuel"
-                ? "bg-primary text-primary-foreground shadow-xs"
+                ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -344,7 +344,7 @@ export function AttendantShiftWorkView() {
             onClick={() => setWorkMode("lubricants")}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
               workMode === "lubricants"
-                ? "bg-primary text-primary-foreground shadow-xs"
+                ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -489,8 +489,8 @@ export function AttendantShiftWorkView() {
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-sm">Nozzle {n.nozzleNumber}</span>
-                          <Badge variant="outline" className="text-[10px] uppercase">{n.fuelType.name}</Badge>
+                          <span className="font-semibold text-sm">Nozzle {n.nozzleNumber}</span>
+                          <Badge variant="outline" className="text-xs uppercase">{n.fuelType.name}</Badge>
                         </div>
                         {rec && <StatusBadge status={rec.status as never} size="sm" />}
                       </div>
@@ -512,7 +512,7 @@ export function AttendantShiftWorkView() {
           ))}
 
           {!isReadOnly && !isOpeningSubmitted && (
-            <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-md border-t z-10 flex gap-3 sm:relative sm:bg-transparent sm:border-0 sm:p-0">
+            <div className="fixed bottom-0 left-0 right-0 p-4 bg-card border-t z-10 flex gap-3 sm:relative sm:bg-transparent sm:border-0 sm:p-0">
               <Button variant="outline" className="flex-1" onClick={() => handleSaveOpening(false)} disabled={isMutating}>
                 {isMutating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                 Save Draft
@@ -544,7 +544,7 @@ export function AttendantShiftWorkView() {
             <CardContent className="p-4 flex items-center justify-between">
               <div>
                 <p className="text-xs text-muted-foreground">Estimated Collection</p>
-                <p className="text-2xl font-bold font-mono">{fmt(totalCollection)}</p>
+                <p className="text-2xl font-semibold font-mono">{fmt(totalCollection)}</p>
               </div>
               <IndianRupee className="h-8 w-8 text-muted-foreground/30" />
             </CardContent>
@@ -568,8 +568,8 @@ export function AttendantShiftWorkView() {
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-sm">Nozzle {n.nozzleNumber}</span>
-                          <Badge variant="outline" className="text-[10px] uppercase">{n.fuelType.name}</Badge>
+                          <span className="font-semibold text-sm">Nozzle {n.nozzleNumber}</span>
+                          <Badge variant="outline" className="text-xs uppercase">{n.fuelType.name}</Badge>
                         </div>
                         {rec && <StatusBadge status={rec.status as never} size="sm" />}
                       </div>
@@ -590,14 +590,14 @@ export function AttendantShiftWorkView() {
                             disabled={readOnly || isMutating}
                             className={`h-9 font-mono text-xs ${isLower ? "border-amber-500" : ""}`}
                           />
-                          {isLower && <p className="text-[10px] text-amber-600 flex items-center gap-0.5"><AlertTriangle className="h-3 w-3" /> Lower than opening</p>}
+                          {isLower && <p className="text-xs text-amber-600 flex items-center gap-0.5"><AlertTriangle className="h-3 w-3" /> Lower than opening</p>}
                         </div>
                       </div>
 
                       <div className="mb-3 space-y-1.5">
                         <div className="flex items-center justify-between">
                           <Label className="text-xs text-muted-foreground">Pump Testing (Litres)</Label>
-                          <span className="text-[10px] text-muted-foreground">5L test poured back into tank (optional)</span>
+                          <span className="text-xs text-muted-foreground">5L test poured back into tank (optional)</span>
                         </div>
                         <Input
                           type="number" step="0.01" min="0" placeholder="0"
@@ -622,7 +622,7 @@ export function AttendantShiftWorkView() {
                           )}
                           <div className="flex justify-between">
                             <span className="text-muted-foreground">Net Billable Sold:</span>
-                            <span className="font-mono font-bold">{calc.qty.toFixed(2)} L</span>
+                            <span className="font-mono font-semibold">{calc.qty.toFixed(2)} L</span>
                           </div>
                           <div className="flex justify-between">
                             <span className="text-muted-foreground">Rate (auto):</span>
@@ -630,7 +630,7 @@ export function AttendantShiftWorkView() {
                           </div>
                           <div className="flex justify-between border-t pt-1">
                             <span className="text-muted-foreground">Gross:</span>
-                            <span className="font-mono font-bold text-foreground">{fmt(calc.gross)}</span>
+                            <span className="font-mono font-semibold text-foreground">{fmt(calc.gross)}</span>
                           </div>
                         </div>
                       )}
@@ -650,7 +650,7 @@ export function AttendantShiftWorkView() {
                   <AlertDescription>{error}</AlertDescription>
                 </Alert>
               )}
-              <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-md border-t z-10 flex gap-3 sm:relative sm:bg-transparent sm:border-0 sm:p-0">
+              <div className="fixed bottom-0 left-0 right-0 p-4 bg-card border-t z-10 flex gap-3 sm:relative sm:bg-transparent sm:border-0 sm:p-0">
                 <Button variant="outline" className="flex-1" onClick={() => handleSaveClosing(false)} disabled={isMutating}>
                   {isMutating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                   Save Draft
@@ -717,7 +717,7 @@ export function AttendantShiftWorkView() {
           </Card>
 
           {!isShiftAlreadySubmitted && !isHistorical && currentShift.status === "Open" && (
-            <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-md border-t z-10 flex flex-col gap-2 sm:relative sm:bg-transparent sm:border-0 sm:p-0">
+            <div className="fixed bottom-0 left-0 right-0 p-4 bg-card border-t z-10 flex flex-col gap-2 sm:relative sm:bg-transparent sm:border-0 sm:p-0">
               {hasChecklistWarnings && (
                 <p className="text-xs text-amber-600 text-center">Some steps have pending items. You may still submit.</p>
               )}
@@ -763,11 +763,11 @@ export function AttendantShiftWorkView() {
             <CardContent className="p-4 space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Expected Collection (Fuel Meters)</span>
-                <span className="font-mono font-bold">{fmt(totalCollection)}</span>
+                <span className="font-mono font-semibold">{fmt(totalCollection)}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Total Entered</span>
-                <span className="font-mono font-bold">{fmt(totalCash)}</span>
+                <span className="font-mono font-semibold">{fmt(totalCash)}</span>
               </div>
               {totalCollection > 0 && (
                 <div className={`flex justify-between text-sm border-t pt-2 font-semibold ${Math.abs(variance) > 0.01 ? variance < 0 ? "text-rose-600" : "text-amber-600" : "text-emerald-600"}`}>
@@ -810,7 +810,7 @@ export function AttendantShiftWorkView() {
           </Card>
 
           {!isReadOnly && !isPaymentLocked && (
-            <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-md border-t z-10 flex gap-3 sm:relative sm:bg-transparent sm:border-0 sm:p-0">
+            <div className="fixed bottom-0 left-0 right-0 p-4 bg-card border-t z-10 flex gap-3 sm:relative sm:bg-transparent sm:border-0 sm:p-0">
               <Button variant="outline" className="flex-1" onClick={() => handleSavePayment(false)} disabled={isMutating}>
                 {isMutating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                 Save Draft

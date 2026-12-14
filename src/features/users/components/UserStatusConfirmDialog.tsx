@@ -54,7 +54,7 @@ export function UserStatusConfirmDialog({
               )}
             </div>
             <div>
-              <DialogTitle className="text-base font-bold text-foreground">
+              <DialogTitle className="text-base font-semibold text-foreground">
                 {isDeactivating ? "Deactivate User Account" : "Activate User Account"}
               </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground">
@@ -86,7 +86,7 @@ export function UserStatusConfirmDialog({
                     <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                     <span>Operational Continuity Notice</span>
                   </div>
-                  <p className="text-[11px] text-amber-800 dark:text-amber-300">
+                  <p className="text-xs text-amber-800 dark:text-amber-300">
                     Deactivating this user will revoke their operational login access immediately. All historical records, shift handovers, meter submissions, and audit logs linked to this user will remain preserved.
                   </p>
                 </div>

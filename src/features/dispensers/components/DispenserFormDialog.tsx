@@ -116,7 +116,7 @@ function DispenserFormFields({
               className="h-9 text-sm font-mono uppercase"
             />
             {errors.dispenserNumber && (
-              <p className="text-[11px] text-destructive">{errors.dispenserNumber}</p>
+              <p className="text-xs text-destructive">{errors.dispenserNumber}</p>
             )}
           </div>
 
@@ -160,7 +160,7 @@ function DispenserFormFields({
             className="h-9 text-sm"
           />
           {errors.name && (
-            <p className="text-[11px] text-destructive">{errors.name}</p>
+            <p className="text-xs text-destructive">{errors.name}</p>
           )}
         </div>
 

@@ -24,8 +24,8 @@ function UnauthorizedContent() {
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
             <Fuel className="h-6 w-6" />
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground">
-            Bunk<span className="text-primary font-black">OS</span>
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">
+            Bunk<span className="text-primary font-semibold">OS</span>
           </h1>
         </div>
 
@@ -34,7 +34,7 @@ function UnauthorizedContent() {
             <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400">
               <ShieldAlert className="h-7 w-7" />
             </div>
-            <CardTitle className="text-lg font-bold text-foreground">
+            <CardTitle className="text-lg font-semibold text-foreground">
               Operational Zone Restricted
             </CardTitle>
             <CardDescription className="text-xs leading-relaxed">
@@ -57,7 +57,7 @@ function UnauthorizedContent() {
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Operational Plane:</span>
-                  <span className="font-mono text-muted-foreground uppercase text-[10px]">
+                  <span className="font-mono text-muted-foreground uppercase text-xs">
                     {user.plane} PLANE
                   </span>
                 </div>

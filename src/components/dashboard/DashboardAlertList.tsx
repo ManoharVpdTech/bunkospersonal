@@ -34,7 +34,7 @@ export function DashboardAlertList({
   const displayAlerts = alerts.slice(0, maxItems);
 
   return (
-    <Card className={cn("border-border bg-card shadow-xs", className)}>
+    <Card className={cn("border-border bg-card", className)}>
       <CardHeader className="p-4 pb-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -55,7 +55,7 @@ export function DashboardAlertList({
           <div className="py-8 text-center text-xs text-muted-foreground">
             <CheckCircle2 className="h-8 w-8 mx-auto mb-2 text-emerald-600/70" />
             <p className="font-semibold text-foreground">All Operations Normal</p>
-            <p className="text-[11px] text-muted-foreground">No active variances or critical alerts flagged.</p>
+            <p className="text-xs text-muted-foreground">No active variances or critical alerts flagged.</p>
           </div>
         ) : (
           <div className="divide-y divide-border/60">
@@ -73,25 +73,25 @@ export function DashboardAlertList({
                     <span className="text-xs font-semibold text-foreground leading-tight truncate">
                       {alert.title}
                     </span>
-                    <span className="text-[10px] text-muted-foreground whitespace-nowrap pl-1">
+                    <span className="text-xs text-muted-foreground whitespace-nowrap pl-1">
                       {alert.timestamp}
                     </span>
                   </div>
 
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  <p className="text-xs text-muted-foreground leading-relaxed">
                     {alert.description}
                   </p>
 
                   <div className="flex items-center gap-2 pt-1">
                     {alert.stationName && (
-                      <span className="text-[9px] font-mono text-muted-foreground bg-muted/60 px-1.5 py-0.2 rounded">
+                      <span className="text-xs font-mono text-muted-foreground bg-muted/60 px-1.5 py-0.2 rounded">
                         {alert.stationName}
                       </span>
                     )}
 
                     {alert.actionLabel && alert.actionHref && (
                       <Link href={alert.actionHref} className="ml-auto">
-                        <Button variant="link" size="xs" className="h-5 p-0 text-[11px] text-primary gap-0.5">
+                        <Button variant="link" size="xs" className="h-5 p-0 text-xs text-primary gap-0.5">
                           <span>{alert.actionLabel}</span>
                           <ChevronRight className="h-3 w-3" />
                         </Button>
@@ -99,7 +99,7 @@ export function DashboardAlertList({
                     )}
 
                     {alert.actionLabel && !alert.actionHref && (
-                      <span className="ml-auto text-[11px] font-medium text-primary hover:underline cursor-pointer">
+                      <span className="ml-auto text-xs font-medium text-primary hover:underline cursor-pointer">
                         {alert.actionLabel}
                       </span>
                     )}

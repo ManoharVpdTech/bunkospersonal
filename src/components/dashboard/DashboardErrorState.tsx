@@ -11,7 +11,7 @@ interface DashboardErrorStateProps {
 }
 
 export function DashboardErrorState({
-  message = "Failed to synchronize operational dashboard telemetry from station gateway.",
+  message = "Check your connection and try again. If the problem continues, contact your station manager.",
   onRetry,
 }: DashboardErrorStateProps) {
   return (
@@ -20,7 +20,7 @@ export function DashboardErrorState({
         <div className="flex items-start gap-3">
           <AlertCircle className="h-5 w-5 mt-0.5 shrink-0" />
           <div className="space-y-1">
-            <AlertTitle className="text-sm font-semibold">Telemetry Synchronization Error</AlertTitle>
+            <AlertTitle className="text-sm font-semibold">Couldn’t load the dashboard</AlertTitle>
             <AlertDescription className="text-xs">{message}</AlertDescription>
           </div>
         </div>
@@ -33,7 +33,7 @@ export function DashboardErrorState({
             className="shrink-0 gap-1.5 text-xs border-destructive/40 hover:bg-destructive/10"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            <span>Retry Connection</span>
+            <span>Try again</span>
           </Button>
         )}
       </Alert>

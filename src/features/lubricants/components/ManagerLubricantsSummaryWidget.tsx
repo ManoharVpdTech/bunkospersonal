@@ -177,7 +177,7 @@ export function ManagerLubricantsSummaryWidget({
   const pendingCount = liveStats.pendingVerificationCount;
 
   return (
-    <Card className="border-border bg-card shadow-xs">
+    <Card className="border-border bg-card">
       <CardHeader className="p-4 pb-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -190,19 +190,19 @@ export function ManagerLubricantsSummaryWidget({
                   Lubricants &amp; Additives
                 </CardTitle>
                 {pendingCount > 0 ? (
-                  <Badge variant="warning" size="sm" className="text-[10px]">
+                  <Badge variant="warning" size="sm" className="text-xs">
                     <Clock className="h-3 w-3 mr-1" />
                     {pendingCount} Pending Review
                   </Badge>
                 ) : (
-                  <Badge variant="success" size="sm" className="text-[10px]">
+                  <Badge variant="success" size="sm" className="text-xs">
                     <CheckCircle2 className="h-3 w-3 mr-1" />
                     All Verified
                   </Badge>
                 )}
               </div>
               <CardDescription className="text-xs text-muted-foreground">
-                Station lubricant stock readings &amp; Bunk Lubricant Catalog ({catalog.length} items).
+                Station lubricant stock readings &amp; Product catalog ({catalog.length} items).
               </CardDescription>
             </div>
           </div>
@@ -277,50 +277,50 @@ export function ManagerLubricantsSummaryWidget({
         {/* Live KPI Strip (computed directly from real DB entries) */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="rounded-lg border border-border bg-muted/20 p-3">
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground block">
+            <span className="text-xs tracking-normal text-muted-foreground block">
               {effectiveScope === "today" ? "Today's Lub Revenue" : "Total Lub Revenue"}
             </span>
-            <span className="text-base font-bold font-mono text-foreground">
+            <span className="text-base font-semibold font-mono text-foreground">
               {isLoading && entries.length === 0 ? "—" : formatCurrency(liveStats.totalRevenue)}
             </span>
-            <span className="text-[10px] text-muted-foreground block mt-0.5">
+            <span className="text-xs text-muted-foreground block mt-0.5">
               {liveStats.verifiedCount} verified • {liveStats.pendingVerificationCount} pending
             </span>
           </div>
           <div className="rounded-lg border border-border bg-muted/20 p-3">
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+            <span className="text-xs tracking-normal text-muted-foreground flex items-center gap-1">
               <Gauge className="h-3 w-3 text-primary" />
               Opening / Closing
             </span>
-            <span className="text-base font-bold font-mono text-foreground">
+            <span className="text-base font-semibold font-mono text-foreground">
               {liveStats.totalOpeningQty}{" "}
               <span className="text-xs font-normal text-muted-foreground">/</span>{" "}
               {liveStats.totalClosingQty}
             </span>
-            <span className="text-[10px] text-muted-foreground block mt-0.5">
+            <span className="text-xs text-muted-foreground block mt-0.5">
               Across {shiftGroups.length} shift group(s)
             </span>
           </div>
           <div className="rounded-lg border border-border bg-muted/20 p-3">
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground block">
+            <span className="text-xs tracking-normal text-muted-foreground block">
               Units Sold (Open − Close)
             </span>
-            <span className="text-base font-bold font-mono text-foreground">
+            <span className="text-base font-semibold font-mono text-foreground">
               {liveStats.totalSoldQty}
             </span>
-            <span className="text-[10px] text-muted-foreground block mt-0.5">
+            <span className="text-xs text-muted-foreground block mt-0.5">
               {scopedEntries.length} product line(s)
             </span>
           </div>
           <div className="rounded-lg border border-border bg-muted/20 p-3">
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+            <span className="text-xs tracking-normal text-muted-foreground flex items-center gap-1">
               <Package className="h-3 w-3 text-primary" />
               Volume / Packets
             </span>
-            <span className="text-sm font-bold font-mono text-foreground block">
+            <span className="text-sm font-semibold font-mono text-foreground block">
               {formatLubricantBaseQty(liveStats.totalLiquidMl, "ml")}
             </span>
-            <span className="text-[10px] text-muted-foreground font-mono">
+            <span className="text-xs text-muted-foreground font-mono">
               {liveStats.totalPacketsSold} Packets •{" "}
               {formatLubricantBaseQty(liveStats.totalGreaseGrams, "g")} Grease
             </span>
@@ -330,12 +330,12 @@ export function ManagerLubricantsSummaryWidget({
         {/* Bunk Lubricant Catalog Quick List with Edit */}
         <div className="rounded-lg border border-border bg-muted/15 p-3 space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              Bunk Lubricant Catalog ({catalog.length})
+            <span className="text-xs font-semibold tracking-normal text-muted-foreground">
+              Product catalog ({catalog.length})
             </span>
             <Link
               href={ROUTES.MANAGER.LUBRICANTS}
-              className="text-[11px] text-primary hover:underline font-medium"
+              className="text-xs text-primary hover:underline font-medium"
             >
               Manage Catalog →
             </Link>
@@ -354,7 +354,7 @@ export function ManagerLubricantsSummaryWidget({
                     <p className="text-xs font-semibold text-foreground truncate">
                       {item.name}
                     </p>
-                    <p className="text-[10px] text-muted-foreground truncate">
+                    <p className="text-xs text-muted-foreground truncate">
                       {item.category} • {defPack?.label} • ₹{defPack?.defaultRate}
                     </p>
                   </div>
@@ -418,7 +418,7 @@ export function ManagerLubricantsSummaryWidget({
                   >
                     <TableCell className="text-xs">
                       <p className="font-semibold font-mono text-foreground">{group.shiftCode}</p>
-                      <p className="text-[10px] text-muted-foreground font-mono">
+                      <p className="text-xs text-muted-foreground font-mono">
                         {group.saleDate}
                       </p>
                     </TableCell>
@@ -427,18 +427,18 @@ export function ManagerLubricantsSummaryWidget({
                     </TableCell>
                     <TableCell className="text-center font-mono text-xs">
                       <span className="font-semibold text-foreground">{group.totalItems} SKUs</span>
-                      <span className="text-muted-foreground block text-[10px]">
+                      <span className="text-muted-foreground block text-xs">
                         {group.totalSoldQty} units sold
                       </span>
                     </TableCell>
-                    <TableCell className="text-right font-mono text-xs font-bold">
+                    <TableCell className="text-right font-mono text-xs font-semibold">
                       {formatCurrency(group.totalRevenue)}
                     </TableCell>
                     <TableCell className="text-center">
                       <div className="flex flex-col items-center gap-0.5">
                         <LubricantStatusBadge status={group.overallStatus} size="sm" />
                         {group.submittedCount > 0 && (
-                          <span className="text-[10px] text-amber-600 font-medium">
+                          <span className="text-xs text-amber-600 font-medium">
                             {group.submittedCount} pending
                           </span>
                         )}
@@ -449,7 +449,7 @@ export function ManagerLubricantsSummaryWidget({
                         type="button"
                         variant={group.submittedCount > 0 ? "outline" : "ghost"}
                         size="sm"
-                        className="h-7 text-[11px] px-2.5 gap-1"
+                        className="h-7 text-xs px-2.5 gap-1"
                         onClick={(e) => {
                           e.stopPropagation();
                           setSelectedGroupKey(group.key);

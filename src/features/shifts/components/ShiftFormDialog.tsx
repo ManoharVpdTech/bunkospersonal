@@ -216,7 +216,7 @@ function ShiftFormFields({
             </SelectContent>
           </Select>
           {errors.stationId && (
-            <p className="text-[11px] text-destructive font-medium">{errors.stationId}</p>
+            <p className="text-xs text-destructive font-medium">{errors.stationId}</p>
           )}
         </div>
 
@@ -236,7 +236,7 @@ function ShiftFormFields({
             className="h-9 text-sm"
           />
           {errors.name && (
-            <p className="text-[11px] text-destructive font-medium">{errors.name}</p>
+            <p className="text-xs text-destructive font-medium">{errors.name}</p>
           )}
         </div>
 
@@ -254,7 +254,7 @@ function ShiftFormFields({
               className="h-9 text-xs"
             />
             {errors.shiftDate && (
-              <p className="text-[11px] text-destructive font-medium">{errors.shiftDate}</p>
+              <p className="text-xs text-destructive font-medium">{errors.shiftDate}</p>
             )}
           </div>
 
@@ -270,7 +270,7 @@ function ShiftFormFields({
               className="h-9 text-xs"
             />
             {errors.startTime && (
-              <p className="text-[11px] text-destructive font-medium">{errors.startTime}</p>
+              <p className="text-xs text-destructive font-medium">{errors.startTime}</p>
             )}
           </div>
 
@@ -286,7 +286,7 @@ function ShiftFormFields({
               className="h-9 text-xs"
             />
             {errors.endTime && (
-              <p className="text-[11px] text-destructive font-medium">{errors.endTime}</p>
+              <p className="text-xs text-destructive font-medium">{errors.endTime}</p>
             )}
           </div>
         </div>
@@ -315,7 +315,7 @@ function ShiftFormFields({
             </SelectContent>
           </Select>
           {errors.managerId && (
-            <p className="text-[11px] text-destructive font-medium">{errors.managerId}</p>
+            <p className="text-xs text-destructive font-medium">{errors.managerId}</p>
           )}
         </div>
 
@@ -329,7 +329,7 @@ function ShiftFormFields({
               <button
                 type="button"
                 onClick={handleSelectAllAttendants}
-                className="text-[11px] text-primary hover:underline font-medium cursor-pointer"
+                className="text-xs text-primary hover:underline font-medium cursor-pointer"
               >
                 Select All
               </button>
@@ -363,7 +363,7 @@ function ShiftFormFields({
                         <span>{att.name}</span>
                       </Label>
                     </div>
-                    <span className="text-[10px] text-muted-foreground tabular-nums">
+                    <span className="text-xs text-muted-foreground tabular-nums">
                       {att.phone}
                     </span>
                   </div>
@@ -372,7 +372,7 @@ function ShiftFormFields({
             )}
           </div>
           {errors.attendants && (
-            <p className="text-[11px] text-destructive font-medium">{errors.attendants}</p>
+            <p className="text-xs text-destructive font-medium">{errors.attendants}</p>
           )}
         </div>
 

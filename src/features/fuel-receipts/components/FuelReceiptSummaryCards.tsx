@@ -29,13 +29,13 @@ export function FuelReceiptSummaryCards({ summary, loading }: FuelReceiptSummary
       <MetricCard
         title="Total Deliveries"
         value={summary.totalDeliveries}
-        icon={<Truck className="h-5 w-5 text-blue-500" />}
+        icon={<Truck className="h-5 w-5 text-primary" />}
       />
       <MetricCard
         title="Fuel Received"
         value={`${(summary.totalFuelReceived / 1000).toFixed(1)}K L`}
         secondaryValue={`${summary.totalFuelReceived.toLocaleString()} Litres`}
-        icon={<Droplets className="h-5 w-5 text-cyan-500" />}
+        icon={<Droplets className="h-5 w-5 text-primary" />}
       />
       <MetricCard
         title="Pending Verification"

@@ -69,19 +69,19 @@ export function StationAssignmentDisplay({
         <TooltipProvider delayDuration={200}>
           <Tooltip>
             <TooltipTrigger asChild>
-              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-muted text-muted-foreground hover:text-foreground cursor-pointer border border-border/60">
+              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-muted text-muted-foreground hover:text-foreground cursor-pointer border border-border/60">
                 +{remainingCount} more
               </span>
             </TooltipTrigger>
             <TooltipContent side="top" className="max-w-xs space-y-1 p-2 text-xs">
-              <p className="font-semibold text-[11px] text-muted-foreground uppercase tracking-wider mb-1">
+              <p className="font-semibold text-xs text-muted-foreground tracking-normal mb-1">
                 Additional Assigned Stations
               </p>
               {displayNames.slice(maxDisplay).map((stn) => (
                 <div key={stn.id} className="flex items-center gap-1.5 py-0.5">
                   <Building2 className="h-3 w-3 text-primary" />
                   <span className="font-medium text-foreground">{stn.name}</span>
-                  <span className="text-muted-foreground text-[10px]">({stn.code})</span>
+                  <span className="text-muted-foreground text-xs">({stn.code})</span>
                 </div>
               ))}
             </TooltipContent>

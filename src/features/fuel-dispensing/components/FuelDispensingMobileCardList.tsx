@@ -95,7 +95,7 @@ export function FuelDispensingMobileCardList({
         return (
           <Card
             key={record.id}
-            className="overflow-hidden border shadow-sm transition-all hover:border-primary/50"
+            className="overflow-hidden border shadow-sm transition-colors hover:border-primary/50"
             onClick={() => onViewDetails(record)}
           >
             <CardContent className="p-4 space-y-3">
@@ -110,7 +110,7 @@ export function FuelDispensingMobileCardList({
                       {nozzleInfo.dispenserName} • Nozzle {nozzleInfo.nozzleNumber}
                     </h4>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold font-mono text-foreground">
+                      <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-semibold font-mono text-foreground">
                         {record.fuelType.name}
                       </span>
                     </div>
@@ -125,15 +125,15 @@ export function FuelDispensingMobileCardList({
                   <span className="text-xs font-medium text-muted-foreground">
                     Dispensed Quantity
                   </span>
-                  <div className="text-[10px] text-muted-foreground">
+                  <div className="text-xs text-muted-foreground">
                     Open: {formatNumber(record.openingReadingValue)} → Close: {formatNumber(record.closingReadingValue)}
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="font-mono font-bold text-lg text-foreground tracking-tight">
+                  <div className="font-mono font-semibold text-lg text-foreground tracking-tight">
                     {formatNumber(record.dispensedQuantity)}
                   </div>
-                  <div className="text-[10px] text-muted-foreground">
+                  <div className="text-xs text-muted-foreground">
                     {record.unit} (Informational)
                   </div>
                 </div>
@@ -146,7 +146,7 @@ export function FuelDispensingMobileCardList({
                   <span className="truncate">{station?.name || record.stationId}</span>
                 </div>
                 <div className="flex items-center gap-1.5 truncate">
-                  <span className="font-mono text-[11px] font-semibold text-primary">
+                  <span className="font-mono text-xs font-semibold text-primary">
                     {shift?.shiftCode || record.shiftId}
                   </span>
                   {shift?.name && <span className="truncate">({shift.name})</span>}

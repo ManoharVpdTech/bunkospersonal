@@ -7,7 +7,7 @@ export default function QRScanLandingPage() {
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 gap-8">
       <div className="text-center">
-        <h1 className="text-2xl font-bold">How can we help?</h1>
+        <h1 className="text-2xl font-semibold">How can we help?</h1>
         <p className="text-muted-foreground text-sm mt-1">Choose an option below</p>
       </div>
 

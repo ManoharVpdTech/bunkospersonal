@@ -288,7 +288,7 @@ function InnerFuelDispensingForm({
               Fuel Type: {selectedNozzle.fuelType.name}
             </span>
           </div>
-          <span className="rounded bg-background px-2 py-0.5 font-mono text-[11px] font-bold text-primary border">
+          <span className="rounded bg-background px-2 py-0.5 font-mono text-xs font-semibold text-primary border">
             Code: {selectedNozzle.fuelType.code}
           </span>
         </div>
@@ -304,7 +304,7 @@ function InnerFuelDispensingForm({
 
       {/* Meter Reading References & Quantity */}
       <div className="rounded-lg border bg-card/60 p-3.5 space-y-3">
-        <h4 className="font-semibold text-xs text-foreground uppercase tracking-wider">
+        <h4 className="font-semibold text-xs text-foreground tracking-normal">
           Meter Readings & Quantity
         </h4>
 
@@ -331,7 +331,7 @@ function InnerFuelDispensingForm({
                 Closing Meter Reading
               </Label>
               {isClosingLower && (
-                <span className="text-[10px] text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
+                <span className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
                   <AlertTriangle className="h-3 w-3" /> Lower than opening
                 </span>
               )}
@@ -388,7 +388,7 @@ function InnerFuelDispensingForm({
         {grossPreview !== null && (
           <div className="rounded bg-muted/40 p-2 text-xs flex items-center justify-between border">
             <span className="text-muted-foreground">Calculated Gross Reference Value:</span>
-            <span className="font-mono font-bold text-foreground">
+            <span className="font-mono font-semibold text-foreground">
               INR {grossPreview.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
           </div>
@@ -411,7 +411,7 @@ function InnerFuelDispensingForm({
       </div>
 
       {/* Informational notice */}
-      <div className="rounded-md bg-muted/40 p-2.5 text-[11px] text-muted-foreground flex items-center gap-2 border">
+      <div className="rounded-md bg-muted/40 p-2.5 text-xs text-muted-foreground flex items-center gap-2 border">
         <Info className="h-4 w-4 text-primary shrink-0" />
         <span>
           Fuel dispensing records establish the operational sales record. Final sales & payment
@@ -481,7 +481,7 @@ export function FuelDispensingFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-base font-bold">
+          <DialogTitle className="flex items-center gap-2 text-base font-semibold">
             <Fuel className="h-5 w-5 text-primary" />
             {editingRecord ? "Edit Fuel Dispensing Record" : "Record Fuel Dispensing Operation"}
           </DialogTitle>

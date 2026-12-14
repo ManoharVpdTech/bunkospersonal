@@ -106,13 +106,13 @@ function MeterReadingNozzleInputs({
                 <h4 className="font-semibold text-sm text-foreground">
                   {dispenser.name}
                 </h4>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {dispenser.makeModel ? `Model: ${dispenser.makeModel} • ` : ""}
                   {dispenser.nozzles.length} Nozzles
                 </p>
               </div>
             </div>
-            <span className="rounded bg-muted px-2 py-0.5 text-[11px] font-mono text-muted-foreground">
+            <span className="rounded bg-muted px-2 py-0.5 text-xs font-mono text-muted-foreground">
               Dispenser ID: {dispenser.id}
             </span>
           </div>
@@ -144,7 +144,7 @@ function MeterReadingNozzleInputs({
                 >
                   {/* Nozzle Info */}
                   <div className="md:col-span-3 flex items-center gap-2">
-                    <div className="flex h-6 w-6 items-center justify-center rounded bg-primary/10 font-bold font-mono text-primary text-xs">
+                    <div className="flex h-6 w-6 items-center justify-center rounded bg-primary/10 font-semibold font-mono text-primary text-xs">
                       {nozzle.nozzleNumber}
                     </div>
                     <div>
@@ -152,7 +152,7 @@ function MeterReadingNozzleInputs({
                         Nozzle {nozzle.nozzleNumber}
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="rounded bg-muted px-1.5 py-0.2 font-mono text-[10px] text-muted-foreground">
+                        <span className="rounded bg-muted px-1.5 py-0.2 font-mono text-xs text-muted-foreground">
                           {nozzle.fuelType?.name || "Fuel"}
                         </span>
                       </div>
@@ -161,9 +161,9 @@ function MeterReadingNozzleInputs({
 
                   {/* Opening Reading Reference for Closing workflow */}
                   {isClosing && (
-                    <div className="md:col-span-3 bg-muted/40 rounded p-1.5 text-[11px] flex flex-col justify-center">
+                    <div className="md:col-span-3 bg-muted/40 rounded p-1.5 text-xs flex flex-col justify-center">
                       <span className="text-muted-foreground font-medium">Opening Reading:</span>
-                      <span className="font-mono font-bold text-foreground">
+                      <span className="font-mono font-semibold text-foreground">
                         {openingVal !== undefined
                           ? openingVal.toLocaleString("en-IN", { minimumFractionDigits: 2 })
                           : "Not recorded"}
@@ -177,12 +177,12 @@ function MeterReadingNozzleInputs({
                       <div className="flex items-center justify-between">
                         <Label
                           htmlFor={`reading-${nozzle.id}`}
-                          className="text-[11px] text-muted-foreground font-medium"
+                          className="text-xs text-muted-foreground font-medium"
                         >
                           {readingType === "OPENING" ? "Opening" : "Closing"} Reading
                         </Label>
                         {isLowerThanOpening && (
-                          <span className="text-[10px] text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
+                          <span className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
                             <AlertTriangle className="h-3 w-3" /> Lower than opening
                           </span>
                         )}
@@ -207,12 +207,12 @@ function MeterReadingNozzleInputs({
                   {/* Informational preview or Notes */}
                   <div className={isClosing ? "md:col-span-3" : "md:col-span-4"}>
                     {isClosing && previewDispensed !== null && (
-                      <div className="rounded bg-primary/5 border border-primary/20 p-1.5 text-[10px] space-y-0.5">
+                      <div className="rounded bg-primary/5 border border-primary/20 p-1.5 text-xs space-y-0.5">
                         <div className="flex items-center justify-between text-muted-foreground">
                           <span>Future Dispensed:</span>
                           <Info className="h-3 w-3 text-primary" />
                         </div>
-                        <div className="font-mono font-bold text-primary text-xs">
+                        <div className="font-mono font-semibold text-primary text-xs">
                           {previewDispensed >= 0
                             ? previewDispensed.toLocaleString("en-IN", {
                                 minimumFractionDigits: 2,
@@ -534,7 +534,7 @@ function InnerMeterReadingForm({
       />
 
       {/* Informational Footer notice */}
-      <div className="rounded-md bg-muted/40 p-2.5 text-[11px] text-muted-foreground flex items-center gap-2 border">
+      <div className="rounded-md bg-muted/40 p-2.5 text-xs text-muted-foreground flex items-center gap-2 border">
         <Info className="h-4 w-4 text-primary shrink-0" />
         <span>
           Meter readings recorded here establish the operational baseline for shift reconciliation.
@@ -607,7 +607,7 @@ export function MeterReadingFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-base font-bold">
+          <DialogTitle className="flex items-center gap-2 text-base font-semibold">
             <Fuel className="h-5 w-5 text-primary" />
             Record Meter Readings
           </DialogTitle>

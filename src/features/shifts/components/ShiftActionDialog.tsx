@@ -177,7 +177,7 @@ function ShiftActionFields({
             <Icon className="h-5 w-5" />
           </div>
           <div>
-            <DialogTitle className="text-base font-bold text-foreground">
+            <DialogTitle className="text-base font-semibold text-foreground">
               {config.title}
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
@@ -194,7 +194,7 @@ function ShiftActionFields({
               <AlertTriangle className="h-3.5 w-3.5 text-primary" />
               <span>Operational Notice</span>
             </div>
-            <p className="text-[11px] leading-relaxed">{config.notice}</p>
+            <p className="text-xs leading-relaxed">{config.notice}</p>
           </div>
         )}
 
@@ -214,7 +214,7 @@ function ShiftActionFields({
               rows={3}
               className="text-xs resize-none"
             />
-            {error && <p className="text-[11px] text-destructive font-medium">{error}</p>}
+            {error && <p className="text-xs text-destructive font-medium">{error}</p>}
           </div>
         )}
       </div>

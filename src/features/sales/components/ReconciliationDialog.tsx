@@ -167,7 +167,7 @@ function InnerReconciliationContent({
               {station?.name || group.stationId}
             </span>
           </div>
-          <span className="font-mono font-bold text-primary">
+          <span className="font-mono font-semibold text-primary">
             {shift?.shiftCode || group.shiftId}
           </span>
         </div>
@@ -198,17 +198,17 @@ function InnerReconciliationContent({
                     <Icon className={`h-3.5 w-3.5 ${s.color}`} />
                     {s.label}
                   </span>
-                  <ReconciliationStatusBadge status={s.rec.status} className="text-[10px] px-1.5 py-0" />
+                  <ReconciliationStatusBadge status={s.rec.status} className="text-xs px-1.5 py-0" />
                 </div>
-                <div className="flex justify-between text-[11px]">
+                <div className="flex justify-between text-xs">
                   <span className="text-muted-foreground">Expected:</span>
                   <span className="font-mono font-semibold">{formatCurrency(s.rec.expectedAmount)}</span>
                 </div>
-                <div className="flex justify-between text-[11px]">
+                <div className="flex justify-between text-xs">
                   <span className="text-muted-foreground">Collected:</span>
                   <span className="font-mono font-semibold">{formatCurrency(s.rec.recordedAmount)}</span>
                 </div>
-                <div className="flex justify-between text-[11px] font-semibold">
+                <div className="flex justify-between text-xs font-semibold">
                   <span className="text-muted-foreground">Variance:</span>
                   <span
                     className={`font-mono ${
@@ -231,20 +231,20 @@ function InnerReconciliationContent({
         <div className="rounded bg-background p-2.5 space-y-1.5 border">
           <div className="flex items-center justify-between">
             <span className="text-muted-foreground">Selected Expected:</span>
-            <span className="font-mono font-bold text-foreground">
+            <span className="font-mono font-semibold text-foreground">
               {formatCurrency(targetExpected)}
             </span>
           </div>
           <div className="flex items-center justify-between">
             <span className="text-muted-foreground">Selected Collected:</span>
-            <span className="font-mono font-bold text-foreground">
+            <span className="font-mono font-semibold text-foreground">
               {formatCurrency(targetCollected)}
             </span>
           </div>
           <div className="flex items-center justify-between pt-1 border-t font-semibold">
             <span>Net Variance:</span>
             <span
-              className={`font-mono font-bold ${
+              className={`font-mono font-semibold ${
                 hasVariance
                   ? isShortage
                     ? "text-rose-600 dark:text-rose-400"
@@ -318,11 +318,11 @@ function InnerReconciliationContent({
                 key={opt.value}
                 type="button"
                 onClick={() => setTarget(opt.value)}
-                className={`py-1.5 px-2 rounded-md text-[11px] font-semibold transition-colors ${
+                className={`py-1.5 px-2 rounded-md text-xs font-semibold transition-colors ${
                   target === opt.value
                     ? actionType === "RETURN"
-                      ? "bg-destructive text-destructive-foreground shadow-xs"
-                      : "bg-primary text-primary-foreground shadow-xs"
+                      ? "bg-destructive text-destructive-foreground"
+                      : "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -424,7 +424,7 @@ export function ReconciliationDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-base font-bold">
+          <DialogTitle className="flex items-center gap-2 text-base font-semibold">
             <Scale className="h-5 w-5 text-primary" />
             Shift Reconciliation Sign-off
           </DialogTitle>

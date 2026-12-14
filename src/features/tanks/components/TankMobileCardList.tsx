@@ -45,7 +45,7 @@ export function TankMobileCardList({
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-muted text-foreground border border-border">
+                    <span className="font-mono text-xs font-semibold px-1.5 py-0.5 rounded bg-muted text-foreground border border-border">
                       {tank.tankNumber}
                     </span>
                     <h3 className="text-sm font-semibold text-foreground truncate max-w-[160px]">
@@ -53,7 +53,7 @@ export function TankMobileCardList({
                     </h3>
                   </div>
                   <div className="flex items-center gap-2 mt-0.5">
-                    <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                       <span
                         className={`h-1.5 w-1.5 rounded-full ${
                           tank.operatingStatus === "Open"
@@ -74,10 +74,10 @@ export function TankMobileCardList({
             {/* Fuel Grade & Capacity Bar */}
             <div className="flex items-center justify-between p-2.5 rounded bg-muted/40 border border-border/50 text-xs">
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] text-muted-foreground">Fuel:</span>
+                <span className="text-xs text-muted-foreground">Fuel:</span>
                 <NozzleBadge fuelType={tank.fuelType} size="sm" />
               </div>
-              <div className="flex items-center gap-1 font-mono text-xs font-bold text-foreground">
+              <div className="flex items-center gap-1 font-mono text-xs font-semibold text-foreground">
                 <Droplets className="h-3 w-3 text-sky-600" />
                 <span>{formatVolume(tank.capacity)}</span>
               </div>

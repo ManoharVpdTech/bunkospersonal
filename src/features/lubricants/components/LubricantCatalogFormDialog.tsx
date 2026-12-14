@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Search, Sparkles, Plus, Save, AlertCircle } from "lucide-react";
+import { Search, Plus, Save, AlertCircle } from "lucide-react";
 import {
   LubricantCatalogInput,
   LubricantCategory,
@@ -184,11 +184,11 @@ function DialogFormBody({
     const parsedRate = parseFloat(defaultRate);
 
     if (Number.isNaN(parsedQty) || parsedQty <= 0) {
-      setFormError("Pack size quantity must be greater than 0.");
+      setFormError("Enter a pack size greater than zero.");
       return;
     }
     if (Number.isNaN(parsedRate) || parsedRate < 0) {
-      setFormError("Selling rate (₹) cannot be negative.");
+      setFormError("Enter a selling price of ₹0 or more.");
       return;
     }
 
@@ -229,16 +229,16 @@ function DialogFormBody({
     >
       <DialogHeader className="px-5 pt-5 pb-3 pr-10 border-b border-border/50 shrink-0">
         <DialogTitle>
-          {isEdit ? "Edit Lubricant Details" : "Add New Lubricant to Catalog"}
+          {isEdit ? "Edit lubricant" : "Add lubricant"}
         </DialogTitle>
         <DialogDescription className="text-xs">
           {isEdit
-            ? "Update product details, pack size, unit, or selling price (₹) in the Bunk Lubricant Catalog."
-            : "Search or type a lubricant name to get petrol bunk suggestions with auto-filled category, pack size, and price."}
+            ? "Review the product, pack size and price before saving"
+            : "Choose a suggestion or enter the product details yourself"}
         </DialogDescription>
       </DialogHeader>
 
-      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3.5 min-h-0">
+      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4 min-h-0">
         {formError && (
           <Alert variant="destructive" className="py-2.5">
             <AlertCircle className="h-4 w-4" />
@@ -249,14 +249,14 @@ function DialogFormBody({
         {/* Search / Name Input with Suggestions */}
         <div className="space-y-1.5 relative">
           <div className="flex items-center justify-between gap-2">
-            <Label htmlFor="lub-name-input" className="text-xs font-semibold">
-              Lubricant Name {!isEdit && "(Search for suggestions)"}
+            <Label htmlFor="lub-name-input" className="text-sm font-medium">
+              Product name
             </Label>
             {!isEdit && matchingSuggestions.length > 0 && (
               <button
                 type="button"
                 onClick={() => setShowSuggestions((v) => !v)}
-                className="text-[11px] font-medium text-primary hover:underline"
+                className="text-xs font-medium text-primary hover:underline"
               >
                 {showSuggestions ? "Hide suggestions" : "Show suggestions"}
               </button>
@@ -266,7 +266,7 @@ function DialogFormBody({
             <Search className="h-3.5 w-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
             <Input
               id="lub-name-input"
-              placeholder="Type e.g. 4T 20W-40, PCMO 5W-30, DOT 4, Coolant, MP3 Grease..."
+              placeholder="Name or grade, e.g. 10W-30"
               value={name}
               onFocus={() => !isEdit && setShowSuggestions(true)}
               onChange={(e) => {
@@ -274,22 +274,21 @@ function DialogFormBody({
                 setTemplatePackOptions(undefined);
                 if (!isEdit) setShowSuggestions(true);
               }}
-              className="pl-9 h-9 text-xs"
+              className="pl-9 h-11 text-base"
               autoComplete="off"
             />
           </div>
 
           {!isEdit && showSuggestions && matchingSuggestions.length > 0 && (
-            <div className="absolute left-0 right-0 top-full z-50 mt-1.5 rounded-lg border-2 border-primary/30 bg-slate-50 dark:bg-slate-900 shadow-[0_14px_34px_rgba(15,23,42,0.22)] overflow-hidden">
-              <div className="px-3 py-2 bg-slate-200/90 dark:bg-slate-800 border-b border-border flex items-center justify-between text-[11px] font-semibold text-foreground">
+            <div className="absolute left-0 right-0 top-full z-50 mt-1.5 rounded-lg border border-border bg-card shadow-lg overflow-hidden">
+              <div className="px-3 py-2 bg-muted border-b border-border flex items-center justify-between text-xs font-semibold text-foreground">
                 <span className="flex items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5 text-primary" />
-                  Suggested Petrol Bunk Lubricants
+                  Suggested products
                 </span>
                 <button
                   type="button"
                   onClick={() => setShowSuggestions(false)}
-                  className="text-[11px] text-muted-foreground hover:text-foreground font-medium"
+                  className="text-xs text-muted-foreground hover:text-foreground font-medium"
                 >
                   Close
                 </button>
@@ -306,25 +305,25 @@ function DialogFormBody({
                       type="button"
                       disabled={alreadyAdded}
                       onClick={() => applySuggestion(item)}
-                      className="w-full text-left px-3 py-2.5 bg-white/80 dark:bg-slate-900 hover:bg-primary/10 dark:hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-between gap-2"
+                      className="w-full text-left px-3 py-2.5 bg-white/80 dark:bg-slate-900 hover:bg-primary/10 dark:hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex flex-col items-start sm:flex-row sm:items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-foreground truncate">
+                        <p className="text-sm font-medium text-foreground">
                           {item.name}
                         </p>
-                        <p className="text-[10px] text-muted-foreground truncate">
+                        <p className="text-xs text-muted-foreground">
                           {item.category} • {item.vehicleApplication}
                         </p>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         {alreadyAdded ? (
-                          <Badge variant="secondary" className="text-[10px]">
+                          <Badge variant="secondary" className="text-xs">
                             Added
                           </Badge>
                         ) : (
                           <Badge
                             variant="outline"
-                            className="text-[10px] font-mono bg-slate-100 dark:bg-slate-800 border-border"
+                            className="text-xs font-mono bg-slate-100 dark:bg-slate-800 border-border"
                           >
                             {defPack?.label} • ₹{defPack?.defaultRate}
                           </Badge>
@@ -341,12 +340,12 @@ function DialogFormBody({
       {/* Category & Grade */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold">Category</Label>
+          <Label htmlFor="lub-category" className="text-sm font-medium">Category</Label>
           <Select
             value={category}
             onValueChange={(v) => setCategory(v as LubricantCategory)}
           >
-            <SelectTrigger className="h-9 text-xs">
+            <SelectTrigger id="lub-category" className="h-11 text-base">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -360,44 +359,47 @@ function DialogFormBody({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="lub-grade-input" className="text-xs font-semibold">
-            Grade / Variant
+          <Label htmlFor="lub-grade-input" className="text-sm font-medium">
+            Grade or variant
           </Label>
           <Input
             id="lub-grade-input"
             placeholder="e.g. 20W-40, DOT 4, AP3, 40ml Pouch"
             value={gradeOrVariant}
             onChange={(e) => setGradeOrVariant(e.target.value)}
-            className="h-9 text-xs"
+            className="h-11 text-base"
           />
         </div>
       </div>
 
       {/* Vehicle Application */}
       <div className="space-y-1.5">
-        <Label htmlFor="lub-usage-input" className="text-xs font-semibold">
-          Vehicle / Usage
+        <Label htmlFor="lub-usage-input" className="text-sm font-medium">
+          Used for
         </Label>
         <Input
           id="lub-usage-input"
           placeholder="e.g. Bikes & Scooters, BS6 Diesel Trucks, Cars"
           value={vehicleApplication}
           onChange={(e) => setVehicleApplication(e.target.value)}
-          className="h-9 text-xs"
+          className="h-11 text-base"
         />
       </div>
 
-      {/* Pack Size, Unit & Cost */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <div className="space-y-1 border-t pt-4">
+        <h3 className="text-lg font-semibold">Pack and selling price</h3>
+        <p className="text-sm text-muted-foreground">Check the price for one unit of the selected size</p>
+      </div>
+      <div className="grid grid-cols-2 items-end gap-4">
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold">Container / Unit</Label>
+          <Label htmlFor="lub-container" className="text-sm font-medium">Container or unit</Label>
           <Select
             value={unitKind}
             onValueChange={(v) =>
               handleUnitMetaChange(v as LubricantUnitKind, netQuantity, netUnit)
             }
           >
-            <SelectTrigger className="h-9 text-xs">
+            <SelectTrigger id="lub-container" className="h-11 text-base">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -411,8 +413,8 @@ function DialogFormBody({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="lub-net-qty" className="text-xs font-semibold">
-            Size / Qty
+          <Label htmlFor="lub-net-qty" className="text-sm font-medium">
+            Pack size
           </Label>
           <Input
             id="lub-net-qty"
@@ -423,19 +425,19 @@ function DialogFormBody({
             onChange={(e) =>
               handleUnitMetaChange(unitKind, e.target.value, netUnit)
             }
-            className="h-9 text-xs font-mono"
+            className="h-11 text-base font-mono"
           />
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold">Measure</Label>
+          <Label htmlFor="lub-measure" className="text-sm font-medium">Measure</Label>
           <Select
             value={netUnit}
             onValueChange={(v) =>
               handleUnitMetaChange(unitKind, netQuantity, v as LubricantNetUnit)
             }
           >
-            <SelectTrigger className="h-9 text-xs">
+            <SelectTrigger id="lub-measure" className="h-11 text-base">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -449,8 +451,8 @@ function DialogFormBody({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="lub-rate-input" className="text-xs font-semibold">
-            Price / Unit (₹)
+          <Label htmlFor="lub-rate-input" className="text-sm font-medium">
+            Price (₹) per {UNIT_KIND_OPTIONS.find(option => option.value === unitKind)?.label.replace("Loose ", "") || "unit"}
           </Label>
           <Input
             id="lub-rate-input"
@@ -462,14 +464,14 @@ function DialogFormBody({
               setDefaultRate(e.target.value);
               setTemplatePackOptions(undefined);
             }}
-            className="h-9 text-xs font-mono font-semibold"
+            className="h-11 text-base font-mono font-semibold"
           />
         </div>
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="lub-pack-label" className="text-xs font-semibold">
-          Pack Display Label
+        <Label htmlFor="lub-pack-label" className="text-sm font-medium">
+          Pack label
         </Label>
         <Input
           id="lub-pack-label"
@@ -479,18 +481,18 @@ function DialogFormBody({
             setPackLabel(e.target.value);
             setTemplatePackOptions(undefined);
           }}
-          className="h-9 text-xs"
+          className="h-11 text-base"
         />
       </div>
       </div>
 
-      <DialogFooter className="px-5 py-3.5 border-t border-border/60 bg-muted/20 shrink-0">
+      <DialogFooter className="px-5 py-3 flex-row justify-end border-t border-border/60 bg-muted/20 shrink-0">
         <Button type="button" variant="outline" onClick={onClose}>
           Cancel
         </Button>
         <Button type="submit" disabled={isMutating} className="gap-1.5">
           {isEdit ? <Save className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-          <span>{isEdit ? "Save Changes" : "Add Lubricant"}</span>
+          <span>{isEdit ? "Save changes" : "Add to catalog"}</span>
         </Button>
       </DialogFooter>
     </form>
@@ -508,7 +510,7 @@ export function LubricantCatalogFormDialog({
 }: LubricantCatalogFormDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100%-2rem)] sm:max-w-xl max-h-[88vh] flex flex-col gap-0 p-0 overflow-hidden">
+      <DialogContent className="w-[calc(100%-2rem)] sm:max-w-[660px] max-h-[88vh] flex flex-col gap-0 p-0 overflow-hidden">
         {open && (
           <DialogFormBody
             key={editingProduct?.id || "add-new"}

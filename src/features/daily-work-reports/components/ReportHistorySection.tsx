@@ -59,7 +59,7 @@ export function ReportHistorySection({
   }, [history, searchQuery, dateFilter]);
 
   return (
-    <Card className="border-border bg-card shadow-xs">
+    <Card className="border-border bg-card">
       <CardHeader className="pb-3 border-b border-border/60">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
@@ -165,7 +165,7 @@ export function ReportHistorySection({
                       </TableCell>
                       <TableCell className="text-xs font-medium">
                         <div>{item.bunkName}</div>
-                        <div className="text-[10px] font-mono text-muted-foreground">
+                        <div className="text-xs font-mono text-muted-foreground">
                           {item.bunkCode}
                         </div>
                       </TableCell>
@@ -223,7 +223,7 @@ export function ReportHistorySection({
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="font-mono text-xs font-bold text-primary">
+                      <div className="font-mono text-xs font-semibold text-primary">
                         {item.reportId}
                       </div>
                       <div className="text-xs font-semibold mt-0.5">
@@ -235,7 +235,7 @@ export function ReportHistorySection({
                     </Badge>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 text-[11px] text-muted-foreground">
+                  <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
                     <div>
                       Period:{" "}
                       <span className="font-mono text-foreground">
@@ -252,7 +252,7 @@ export function ReportHistorySection({
                   </div>
 
                   <div className="flex items-center justify-between pt-1 border-t border-border/50">
-                    <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                    <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                       Net: {formatCurrency(item.netSummary)}
                     </span>
                     <div className="flex items-center gap-1.5">

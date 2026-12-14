@@ -107,7 +107,7 @@ export function CreditManagementView() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <PageHeader
           title="Credit & Receivables"
-          description="Manage credit customers, monitor outstanding balances, and record payments."
+          description="Check what customers owe and record payments in the credit ledger (Khata)"
         />
         <Button onClick={openNewCustomer} className="w-full sm:w-auto">
           <Plus className="mr-2 h-4 w-4" />

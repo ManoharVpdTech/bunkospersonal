@@ -50,7 +50,7 @@ export function AuditSummaryCards({ summary, loading }: AuditSummaryCardsProps) 
       <MetricCard
         title="High/Critical Issues"
         value={summary.highCriticalIssues}
-        icon={<ListChecks className="h-4 w-4 text-indigo-500" />}
+        icon={<ListChecks className="h-4 w-4 text-primary" />}
         badge={
           summary.highCriticalIssues > 0
             ? { text: "Review Priority", variant: "warning" }

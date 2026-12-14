@@ -66,7 +66,7 @@ export function AnalyticsManagementView() {
             <MetricCard
               title="Fuel Dispensed"
               value={`${data.metrics.totalDispensed.toLocaleString('en-IN')} L`}
-              icon={<Droplets className="h-4 w-4 text-blue-500" />}
+              icon={<Droplets className="h-4 w-4 text-primary" />}
               change={{ value: 8.2, label: "vs prev period", trend: "up" }}
             />
             <MetricCard
@@ -78,7 +78,7 @@ export function AnalyticsManagementView() {
             <MetricCard
               title="Active Shifts"
               value={data.metrics.activeShifts}
-              icon={<TrendingUp className="h-4 w-4 text-indigo-500" />}
+              icon={<TrendingUp className="h-4 w-4 text-primary" />}
             />
           </div>
 

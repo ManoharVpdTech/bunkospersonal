@@ -82,7 +82,7 @@ export function StationSummaryCards({
         title="Fuel Dispensers"
         value={summary.totalDispensers}
         secondaryValue="Installed Units"
-        icon={<Fuel className="text-sky-600" />}
+        icon={<Fuel className="text-primary" />}
         footer={
           <span className="text-xs text-muted-foreground">
             Across active and standby stations

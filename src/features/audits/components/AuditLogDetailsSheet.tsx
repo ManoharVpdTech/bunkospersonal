@@ -104,7 +104,7 @@ export function AuditLogDetailsSheet({
           </div>
 
           <div className="space-y-2">
-            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center">
+            <h4 className="text-xs font-semibold text-muted-foreground tracking-normal flex items-center">
               <Info className="h-4 w-4 mr-1" /> Description
             </h4>
             <p className="text-sm bg-muted/30 border border-border rounded-lg p-3 whitespace-pre-wrap">
@@ -114,7 +114,7 @@ export function AuditLogDetailsSheet({
 
           {document.metadata && Object.keys(document.metadata).length > 0 && (
             <div className="space-y-2 border-t border-border pt-4">
-              <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center mb-3">
+              <h4 className="text-xs font-semibold text-muted-foreground tracking-normal flex items-center mb-3">
                 <Tag className="h-4 w-4 mr-1" /> Metadata Details
               </h4>
               <div className="bg-muted/30 border border-border rounded-lg p-3 overflow-x-auto text-sm space-y-2">

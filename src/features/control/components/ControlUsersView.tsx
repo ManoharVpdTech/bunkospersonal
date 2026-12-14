@@ -92,7 +92,7 @@ export function ControlUsersView() {
       {/* 1. Page Header */}
       <PageHeader
         title="Platform Users"
-        description="Global directory of customer accounts, roles, station associations, and access status across all organizations."
+        description="Review user roles, assigned stations and account access"
       />
 
       {/* 2. Metrics */}
@@ -125,7 +125,7 @@ export function ControlUsersView() {
       </div>
 
       {/* 3. Filter Bar */}
-      <div className="rounded-lg border border-border bg-card p-4 shadow-xs">
+      <div className="rounded-lg border border-border bg-card p-4">
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -202,7 +202,7 @@ export function ControlUsersView() {
       ) : (
         <>
           {/* Desktop Table View */}
-          <div className="hidden md:block rounded-lg border border-border bg-card shadow-xs overflow-hidden">
+          <div className="hidden md:block rounded-lg border border-border bg-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -225,11 +225,11 @@ export function ControlUsersView() {
                     <TableCell className="font-medium text-xs">
                       <div>
                         <p className="font-semibold text-foreground leading-tight">{u.name}</p>
-                        <p className="text-[10px] text-muted-foreground font-mono">{u.email}</p>
+                        <p className="text-xs text-muted-foreground font-mono">{u.email}</p>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" size="sm" className="font-mono text-[10px]">
+                      <Badge variant="outline" size="sm" className="font-mono text-xs">
                         {formatRoleLabel(u.role)}
                       </Badge>
                     </TableCell>
@@ -273,14 +273,14 @@ export function ControlUsersView() {
             {users.map((u) => (
               <Card
                 key={u.id}
-                className="border-border shadow-xs hover:border-primary/40 transition-colors cursor-pointer"
+                className="border-border hover:border-primary/40 transition-colors cursor-pointer"
                 onClick={() => handleOpenDetails(u)}
               >
                 <CardHeader className="p-4 pb-2">
                   <div className="flex items-start justify-between">
                     <div>
                       <h4 className="text-sm font-semibold text-foreground">{u.name}</h4>
-                      <p className="text-[10px] text-muted-foreground font-mono">{u.email}</p>
+                      <p className="text-xs text-muted-foreground font-mono">{u.email}</p>
                     </div>
                     <ControlStatusBadge status={u.status} size="sm" />
                   </div>
@@ -288,7 +288,7 @@ export function ControlUsersView() {
                 <CardContent className="p-4 pt-1 space-y-2 text-xs">
                   <div className="flex items-center justify-between text-muted-foreground">
                     <span>Role:</span>
-                    <Badge variant="outline" size="sm" className="font-mono text-[10px]">
+                    <Badge variant="outline" size="sm" className="font-mono text-xs">
                       {formatRoleLabel(u.role)}
                     </Badge>
                   </div>
@@ -310,12 +310,12 @@ export function ControlUsersView() {
             <div className="space-y-6">
               <SheetHeader className="pb-3 border-b border-border">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs bg-muted px-2 py-0.5 rounded font-bold">
+                  <span className="font-mono text-xs bg-muted px-2 py-0.5 rounded font-semibold">
                     {selectedUser.id}
                   </span>
                   <ControlStatusBadge status={selectedUser.status} size="sm" />
                 </div>
-                <SheetTitle className="text-lg font-bold text-foreground pt-1">
+                <SheetTitle className="text-lg font-semibold text-foreground pt-1">
                   {selectedUser.name}
                 </SheetTitle>
                 <SheetDescription className="text-xs font-mono text-muted-foreground">
@@ -327,7 +327,7 @@ export function ControlUsersView() {
               <div className="rounded-lg border border-border p-3 bg-muted/30 flex items-center justify-between">
                 <div>
                   <span className="text-xs text-muted-foreground block">Account Access:</span>
-                  <span className="text-sm font-bold text-foreground">{selectedUser.status}</span>
+                  <span className="text-sm font-semibold text-foreground">{selectedUser.status}</span>
                 </div>
                 <Button
                   variant={selectedUser.status === "Active" ? "outline" : "default"}
@@ -351,7 +351,7 @@ export function ControlUsersView() {
 
               {/* Role & Organization Information */}
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h4 className="text-xs font-semibold tracking-normal text-muted-foreground">
                   Tenant & Role Profile
                 </h4>
                 <div className="rounded-lg border border-border p-3.5 space-y-2 bg-card text-xs">
@@ -365,7 +365,7 @@ export function ControlUsersView() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Assigned Role:</span>
-                    <Badge variant="outline" size="sm" className="font-mono font-bold">
+                    <Badge variant="outline" size="sm" className="font-mono font-semibold">
                       {formatRoleLabel(selectedUser.role)}
                     </Badge>
                   </div>
@@ -384,7 +384,7 @@ export function ControlUsersView() {
 
               {/* Station Associations */}
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h4 className="text-xs font-semibold tracking-normal text-muted-foreground">
                   Assigned Fuel Stations
                 </h4>
                 <div className="rounded-lg border border-border p-3.5 space-y-1.5 bg-card text-xs">

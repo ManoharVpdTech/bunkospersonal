@@ -91,7 +91,7 @@ export function ControlSupportView() {
       {/* 1. Header */}
       <PageHeader
         title="Support & Customer Operations"
-        description="Global support ticket triage, tenant technical inquiries, station hardware diagnostics, and SLA tracking."
+        description="Review support requests, equipment issues and response deadlines"
       />
 
       {/* 2. Metrics */}
@@ -120,7 +120,7 @@ export function ControlSupportView() {
       </div>
 
       {/* 3. Toolbar & Filters */}
-      <div className="rounded-lg border border-border bg-card p-4 shadow-xs">
+      <div className="rounded-lg border border-border bg-card p-4">
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -198,7 +198,7 @@ export function ControlSupportView() {
           }}
         />
       ) : (
-        <div className="rounded-lg border border-border bg-card shadow-xs overflow-hidden">
+        <div className="rounded-lg border border-border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -219,7 +219,7 @@ export function ControlSupportView() {
                   className="cursor-pointer hover:bg-muted/40 transition-colors"
                   onClick={() => handleOpenDetails(ticket)}
                 >
-                  <TableCell className="font-mono text-xs font-bold text-foreground">
+                  <TableCell className="font-mono text-xs font-semibold text-foreground">
                     <span className="bg-muted px-2 py-0.5 rounded border border-border">
                       {ticket.id}
                     </span>
@@ -227,14 +227,14 @@ export function ControlSupportView() {
                   <TableCell className="text-xs font-medium text-foreground">
                     <div>
                       <p className="font-semibold text-foreground">{ticket.organizationName}</p>
-                      <p className="text-[10px] text-muted-foreground font-mono">{ticket.reportedBy}</p>
+                      <p className="text-xs text-muted-foreground font-mono">{ticket.reportedBy}</p>
                     </div>
                   </TableCell>
                   <TableCell className="text-xs text-foreground font-medium max-w-xs truncate">
                     {ticket.subject}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" size="sm" className="font-mono text-[10px]">
+                    <Badge variant="outline" size="sm" className="font-mono text-xs">
                       {ticket.category}
                     </Badge>
                   </TableCell>
@@ -248,7 +248,7 @@ export function ControlSupportView() {
                           : "secondary"
                       }
                       size="sm"
-                      className="text-[10px]"
+                      className="text-xs"
                     >
                       {ticket.priority}
                     </Badge>
@@ -263,7 +263,7 @@ export function ControlSupportView() {
                           : "neutral"
                       }
                       size="sm"
-                      className="text-[10px]"
+                      className="text-xs"
                     >
                       {ticket.status}
                     </Badge>
@@ -299,7 +299,7 @@ export function ControlSupportView() {
             <div className="space-y-6">
               <SheetHeader className="pb-3 border-b border-border">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs bg-muted px-2 py-0.5 rounded font-bold">
+                  <span className="font-mono text-xs bg-muted px-2 py-0.5 rounded font-semibold">
                     {selectedIssue.id}
                   </span>
                   <Badge
@@ -309,7 +309,7 @@ export function ControlSupportView() {
                     {selectedIssue.priority}
                   </Badge>
                 </div>
-                <SheetTitle className="text-base font-bold text-foreground pt-1">
+                <SheetTitle className="text-base font-semibold text-foreground pt-1">
                   {selectedIssue.subject}
                 </SheetTitle>
                 <SheetDescription className="text-xs text-muted-foreground">
@@ -327,7 +327,7 @@ export function ControlSupportView() {
                         key={st}
                         variant={selectedIssue.status === st ? "default" : "outline"}
                         size="sm"
-                        className="h-7 px-2.5 text-[10px] font-mono"
+                        className="h-7 px-2.5 text-xs font-mono"
                         disabled={isUpdating}
                         onClick={() => handleStatusChange(st)}
                       >
@@ -340,7 +340,7 @@ export function ControlSupportView() {
 
               {/* Description */}
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h4 className="text-xs font-semibold tracking-normal text-muted-foreground">
                   Problem Description
                 </h4>
                 <div className="rounded-lg border border-border p-3.5 bg-card text-xs leading-relaxed text-foreground">
@@ -350,7 +350,7 @@ export function ControlSupportView() {
 
               {/* Internal Notes / Triage Log */}
               <div className="space-y-3">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h4 className="text-xs font-semibold tracking-normal text-muted-foreground">
                   Internal Triage Notes
                 </h4>
 
@@ -370,7 +370,7 @@ export function ControlSupportView() {
                   {selectedIssue.internalNotes && selectedIssue.internalNotes.length > 0 ? (
                     selectedIssue.internalNotes.map((note) => (
                       <div key={note.id} className="rounded-lg border border-border p-2.5 bg-muted/20 text-xs space-y-1">
-                        <div className="flex justify-between text-[10px] font-mono text-muted-foreground">
+                        <div className="flex justify-between text-xs font-mono text-muted-foreground">
                           <span className="font-semibold text-foreground">{note.author}</span>
                           <span>{new Date(note.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                         </div>

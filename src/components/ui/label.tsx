@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const labelVariants = cva(
-  "text-xs font-semibold uppercase tracking-wider text-muted-foreground select-none leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+  "text-xs font-semibold tracking-normal text-muted-foreground select-none leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
 );
 
 const Label = React.forwardRef<
@@ -20,7 +20,7 @@ const Label = React.forwardRef<
     {...props}
   >
     {children}
-    {required && <span className="ml-1 text-destructive font-bold" aria-hidden="true">*</span>}
+    {required && <span className="ml-1 text-destructive font-semibold" aria-hidden="true">*</span>}
   </LabelPrimitive.Root>
 ));
 Label.displayName = LabelPrimitive.Root.displayName;

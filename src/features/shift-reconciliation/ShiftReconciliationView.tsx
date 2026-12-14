@@ -266,9 +266,9 @@ function ShiftCard({
           <span className="font-semibold text-sm shrink-0">{shift.shiftCode}</span>
           <span className="text-xs text-muted-foreground font-mono shrink-0">{shift.shiftDate}</span>
           <span className="text-xs text-muted-foreground truncate">{shift.attendantNames}</span>
-          <Badge variant="outline" className="text-[10px] shrink-0">{shift.status}</Badge>
+          <Badge variant="outline" className="text-xs shrink-0">{shift.status}</Badge>
           {shift.hasException && (
-            <Badge variant="destructive" className="text-[10px] gap-1 shrink-0">
+            <Badge variant="destructive" className="text-xs gap-1 shrink-0">
               <AlertTriangle className="w-3 h-3" /> Exception
             </Badge>
           )}
@@ -276,16 +276,16 @@ function ShiftCard({
 
         <div className="flex items-center gap-4 shrink-0">
           <div className="text-right hidden sm:block">
-            <p className="text-[10px] text-muted-foreground">Expected</p>
-            <p className="text-xs font-mono font-bold">{formatCurrency(shift.totalExpected)}</p>
+            <p className="text-xs text-muted-foreground">Expected</p>
+            <p className="text-xs font-mono font-semibold">{formatCurrency(shift.totalExpected)}</p>
           </div>
           <div className="text-right hidden sm:block">
-            <p className="text-[10px] text-muted-foreground">Submitted</p>
-            <p className="text-xs font-mono font-bold">{formatCurrency(shift.totalSubmitted)}</p>
+            <p className="text-xs text-muted-foreground">Submitted</p>
+            <p className="text-xs font-mono font-semibold">{formatCurrency(shift.totalSubmitted)}</p>
           </div>
           <div className="text-right">
-            <p className="text-[10px] text-muted-foreground">Variance</p>
-            <p className={cn("text-xs font-mono font-bold", varianceColor)}>
+            <p className="text-xs text-muted-foreground">Variance</p>
+            <p className={cn("text-xs font-mono font-semibold", varianceColor)}>
               {shift.variance >= 0 ? "+" : ""}
               {formatCurrency(shift.variance)}
             </p>
@@ -324,12 +324,12 @@ function ShiftCard({
                     <tr key={n.nozzleId} className="hover:bg-muted/20">
                       <td className="px-4 py-2 font-mono">
                         <div className="font-semibold">{n.nozzleNumber}</div>
-                        <div className="text-[10px] text-muted-foreground truncate max-w-[160px]">
+                        <div className="text-xs text-muted-foreground truncate max-w-[160px]">
                           {n.dispenserName}
                         </div>
                       </td>
                       <td className="px-4 py-2">
-                        <Badge variant="outline" className="text-[10px]">{n.fuelCode}</Badge>
+                        <Badge variant="outline" className="text-xs">{n.fuelCode}</Badge>
                       </td>
                       <td className="px-4 py-2 text-right font-mono tabular-nums">
                         {n.openingReading !== null ? n.openingReading.toFixed(2) : <span className="text-muted-foreground">—</span>}
@@ -343,7 +343,7 @@ function ShiftCard({
                       <td className="px-4 py-2 text-right font-mono tabular-nums">
                         {n.pricePerLitre !== null ? `₹${n.pricePerLitre.toFixed(2)}` : <span className="text-muted-foreground">—</span>}
                       </td>
-                      <td className="px-4 py-2 text-right font-mono tabular-nums font-bold">
+                      <td className="px-4 py-2 text-right font-mono tabular-nums font-semibold">
                         {n.expectedAmount !== null ? formatCurrency(n.expectedAmount) : <span className="text-muted-foreground">—</span>}
                       </td>
                     </tr>
@@ -370,7 +370,7 @@ function ShiftCard({
                     <td colSpan={6} className="px-4 py-2.5 text-right text-xs font-semibold">
                       Total Expected (Fuel + Lubricants):
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono font-bold text-sm">
+                    <td className="px-4 py-2.5 text-right font-mono font-semibold text-sm">
                       {formatCurrency(shift.totalExpected)}
                     </td>
                   </tr>
@@ -378,7 +378,7 @@ function ShiftCard({
                     <td colSpan={6} className="px-4 py-2 text-right text-xs font-semibold">
                       Total Submitted by Attendant:
                     </td>
-                    <td className="px-4 py-2 text-right font-mono font-bold text-sm">
+                    <td className="px-4 py-2 text-right font-mono font-semibold text-sm">
                       {shift.totalSubmitted > 0 ? formatCurrency(shift.totalSubmitted) : (
                         <span className="text-muted-foreground text-xs">Not submitted</span>
                       )}
@@ -386,7 +386,7 @@ function ShiftCard({
                   </tr>
                   <tr
                     className={cn(
-                      "font-bold border-t border-border",
+                      "font-semibold border-t border-border",
                       shift.hasException
                         ? "bg-rose-50 dark:bg-rose-950/30"
                         : shift.totalSubmitted > 0
@@ -409,7 +409,7 @@ function ShiftCard({
                     </td>
                     <td
                       className={cn(
-                        "px-4 py-2.5 text-right font-mono font-bold text-sm",
+                        "px-4 py-2.5 text-right font-mono font-semibold text-sm",
                         shift.hasException
                           ? "text-rose-700 dark:text-rose-400"
                           : shift.totalSubmitted > 0

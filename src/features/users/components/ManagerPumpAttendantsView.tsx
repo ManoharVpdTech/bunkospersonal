@@ -247,7 +247,7 @@ export function ManagerPumpAttendantsView() {
         {successMessage && (
           <Alert className="border-emerald-500/40 bg-emerald-50/50 dark:bg-emerald-950/20 text-emerald-900 dark:text-emerald-300">
             <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-            <AlertTitle className="text-xs font-bold">Success</AlertTitle>
+            <AlertTitle className="text-xs font-semibold">Success</AlertTitle>
             <AlertDescription className="text-xs">{successMessage}</AlertDescription>
           </Alert>
         )}
@@ -269,21 +269,21 @@ export function ManagerPumpAttendantsView() {
           </div>
         ) : (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card className="border-border shadow-xs bg-card">
+            <Card className="border-border bg-card">
               <CardHeader className="p-4 pb-1">
                 <CardTitle className="text-xs text-muted-foreground uppercase font-semibold">
                   Total Attendants
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4 pt-0">
-                <div className="text-2xl font-bold font-mono text-foreground">
+                <div className="text-2xl font-semibold font-mono text-foreground">
                   {summary?.totalAttendants ?? 0}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-0.5">Assigned to this station</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Assigned to this station</p>
               </CardContent>
             </Card>
 
-            <Card className="border-border shadow-xs bg-card">
+            <Card className="border-border bg-card">
               <CardHeader className="p-4 pb-1">
                 <CardTitle className="text-xs text-emerald-700 dark:text-emerald-400 uppercase font-semibold flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5" />
@@ -291,14 +291,14 @@ export function ManagerPumpAttendantsView() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4 pt-0">
-                <div className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                <div className="text-2xl font-semibold font-mono text-emerald-600 dark:text-emerald-400">
                   {summary?.activeAttendants ?? 0}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-0.5">Available for deployment</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Available for deployment</p>
               </CardContent>
             </Card>
 
-            <Card className="border-border shadow-xs bg-card">
+            <Card className="border-border bg-card">
               <CardHeader className="p-4 pb-1">
                 <CardTitle className="text-xs text-primary uppercase font-semibold flex items-center gap-1.5">
                   <Clock className="h-3.5 w-3.5" />
@@ -306,14 +306,14 @@ export function ManagerPumpAttendantsView() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4 pt-0">
-                <div className="text-2xl font-bold font-mono text-primary">
+                <div className="text-2xl font-semibold font-mono text-primary">
                   {summary?.currentlyOnShift ?? 0}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-0.5">Active dispensing shift</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Active dispensing shift</p>
               </CardContent>
             </Card>
 
-            <Card className="border-border shadow-xs bg-card">
+            <Card className="border-border bg-card">
               <CardHeader className="p-4 pb-1">
                 <CardTitle className="text-xs text-amber-700 dark:text-amber-400 uppercase font-semibold flex items-center gap-1.5">
                   <ShieldAlert className="h-3.5 w-3.5" />
@@ -321,17 +321,17 @@ export function ManagerPumpAttendantsView() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4 pt-0">
-                <div className="text-2xl font-bold font-mono text-amber-600 dark:text-amber-400">
+                <div className="text-2xl font-semibold font-mono text-amber-600 dark:text-amber-400">
                   {summary?.pendingVerification ?? 0}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-0.5">Require manager check</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Require manager check</p>
               </CardContent>
             </Card>
           </div>
         )}
 
         {/* 2. Filter Bar */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-card p-3 rounded-lg border border-border shadow-xs">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-card p-3 rounded-lg border border-border">
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -395,7 +395,7 @@ export function ManagerPumpAttendantsView() {
         ) : (
           <>
             {/* Desktop Table View */}
-            <div className="hidden md:block rounded-lg border border-border bg-card shadow-xs overflow-hidden">
+            <div className="hidden md:block rounded-lg border border-border bg-card overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -416,12 +416,12 @@ export function ManagerPumpAttendantsView() {
                     >
                       <TableCell className="font-medium text-xs text-foreground">
                         <div className="flex items-center gap-2">
-                          <div className="h-7 w-7 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
+                          <div className="h-7 w-7 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-xs">
                             {item.user.name.charAt(0)}
                           </div>
                           <div>
                             <p className="font-semibold text-foreground">{item.user.name}</p>
-                            <p className="text-[10px] text-muted-foreground font-mono">{item.user.id}</p>
+                            <p className="text-xs text-muted-foreground font-mono">{item.user.id}</p>
                           </div>
                         </div>
                       </TableCell>
@@ -432,24 +432,24 @@ export function ManagerPumpAttendantsView() {
                         {item.currentShift ? (
                           <div className="flex items-center gap-1.5">
                             <ShiftStatusBadge status={item.currentShift.status} size="sm" />
-                            <span className="text-[11px] font-mono text-muted-foreground">
+                            <span className="text-xs font-mono text-muted-foreground">
                               {item.currentShift.shiftCode}
                             </span>
                           </div>
                         ) : (
-                          <Badge variant="outline" size="sm" className="text-[10px] text-muted-foreground">
+                          <Badge variant="outline" size="sm" className="text-xs text-muted-foreground">
                             Off Duty
                           </Badge>
                         )}
                       </TableCell>
                       <TableCell>
                         {item.hasPendingVerification ? (
-                          <Badge variant="warning" size="sm" className="text-[10px] gap-1">
+                          <Badge variant="warning" size="sm" className="text-xs gap-1">
                             <ShieldAlert className="h-3 w-3" />
                             {item.pendingVerificationCount} Pending
                           </Badge>
                         ) : (
-                          <Badge variant="success" size="sm" className="text-[10px] gap-1">
+                          <Badge variant="success" size="sm" className="text-xs gap-1">
                             <CheckCircle2 className="h-3 w-3" />
                             Up to date
                           </Badge>
@@ -524,18 +524,18 @@ export function ManagerPumpAttendantsView() {
               {filteredAttendants.map((item) => (
                 <Card
                   key={item.user.id}
-                  className="border-border shadow-xs hover:border-primary/40 transition-colors cursor-pointer"
+                  className="border-border hover:border-primary/40 transition-colors cursor-pointer"
                   onClick={() => handleInspect(item)}
                 >
                   <CardHeader className="p-4 pb-2">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="h-7 w-7 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
+                        <div className="h-7 w-7 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-xs">
                           {item.user.name.charAt(0)}
                         </div>
                         <div>
                           <h4 className="text-sm font-semibold text-foreground">{item.user.name}</h4>
-                          <p className="text-[10px] text-muted-foreground font-mono">{item.user.phone}</p>
+                          <p className="text-xs text-muted-foreground font-mono">{item.user.phone}</p>
                         </div>
                       </div>
                       <StatusBadge status={item.user.status} size="sm" />
@@ -547,7 +547,7 @@ export function ManagerPumpAttendantsView() {
                       {item.currentShift ? (
                         <div className="flex items-center gap-1">
                           <ShiftStatusBadge status={item.currentShift.status} size="sm" />
-                          <span className="font-mono text-[10px] text-muted-foreground">
+                          <span className="font-mono text-xs text-muted-foreground">
                             {item.currentShift.shiftCode}
                           </span>
                         </div>
@@ -558,11 +558,11 @@ export function ManagerPumpAttendantsView() {
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-muted-foreground">Verification:</span>
                       {item.hasPendingVerification ? (
-                        <Badge variant="warning" size="sm" className="text-[10px]">
+                        <Badge variant="warning" size="sm" className="text-xs">
                           {item.pendingVerificationCount} Pending
                         </Badge>
                       ) : (
-                        <Badge variant="success" size="sm" className="text-[10px]">
+                        <Badge variant="success" size="sm" className="text-xs">
                           Up to date
                         </Badge>
                       )}
@@ -620,11 +620,11 @@ export function ManagerPumpAttendantsView() {
             <div className="space-y-6">
               <SheetHeader className="text-left">
                 <div className="flex items-center gap-2">
-                  <div className="h-8 w-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-sm">
+                  <div className="h-8 w-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-sm">
                     {selectedAttendant.user.name.charAt(0)}
                   </div>
                   <div>
-                    <SheetTitle className="text-lg font-bold">{selectedAttendant.user.name}</SheetTitle>
+                    <SheetTitle className="text-lg font-semibold">{selectedAttendant.user.name}</SheetTitle>
                     <SheetDescription className="text-xs font-mono">
                       {selectedAttendant.user.id}
                     </SheetDescription>
@@ -660,7 +660,7 @@ export function ManagerPumpAttendantsView() {
 
               {/* Current Shift Section */}
               <div className="space-y-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <h4 className="text-xs font-semibold tracking-normal text-muted-foreground flex items-center gap-1.5">
                   <Clock className="h-3.5 w-3.5 text-primary" />
                   Active Shift
                 </h4>
@@ -668,7 +668,7 @@ export function ManagerPumpAttendantsView() {
                 {selectedAttendant.currentShift ? (
                   <Card className="border-border bg-card p-3 shadow-2xs space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-xs text-foreground">
+                      <span className="font-semibold text-xs text-foreground">
                         {selectedAttendant.currentShift.name}
                       </span>
                       <ShiftStatusBadge status={selectedAttendant.currentShift.status} size="sm" />
@@ -697,7 +697,7 @@ export function ManagerPumpAttendantsView() {
 
               {/* Recent Shift History */}
               <div className="space-y-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <h4 className="text-xs font-semibold tracking-normal text-muted-foreground flex items-center gap-1.5">
                   <Calendar className="h-3.5 w-3.5 text-primary" />
                   Recent Shifts ({selectedAttendant.recentShifts.length})
                 </h4>
@@ -710,7 +710,7 @@ export function ManagerPumpAttendantsView() {
                     >
                       <div>
                         <p className="font-semibold text-foreground">{s.name}</p>
-                        <p className="text-[10px] text-muted-foreground font-mono">
+                        <p className="text-xs text-muted-foreground font-mono">
                           {format(new Date(s.shiftDate), "dd MMM yyyy")} • {s.startTime}-{s.endTime}
                         </p>
                       </div>
@@ -767,7 +767,7 @@ export function ManagerPumpAttendantsView() {
       <Dialog open={createModalOpen} onOpenChange={setCreateModalOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-base font-bold flex items-center gap-2">
+            <DialogTitle className="text-base font-semibold flex items-center gap-2">
               <Users className="h-4 w-4 text-primary" />
               Add Pump Attendant
             </DialogTitle>
@@ -838,7 +838,7 @@ export function ManagerPumpAttendantsView() {
                 disabled
                 className="h-9 text-xs bg-muted/60 text-muted-foreground font-mono"
               />
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Station Managers can only provision Pump Attendants.
               </p>
             </div>
@@ -853,7 +853,7 @@ export function ManagerPumpAttendantsView() {
                 disabled
                 className="h-9 text-xs bg-muted/60 text-muted-foreground font-mono"
               />
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Attendant is automatically scoped to your station.
               </p>
             </div>
@@ -896,7 +896,7 @@ export function ManagerPumpAttendantsView() {
       <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-base font-bold flex items-center gap-2">
+            <DialogTitle className="text-base font-semibold flex items-center gap-2">
               <Edit2 className="h-4 w-4 text-primary" />
               Edit Pump Attendant Profile
             </DialogTitle>

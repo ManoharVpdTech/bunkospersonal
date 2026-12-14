@@ -103,7 +103,7 @@ export function FuelDispensingDetailsSheet({
             </span>
             <FuelDispensingStatusBadge status={record.status} />
           </div>
-          <SheetTitle className="text-lg font-bold flex items-center gap-2">
+          <SheetTitle className="text-lg font-semibold flex items-center gap-2">
             <Droplets className="h-5 w-5 text-primary" />
             Fuel Dispensing Operation
           </SheetTitle>
@@ -114,19 +114,19 @@ export function FuelDispensingDetailsSheet({
 
         <div className="py-5 space-y-5">
           {/* Main Dispensed Volume Card */}
-          <div className="rounded-xl border bg-gradient-to-br from-card to-muted/40 p-4 space-y-2 shadow-sm">
+          <div className="rounded-xl border bg-muted/50 p-4 space-y-2 shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
+              <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold tracking-normal bg-primary/10 text-primary border border-primary/20">
                 <Fuel className="h-3 w-3" />
                 {record.fuelType.name}
               </span>
-              <span className="text-[11px] text-muted-foreground font-mono">
+              <span className="text-xs text-muted-foreground font-mono">
                 Code: {record.fuelType.code}
               </span>
             </div>
 
             <div className="pt-2">
-              <div className="font-mono font-extrabold text-3xl text-foreground tracking-tight">
+              <div className="font-mono font-semibold text-3xl text-foreground tracking-tight">
                 {formatNumber(record.dispensedQuantity)}
               </div>
               <span className="text-xs text-muted-foreground">
@@ -140,7 +140,7 @@ export function FuelDispensingDetailsSheet({
                   Reference Rate: INR {formatNumber(record.ratePerUnit)} / {record.unit}
                 </span>
                 {record.grossAmount && (
-                  <span className="font-mono font-bold text-foreground">
+                  <span className="font-mono font-semibold text-foreground">
                     INR {formatNumber(record.grossAmount)}
                   </span>
                 )}
@@ -150,20 +150,20 @@ export function FuelDispensingDetailsSheet({
 
           {/* Meter Readings Calibration */}
           <div className="rounded-lg border bg-card p-3.5 space-y-3">
-            <h4 className="font-semibold text-xs text-foreground uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="font-semibold text-xs text-foreground tracking-normal flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5 text-primary" />
               Meter Readings Relationship
             </h4>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="rounded bg-muted/30 p-2 border">
-                <span className="text-muted-foreground text-[11px] block">Opening Reading</span>
-                <span className="font-mono font-bold text-foreground">
+                <span className="text-muted-foreground text-xs block">Opening Reading</span>
+                <span className="font-mono font-semibold text-foreground">
                   {formatNumber(record.openingReadingValue)}
                 </span>
               </div>
               <div className="rounded bg-muted/30 p-2 border">
-                <span className="text-muted-foreground text-[11px] block">Closing Reading</span>
-                <span className="font-mono font-bold text-foreground">
+                <span className="text-muted-foreground text-xs block">Closing Reading</span>
+                <span className="font-mono font-semibold text-foreground">
                   {formatNumber(record.closingReadingValue)}
                 </span>
               </div>
@@ -172,28 +172,28 @@ export function FuelDispensingDetailsSheet({
 
           {/* Dispenser & Nozzle Configuration Details */}
           <div className="rounded-lg border bg-card p-3.5 space-y-3">
-            <h4 className="font-semibold text-xs text-foreground uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="font-semibold text-xs text-foreground tracking-normal flex items-center gap-1.5">
               <Fuel className="h-3.5 w-3.5 text-primary" />
               Dispenser & Nozzle
             </h4>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <span className="text-muted-foreground text-[11px] block">Dispenser</span>
+                <span className="text-muted-foreground text-xs block">Dispenser</span>
                 <span className="font-semibold text-foreground">
                   {dispenser?.name || record.dispenserId}
                 </span>
                 {dispenser?.makeModel && (
-                  <span className="text-[11px] text-muted-foreground block font-mono">
+                  <span className="text-xs text-muted-foreground block font-mono">
                     Model: {dispenser.makeModel}
                   </span>
                 )}
               </div>
               <div>
-                <span className="text-muted-foreground text-[11px] block">Nozzle</span>
+                <span className="text-muted-foreground text-xs block">Nozzle</span>
                 <span className="font-semibold text-foreground">
                   Nozzle {nozzle?.nozzleNumber || record.nozzleId}
                 </span>
-                <span className="text-[11px] text-primary block font-medium">
+                <span className="text-xs text-primary block font-medium">
                   {record.fuelType.name}
                 </span>
               </div>
@@ -202,29 +202,29 @@ export function FuelDispensingDetailsSheet({
 
           {/* Station & Shift Details */}
           <div className="rounded-lg border bg-card p-3.5 space-y-3">
-            <h4 className="font-semibold text-xs text-foreground uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="font-semibold text-xs text-foreground tracking-normal flex items-center gap-1.5">
               <Building2 className="h-3.5 w-3.5 text-primary" />
               Station & Shift Association
             </h4>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <span className="text-muted-foreground text-[11px] block">Station</span>
+                <span className="text-muted-foreground text-xs block">Station</span>
                 <span className="font-semibold text-foreground">
                   {station?.name || record.stationId}
                 </span>
                 {station?.city && (
-                  <span className="text-[11px] text-muted-foreground block">
+                  <span className="text-xs text-muted-foreground block">
                     {station.city}, {station.state}
                   </span>
                 )}
               </div>
               <div>
-                <span className="text-muted-foreground text-[11px] block">Shift</span>
-                <span className="font-mono font-bold text-primary block">
+                <span className="text-muted-foreground text-xs block">Shift</span>
+                <span className="font-mono font-semibold text-primary block">
                   {shift?.shiftCode || record.shiftId}
                 </span>
                 {shift?.name && (
-                  <span className="text-[11px] text-muted-foreground block">
+                  <span className="text-xs text-muted-foreground block">
                     {shift.name} ({shift.startTime} - {shift.endTime})
                   </span>
                 )}
@@ -240,22 +240,22 @@ export function FuelDispensingDetailsSheet({
 
           {/* Recording & Review Audit Timeline */}
           <div className="rounded-lg border bg-card p-3.5 space-y-3">
-            <h4 className="font-semibold text-xs text-foreground uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="font-semibold text-xs text-foreground tracking-normal flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5 text-primary" />
               Recording & Review Timeline
             </h4>
             <div className="space-y-2.5 text-xs">
               <div className="flex items-start justify-between border-b pb-2">
                 <div className="space-y-0.5">
-                  <span className="text-muted-foreground text-[11px] block">Recorded By</span>
+                  <span className="text-muted-foreground text-xs block">Recorded By</span>
                   <div className="flex items-center gap-1 font-semibold text-foreground">
                     <User className="h-3 w-3 text-muted-foreground" />
                     <span>{recorder?.name || record.recordedBy}</span>
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="text-muted-foreground text-[11px] block">Recorded At</span>
-                  <span className="font-mono text-[11px] text-foreground">
+                  <span className="text-muted-foreground text-xs block">Recorded At</span>
+                  <span className="font-mono text-xs text-foreground">
                     {formatDateTime(record.recordedAt)}
                   </span>
                 </div>
@@ -264,15 +264,15 @@ export function FuelDispensingDetailsSheet({
               {record.reviewedBy && (
                 <div className="flex items-start justify-between border-b pb-2">
                   <div className="space-y-0.5">
-                    <span className="text-muted-foreground text-[11px] block">Reviewed By</span>
+                    <span className="text-muted-foreground text-xs block">Reviewed By</span>
                     <div className="flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
                       <ShieldCheck className="h-3.5 w-3.5" />
                       <span>{reviewer?.name || record.reviewedBy}</span>
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className="text-muted-foreground text-[11px] block">Reviewed At</span>
-                    <span className="font-mono text-[11px] text-foreground">
+                    <span className="text-muted-foreground text-xs block">Reviewed At</span>
+                    <span className="font-mono text-xs text-foreground">
                       {formatDateTime(record.reviewedAt)}
                     </span>
                   </div>
@@ -281,7 +281,7 @@ export function FuelDispensingDetailsSheet({
 
               {record.notes && (
                 <div className="pt-1">
-                  <span className="text-muted-foreground text-[11px] block">Operational Notes</span>
+                  <span className="text-muted-foreground text-xs block">Operational Notes</span>
                   <p className="text-foreground text-xs italic bg-muted/30 rounded p-2 mt-0.5">
                     &quot;{record.notes}&quot;
                   </p>
@@ -290,7 +290,7 @@ export function FuelDispensingDetailsSheet({
 
               {record.reviewNotes && (
                 <div className="pt-1">
-                  <span className="text-muted-foreground text-[11px] block">Manager Review Remarks</span>
+                  <span className="text-muted-foreground text-xs block">Manager Review Remarks</span>
                   <p className="text-foreground text-xs italic bg-emerald-500/10 text-emerald-900 dark:text-emerald-300 rounded p-2 mt-0.5 border border-emerald-500/20">
                     &quot;{record.reviewNotes}&quot;
                   </p>

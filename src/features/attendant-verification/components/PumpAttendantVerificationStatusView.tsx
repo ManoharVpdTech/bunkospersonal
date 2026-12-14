@@ -62,7 +62,7 @@ export function PumpAttendantVerificationStatusView() {
       <div className="space-y-6 pb-16">
         <PageHeader
           title="Verification Status"
-          description="Track the verification status of your submitted shift and see whether any corrections are required."
+          description="Check whether your manager approved your shift or asked for changes"
         />
         <div className="px-4 sm:px-6 max-w-5xl mx-auto space-y-4">
           <Skeleton className="h-16 w-full rounded-lg" />
@@ -83,7 +83,7 @@ export function PumpAttendantVerificationStatusView() {
       <div className="space-y-6 pb-16">
         <PageHeader
           title="Verification Status"
-          description="Track the verification status of your submitted shift and see whether any corrections are required."
+          description="Check whether your manager approved your shift or asked for changes"
         />
         <div className="px-4 sm:px-6 max-w-lg mx-auto pt-6">
           <Alert variant="destructive" className="border-destructive/30">
@@ -94,7 +94,7 @@ export function PumpAttendantVerificationStatusView() {
           <div className="mt-4 flex justify-center">
             <Button variant="outline" size="sm" onClick={handleRefresh}>
               <RotateCw className="mr-2 h-4 w-4" />
-              Retry Connection
+              Try again
             </Button>
           </div>
         </div>
@@ -108,7 +108,7 @@ export function PumpAttendantVerificationStatusView() {
       <div className="space-y-6 pb-16">
         <PageHeader
           title="Verification Status"
-          description="Track the verification status of your submitted shift and see whether any corrections are required."
+          description="Check whether your manager approved your shift or asked for changes"
           actions={
             <Button
               variant="outline"
@@ -141,7 +141,7 @@ export function PumpAttendantVerificationStatusView() {
       <div className="space-y-6 pb-16">
         <PageHeader
           title="Verification Status"
-          description="Track the verification status of your submitted shift and see whether any corrections are required."
+          description="Check whether your manager approved your shift or asked for changes"
           actions={
             <div className="flex items-center gap-2">
               <Button
@@ -168,7 +168,7 @@ export function PumpAttendantVerificationStatusView() {
           <Alert className="border-border bg-muted/40 py-2.5 text-foreground">
             <History className="h-4 w-4 text-muted-foreground" />
             <AlertTitle className="text-xs font-semibold">No Currently Active Submission</AlertTitle>
-            <AlertDescription className="text-[11px] text-muted-foreground mt-0.5">
+            <AlertDescription className="text-xs text-muted-foreground mt-0.5">
               You don&apos;t have a shift currently awaiting verification. Select a past shift below to review its verification details.
             </AlertDescription>
           </Alert>
@@ -194,7 +194,7 @@ export function PumpAttendantVerificationStatusView() {
       {/* Page Header */}
       <PageHeader
         title="Verification Status"
-        description="Track the verification status of your submitted shift and see whether any corrections are required."
+        description="Check whether your manager approved your shift or asked for changes"
         actions={
           <div className="flex items-center gap-2">
             <Button
@@ -222,7 +222,7 @@ export function PumpAttendantVerificationStatusView() {
         {verificationStage === "VERIFIED" && (
           <Alert className="border-status-active-border bg-status-active-bg/60 text-foreground">
             <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-            <AlertTitle className="text-sm font-bold text-emerald-900 dark:text-emerald-300">
+            <AlertTitle className="text-sm font-semibold text-emerald-900 dark:text-emerald-300">
               Shift Verified Successfully
             </AlertTitle>
             <AlertDescription className="text-xs text-muted-foreground mt-0.5">
@@ -233,12 +233,12 @@ export function PumpAttendantVerificationStatusView() {
         )}
 
         {/* Current Shift Context Card */}
-        <Card className="border-border shadow-xs bg-card">
+        <Card className="border-border bg-card">
           <CardContent className="p-4 sm:p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/70">
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground">
+                  <h2 className="text-base sm:text-lg font-semibold tracking-tight text-foreground">
                     {shift.name}
                   </h2>
                   <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-muted text-foreground border border-border">
@@ -262,7 +262,7 @@ export function PumpAttendantVerificationStatusView() {
             {/* Operational Timing & Verifier Details Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
               <div>
-                <span className="text-muted-foreground uppercase text-[10px] tracking-wider font-semibold block mb-0.5">
+                <span className="text-muted-foreground uppercase text-xs tracking-wider font-semibold block mb-0.5">
                   Scheduled Window
                 </span>
                 <span className="font-semibold text-foreground flex items-center gap-1">
@@ -272,7 +272,7 @@ export function PumpAttendantVerificationStatusView() {
               </div>
 
               <div>
-                <span className="text-muted-foreground uppercase text-[10px] tracking-wider font-semibold block mb-0.5">
+                <span className="text-muted-foreground uppercase text-xs tracking-wider font-semibold block mb-0.5">
                   Started At
                 </span>
                 <span className="font-mono text-foreground">
@@ -283,7 +283,7 @@ export function PumpAttendantVerificationStatusView() {
               </div>
 
               <div>
-                <span className="text-muted-foreground uppercase text-[10px] tracking-wider font-semibold block mb-0.5">
+                <span className="text-muted-foreground uppercase text-xs tracking-wider font-semibold block mb-0.5">
                   Submitted At
                 </span>
                 <span className="font-mono text-foreground">
@@ -294,7 +294,7 @@ export function PumpAttendantVerificationStatusView() {
               </div>
 
               <div>
-                <span className="text-muted-foreground uppercase text-[10px] tracking-wider font-semibold block mb-0.5">
+                <span className="text-muted-foreground uppercase text-xs tracking-wider font-semibold block mb-0.5">
                   Station Manager
                 </span>
                 <span className="font-medium text-foreground flex items-center gap-1 truncate">

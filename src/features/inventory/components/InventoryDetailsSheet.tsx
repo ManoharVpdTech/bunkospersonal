@@ -100,7 +100,7 @@ export function InventoryDetailsSheet({
         <div className="flex flex-col gap-6 py-6">
           {/* Tank Specifications Card */}
           <div className="rounded-lg border border-border bg-card p-4 flex flex-col gap-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+            <h4 className="text-xs font-semibold tracking-normal text-muted-foreground flex items-center gap-1.5">
               <Layers className="h-3.5 w-3.5 text-primary" />
               Tank Specifications
             </h4>
@@ -119,7 +119,7 @@ export function InventoryDetailsSheet({
               </div>
               <div>
                 <span className="text-muted-foreground">Nominal Capacity:</span>
-                <p className="font-mono font-bold text-foreground mt-0.5">
+                <p className="font-mono font-semibold text-foreground mt-0.5">
                   {formatVol(inventory.tankCapacity)}
                 </p>
               </div>
@@ -137,17 +137,17 @@ export function InventoryDetailsSheet({
           {/* Current Stock Gauge & Fill Level */}
           <div className="rounded-lg border border-border bg-muted/30 p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h4 className="text-xs font-semibold tracking-normal text-muted-foreground">
                 Stock Fill Level
               </h4>
-              <span className="font-mono text-sm font-bold text-foreground">
+              <span className="font-mono text-sm font-semibold text-foreground">
                 {inventory.stockLevelPercentage.toFixed(1)}%
               </span>
             </div>
 
             <div className="w-full bg-secondary h-3.5 rounded-full overflow-hidden">
               <div
-                className={`h-full transition-all ${getProgressColor(inventory.stockStatus)}`}
+                className={`h-full transition-colors ${getProgressColor(inventory.stockStatus)}`}
                 style={{
                   width: `${Math.min(100, Math.max(0, inventory.stockLevelPercentage))}%`,
                 }}
@@ -157,13 +157,13 @@ export function InventoryDetailsSheet({
             <div className="grid grid-cols-2 gap-2 text-xs pt-1">
               <div className="bg-card p-2.5 rounded border border-border/50">
                 <span className="text-muted-foreground">Current Stock Volume:</span>
-                <p className="font-mono text-base font-bold text-foreground mt-0.5">
+                <p className="font-mono text-base font-semibold text-foreground mt-0.5">
                   {formatVol(inventory.closingStock)}
                 </p>
               </div>
               <div className="bg-card p-2.5 rounded border border-border/50">
                 <span className="text-muted-foreground">Available Headspace:</span>
-                <p className="font-mono text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                <p className="font-mono text-base font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
                   {formatVol(inventory.availableCapacity)}
                 </p>
               </div>
@@ -172,7 +172,7 @@ export function InventoryDetailsSheet({
 
           {/* PRD Inventory Formula Breakdown */}
           <div className="rounded-lg border border-border bg-card p-4 flex flex-col gap-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+            <h4 className="text-xs font-semibold tracking-normal text-muted-foreground flex items-center gap-1.5">
               <Building2 className="h-3.5 w-3.5 text-primary" />
               Stock Calculation Position
             </h4>
@@ -227,7 +227,7 @@ export function InventoryDetailsSheet({
                 </span>
               </div>
 
-              <div className="flex items-center justify-between pt-2.5 font-bold text-sm bg-muted/30 px-2 py-1.5 rounded">
+              <div className="flex items-center justify-between pt-2.5 font-semibold text-sm bg-muted/30 px-2 py-1.5 rounded">
                 <span className="text-foreground">Closing Stock (=)</span>
                 <span className="font-mono text-primary">
                   {formatVol(inventory.closingStock)}
@@ -235,7 +235,7 @@ export function InventoryDetailsSheet({
               </div>
             </div>
 
-            <div className="flex items-start gap-1.5 p-2 bg-muted/40 rounded text-[11px] text-muted-foreground mt-1">
+            <div className="flex items-start gap-1.5 p-2 bg-muted/40 rounded text-xs text-muted-foreground mt-1">
               <Info className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
               <span>
                 Authoritative physical closing stock is calculated per PRD standard:
@@ -246,7 +246,7 @@ export function InventoryDetailsSheet({
 
           {/* Recent Tank Physical Movements */}
           <div className="flex flex-col gap-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+            <h4 className="text-xs font-semibold tracking-normal text-muted-foreground flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5 text-primary" />
               Recent Movements ({tankMovements.length})
             </h4>
@@ -268,7 +268,7 @@ export function InventoryDetailsSheet({
                         <div className="flex items-center gap-1.5 font-medium">
                           <Badge
                             variant="outline"
-                            className={`text-[10px] px-1.5 py-0 ${
+                            className={`text-xs px-1.5 py-0 ${
                               mov.movementType === "RECEIPT"
                                 ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                                 : mov.movementType === "DISPENSING"
@@ -283,7 +283,7 @@ export function InventoryDetailsSheet({
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+                        <div className="flex items-center gap-3 text-xs text-muted-foreground">
                           <span className="flex items-center gap-1">
                             <Calendar className="h-3 w-3" />
                             {new Date(mov.recordedAt).toLocaleString("en-IN", {
@@ -300,7 +300,7 @@ export function InventoryDetailsSheet({
                         </div>
                       </div>
 
-                      <div className="text-right font-mono font-bold">
+                      <div className="text-right font-mono font-semibold">
                         <span
                           className={
                             mov.quantity > 0

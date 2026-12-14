@@ -107,7 +107,7 @@ export function ReportPeriodSelector({
   const daysInSelectedMonth = getDaysInMonth(selectedYear, selectedMonth);
 
   return (
-    <Card className="border-border bg-card shadow-xs">
+    <Card className="border-border bg-card">
       <CardHeader className="pb-4 border-b border-border/60">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div>
@@ -173,7 +173,7 @@ export function ReportPeriodSelector({
       <CardContent className="pt-4 space-y-4">
         {/* 6 Report Types */}
         <div className="space-y-2">
-          <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <Label className="text-xs font-semibold tracking-normal text-muted-foreground">
             1. Choose Report Type
           </Label>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
@@ -185,7 +185,7 @@ export function ReportPeriodSelector({
                   type="button"
                   onClick={() => onReportTypeChange(opt.value)}
                   className={cn(
-                    "flex flex-col items-start text-left rounded-md border p-2.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "flex flex-col items-start text-left rounded-md border p-2.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     selected
                       ? "border-primary bg-primary/8 ring-1 ring-primary/30 shadow-2xs"
                       : "border-border bg-background hover:bg-muted/60"
@@ -201,7 +201,7 @@ export function ReportPeriodSelector({
                       {opt.label}
                     </span>
                   </div>
-                  <span className="text-[10px] text-muted-foreground mt-1 line-clamp-2 leading-snug">
+                  <span className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-snug">
                     {opt.shortLabel === "Monthly"
                       ? "28 / 29 / 30 / 31 days"
                       : opt.shortLabel === "Custom"
@@ -336,7 +336,7 @@ export function ReportPeriodSelector({
                 </Button>
               )}
               {reportType === "MONTHLY" && (
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   Month has {daysInSelectedMonth} calendar days
                 </span>
               )}
@@ -378,7 +378,7 @@ export function ReportPeriodSelector({
             <span className="truncate font-medium text-foreground">
               {station?.name || "Highway Super Fuels"}
             </span>
-            <span className="font-mono text-[11px]">
+            <span className="font-mono text-xs">
               ({station?.code || "STN-HYD-04"})
             </span>
           </div>

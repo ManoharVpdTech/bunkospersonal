@@ -103,7 +103,7 @@ export function SalesTable({
               <TableHead className="w-[200px]">
                 <button
                   type="button"
-                  className="flex items-center gap-1.5 font-semibold text-xs text-foreground uppercase tracking-wider hover:text-primary transition-colors"
+                  className="flex items-center gap-1.5 font-semibold text-xs text-foreground tracking-normal hover:text-primary transition-colors"
                   onClick={() => onSort("shiftId")}
                 >
                   <span>Shift & Station</span>
@@ -112,7 +112,7 @@ export function SalesTable({
               </TableHead>
 
               <TableHead className="w-[180px]">
-                <span className="font-semibold text-xs text-foreground uppercase tracking-wider">
+                <span className="font-semibold text-xs text-foreground tracking-normal">
                   Attendant
                 </span>
               </TableHead>
@@ -120,7 +120,7 @@ export function SalesTable({
               <TableHead className="w-[160px] text-right">
                 <button
                   type="button"
-                  className="flex items-center justify-end gap-1.5 w-full font-semibold text-xs text-foreground uppercase tracking-wider hover:text-primary transition-colors"
+                  className="flex items-center justify-end gap-1.5 w-full font-semibold text-xs text-foreground tracking-normal hover:text-primary transition-colors"
                   onClick={() => onSort("expectedAmount")}
                 >
                   <span>Expected Sales</span>
@@ -131,7 +131,7 @@ export function SalesTable({
               <TableHead className="w-[160px] text-right">
                 <button
                   type="button"
-                  className="flex items-center justify-end gap-1.5 w-full font-semibold text-xs text-foreground uppercase tracking-wider hover:text-primary transition-colors"
+                  className="flex items-center justify-end gap-1.5 w-full font-semibold text-xs text-foreground tracking-normal hover:text-primary transition-colors"
                   onClick={() => onSort("recordedAmount")}
                 >
                   <span>Collections</span>
@@ -142,7 +142,7 @@ export function SalesTable({
               <TableHead className="w-[150px] text-right">
                 <button
                   type="button"
-                  className="flex items-center justify-end gap-1.5 w-full font-semibold text-xs text-foreground uppercase tracking-wider hover:text-primary transition-colors"
+                  className="flex items-center justify-end gap-1.5 w-full font-semibold text-xs text-foreground tracking-normal hover:text-primary transition-colors"
                   onClick={() => onSort("variance")}
                 >
                   <span>Variance</span>
@@ -153,7 +153,7 @@ export function SalesTable({
               <TableHead className="w-[160px]">
                 <button
                   type="button"
-                  className="flex items-center gap-1.5 font-semibold text-xs text-foreground uppercase tracking-wider hover:text-primary transition-colors"
+                  className="flex items-center gap-1.5 font-semibold text-xs text-foreground tracking-normal hover:text-primary transition-colors"
                   onClick={() => onSort("status")}
                 >
                   <span>Reconciliation Status</span>
@@ -161,7 +161,7 @@ export function SalesTable({
                 </button>
               </TableHead>
 
-              <TableHead className="w-[80px] text-right font-semibold text-xs text-foreground uppercase tracking-wider">
+              <TableHead className="w-[80px] text-right font-semibold text-xs text-foreground tracking-normal">
                 Actions
               </TableHead>
             </TableRow>
@@ -201,11 +201,11 @@ export function SalesTable({
                     <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <Scale className="h-3.5 w-3.5 text-primary shrink-0" />
-                        <span className="font-mono font-bold text-xs text-primary">
+                        <span className="font-mono font-semibold text-xs text-primary">
                           {shift?.shiftCode || group.shiftId}
                         </span>
                         {shift?.shiftDate && (
-                          <span className="text-[10px] font-mono text-muted-foreground">
+                          <span className="text-xs font-mono text-muted-foreground">
                             • {shift.shiftDate}
                           </span>
                         )}
@@ -234,11 +234,11 @@ export function SalesTable({
 
                   {/* Expected Sales */}
                   <TableCell className="text-right">
-                    <div className="font-mono font-bold text-sm text-foreground">
+                    <div className="font-mono font-semibold text-sm text-foreground">
                       {formatCurrency(group.expectedAmount)}
                     </div>
                     {group.fuelRec && group.lubricantsRec && (
-                      <div className="text-[10px] font-mono text-muted-foreground">
+                      <div className="text-xs font-mono text-muted-foreground">
                         F: {formatCurrency(group.fuelRec.expectedAmount)} • L:{" "}
                         {formatCurrency(group.lubricantsRec.expectedAmount)}
                       </div>
@@ -247,11 +247,11 @@ export function SalesTable({
 
                   {/* Recorded Collections */}
                   <TableCell className="text-right">
-                    <div className="font-mono font-bold text-sm text-foreground">
+                    <div className="font-mono font-semibold text-sm text-foreground">
                       {formatCurrency(group.recordedAmount)}
                     </div>
                     {group.fuelRec && group.lubricantsRec && (
-                      <div className="text-[10px] font-mono text-muted-foreground">
+                      <div className="text-xs font-mono text-muted-foreground">
                         F: {formatCurrency(group.fuelRec.recordedAmount)} • L:{" "}
                         {formatCurrency(group.lubricantsRec.recordedAmount)}
                       </div>
@@ -261,7 +261,7 @@ export function SalesTable({
                   {/* Variance */}
                   <TableCell className="text-right">
                     <span
-                      className={`font-mono font-bold text-xs px-2 py-0.5 rounded-full inline-block ${
+                      className={`font-mono font-semibold text-xs px-2 py-0.5 rounded-full inline-block ${
                         hasVariance
                           ? isShortage
                             ? "bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20"
@@ -279,7 +279,7 @@ export function SalesTable({
                       <ReconciliationStatusBadge status={group.aggregateStatus} />
                       {returnReasons.length > 0 && (
                         <span
-                          className="text-[10px] text-destructive truncate max-w-[150px]"
+                          className="text-xs text-destructive truncate max-w-[150px]"
                           title={returnReasons.join(" | ")}
                         >
                           Reason: {returnReasons[0]}

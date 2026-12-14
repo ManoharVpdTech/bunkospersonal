@@ -111,7 +111,7 @@ export function FuelDispensingTable({
               <TableHead className="w-[180px]">
                 <button
                   type="button"
-                  className="flex items-center gap-1.5 font-semibold text-xs text-foreground uppercase tracking-wider hover:text-primary transition-colors"
+                  className="flex items-center gap-1.5 font-semibold text-xs text-foreground tracking-normal hover:text-primary transition-colors"
                   onClick={() => onSort("stationId")}
                 >
                   <span>Dispenser / Nozzle</span>
@@ -122,7 +122,7 @@ export function FuelDispensingTable({
               <TableHead className="w-[180px]">
                 <button
                   type="button"
-                  className="flex items-center gap-1.5 font-semibold text-xs text-foreground uppercase tracking-wider hover:text-primary transition-colors"
+                  className="flex items-center gap-1.5 font-semibold text-xs text-foreground tracking-normal hover:text-primary transition-colors"
                   onClick={() => onSort("shiftId")}
                 >
                   <span>Station / Shift</span>
@@ -133,7 +133,7 @@ export function FuelDispensingTable({
               <TableHead className="w-[130px]">
                 <button
                   type="button"
-                  className="flex items-center gap-1.5 font-semibold text-xs text-foreground uppercase tracking-wider hover:text-primary transition-colors"
+                  className="flex items-center gap-1.5 font-semibold text-xs text-foreground tracking-normal hover:text-primary transition-colors"
                   onClick={() => onSort("fuelType")}
                 >
                   <span>Fuel Type</span>
@@ -141,18 +141,18 @@ export function FuelDispensingTable({
                 </button>
               </TableHead>
 
-              <TableHead className="w-[120px] text-right font-semibold text-xs text-foreground uppercase tracking-wider">
+              <TableHead className="w-[120px] text-right font-semibold text-xs text-foreground tracking-normal">
                 Opening (Units)
               </TableHead>
 
-              <TableHead className="w-[120px] text-right font-semibold text-xs text-foreground uppercase tracking-wider">
+              <TableHead className="w-[120px] text-right font-semibold text-xs text-foreground tracking-normal">
                 Closing (Units)
               </TableHead>
 
               <TableHead className="w-[150px] text-right">
                 <button
                   type="button"
-                  className="flex items-center justify-end gap-1.5 w-full font-semibold text-xs text-foreground uppercase tracking-wider hover:text-primary transition-colors"
+                  className="flex items-center justify-end gap-1.5 w-full font-semibold text-xs text-foreground tracking-normal hover:text-primary transition-colors"
                   onClick={() => onSort("dispensedQuantity")}
                 >
                   <span>Dispensed Qty</span>
@@ -163,7 +163,7 @@ export function FuelDispensingTable({
               <TableHead className="w-[130px]">
                 <button
                   type="button"
-                  className="flex items-center gap-1.5 font-semibold text-xs text-foreground uppercase tracking-wider hover:text-primary transition-colors"
+                  className="flex items-center gap-1.5 font-semibold text-xs text-foreground tracking-normal hover:text-primary transition-colors"
                   onClick={() => onSort("status")}
                 >
                   <span>Status</span>
@@ -171,7 +171,7 @@ export function FuelDispensingTable({
                 </button>
               </TableHead>
 
-              <TableHead className="w-[80px] text-right font-semibold text-xs text-foreground uppercase tracking-wider">
+              <TableHead className="w-[80px] text-right font-semibold text-xs text-foreground tracking-normal">
                 Actions
               </TableHead>
             </TableRow>
@@ -223,7 +223,7 @@ export function FuelDispensingTable({
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5 text-xs text-muted-foreground pl-5">
-                        <span className="font-mono text-[11px] font-semibold text-primary">
+                        <span className="font-mono text-xs font-semibold text-primary">
                           {shift?.shiftCode || record.shiftId}
                         </span>
                         <span>•</span>
@@ -256,10 +256,10 @@ export function FuelDispensingTable({
                   {/* Dispensed Qty */}
                   <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                     <div className="flex flex-col items-end">
-                      <span className="font-mono font-bold text-sm text-foreground tracking-tight">
+                      <span className="font-mono font-semibold text-sm text-foreground tracking-tight">
                         {formatNumber(record.dispensedQuantity)}
                       </span>
-                      <span className="text-[10px] text-muted-foreground font-sans">
+                      <span className="text-xs text-muted-foreground font-sans">
                         {record.unit} (Informational)
                       </span>
                     </div>

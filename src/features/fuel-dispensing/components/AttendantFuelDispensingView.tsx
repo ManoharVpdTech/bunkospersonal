@@ -189,7 +189,7 @@ export function AttendantFuelDispensingView() {
           </Link>
         </Button>
         <div className="flex-1">
-          <h1 className="text-xl font-bold tracking-tight text-foreground">Fuel Dispensing</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">Fuel Dispensing</h1>
           <p className="text-xs text-muted-foreground">{currentShift.name} ({currentShift.shiftCode})</p>
         </div>
       </div>
@@ -232,11 +232,11 @@ export function AttendantFuelDispensingView() {
         <CardContent className="p-4 flex items-center justify-between">
           <div>
             <p className="text-sm font-medium">Total Dispensed</p>
-            <p className="text-2xl font-bold font-mono mt-1">{totalVolume.toLocaleString()} <span className="text-sm font-normal text-muted-foreground">L / KG</span></p>
+            <p className="text-2xl font-semibold font-mono mt-1">{totalVolume.toLocaleString()} <span className="text-sm font-normal text-muted-foreground">L / KG</span></p>
           </div>
           <div className="text-right">
             <p className="text-sm font-medium">Est. Gross</p>
-            <p className="text-lg font-bold font-mono mt-1">₹{totalGross.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+            <p className="text-lg font-semibold font-mono mt-1">₹{totalGross.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
           </div>
         </CardContent>
       </Card>
@@ -270,8 +270,8 @@ export function AttendantFuelDispensingView() {
                     <div className="flex justify-between items-start mb-4">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-bold">Nozzle {nozzle.nozzleNumber}</span>
-                          <Badge variant="outline" className="text-[10px] uppercase border-primary/30 bg-primary/5 text-primary">
+                          <span className="font-semibold">Nozzle {nozzle.nozzleNumber}</span>
+                          <Badge variant="outline" className="text-xs uppercase border-primary/30 bg-primary/5 text-primary">
                             <Fuel className="mr-1 h-3 w-3" />
                             {nozzle.fuelType.name}
                           </Badge>
@@ -309,7 +309,7 @@ export function AttendantFuelDispensingView() {
                           disabled={readOnly || isMutating}
                           className={`h-9 font-mono text-xs ${isClosingLower ? "border-amber-500" : ""}`}
                         />
-                        {isClosingLower && <p className="text-[10px] text-amber-500">Lower than opening</p>}
+                        {isClosingLower && <p className="text-xs text-amber-500">Lower than opening</p>}
                       </div>
                     </div>
 
@@ -343,7 +343,7 @@ export function AttendantFuelDispensingView() {
                     {grossPreview !== null && (
                       <div className="rounded bg-muted/40 p-2 mt-2 text-xs flex items-center justify-between border">
                         <span className="text-muted-foreground">Gross Value:</span>
-                        <span className="font-mono font-bold text-foreground">
+                        <span className="font-mono font-semibold text-foreground">
                           ₹{grossPreview.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                       </div>
@@ -364,7 +364,7 @@ export function AttendantFuelDispensingView() {
 
       {/* Actions Fixed Bottom */}
       {!isAllSubmitted && dispensers.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/95 backdrop-blur-md border-t shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10 flex flex-col gap-2 sm:relative sm:bg-transparent sm:border-0 sm:shadow-none sm:p-0">
+        <div className="fixed bottom-0 left-0 right-0 p-4 bg-card border-t shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10 flex flex-col gap-2 sm:relative sm:bg-transparent sm:border-0 sm:shadow-none sm:p-0">
           <div className="flex gap-3">
             <Button 
               variant="outline" 

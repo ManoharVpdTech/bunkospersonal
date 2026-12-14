@@ -66,7 +66,7 @@ export function ControlStationsView() {
       {/* 1. Header */}
       <PageHeader
         title="Station Network Catalog"
-        description="Platform-wide directory of all fuel retail stations across customer organizations."
+        description="Find a station and check which organization manages it"
       />
 
       {/* 2. Metric Summary */}
@@ -93,7 +93,7 @@ export function ControlStationsView() {
       </div>
 
       {/* 3. Filter Bar */}
-      <div className="rounded-lg border border-border bg-card p-4 shadow-xs">
+      <div className="rounded-lg border border-border bg-card p-4">
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -158,7 +158,7 @@ export function ControlStationsView() {
       ) : (
         <>
           {/* Desktop Table View */}
-          <div className="hidden md:block rounded-lg border border-border bg-card shadow-xs overflow-hidden">
+          <div className="hidden md:block rounded-lg border border-border bg-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -178,7 +178,7 @@ export function ControlStationsView() {
                     className="cursor-pointer hover:bg-muted/40 transition-colors"
                     onClick={() => handleOpenDetails(stn)}
                   >
-                    <TableCell className="font-mono text-xs font-bold text-foreground">
+                    <TableCell className="font-mono text-xs font-semibold text-foreground">
                       <span className="bg-muted px-2 py-0.5 rounded border border-border">
                         {stn.code}
                       </span>
@@ -229,13 +229,13 @@ export function ControlStationsView() {
             {stations.map((stn) => (
               <Card
                 key={stn.id}
-                className="border-border shadow-xs hover:border-primary/40 transition-colors cursor-pointer"
+                className="border-border hover:border-primary/40 transition-colors cursor-pointer"
                 onClick={() => handleOpenDetails(stn)}
               >
                 <CardHeader className="p-4 pb-2">
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="font-mono text-[10px] bg-muted px-1.5 py-0.5 rounded border border-border">
+                      <span className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded border border-border">
                         {stn.code}
                       </span>
                       <h4 className="text-sm font-semibold text-foreground pt-1">{stn.name}</h4>
@@ -252,7 +252,7 @@ export function ControlStationsView() {
                     <span>Location:</span>
                     <span>{stn.city}, {stn.state}</span>
                   </div>
-                  <div className="flex items-center justify-between pt-2 border-t border-border/50 text-[11px] font-mono text-muted-foreground">
+                  <div className="flex items-center justify-between pt-2 border-t border-border/50 text-xs font-mono text-muted-foreground">
                     <span>{stn.dispenserCount} Dispensers</span>
                     <span>{stn.nozzleCount} Nozzles</span>
                     <span>{stn.tankCount} Tanks</span>
@@ -271,12 +271,12 @@ export function ControlStationsView() {
             <div className="space-y-6">
               <SheetHeader className="pb-3 border-b border-border">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs bg-muted px-2 py-0.5 rounded font-bold">
+                  <span className="font-mono text-xs bg-muted px-2 py-0.5 rounded font-semibold">
                     {selectedStation.code}
                   </span>
                   <ControlStatusBadge status={selectedStation.status} size="sm" />
                 </div>
-                <SheetTitle className="text-lg font-bold text-foreground pt-1">
+                <SheetTitle className="text-lg font-semibold text-foreground pt-1">
                   {selectedStation.name}
                 </SheetTitle>
                 <SheetDescription className="text-xs text-muted-foreground">
@@ -285,7 +285,7 @@ export function ControlStationsView() {
               </SheetHeader>
 
               <div className="space-y-3">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h4 className="text-xs font-semibold tracking-normal text-muted-foreground">
                   Tenant Organization
                 </h4>
                 <div className="rounded-lg border border-border p-3.5 space-y-2 bg-card text-xs">
@@ -307,27 +307,27 @@ export function ControlStationsView() {
               </div>
 
               <div className="space-y-3">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h4 className="text-xs font-semibold tracking-normal text-muted-foreground">
                   Physical Hardware Nodes
                 </h4>
                 <div className="grid grid-cols-3 gap-2 text-center font-mono">
                   <div className="rounded-lg border border-border p-2.5 bg-card">
-                    <span className="text-[10px] text-muted-foreground block uppercase">Dispensers</span>
-                    <span className="text-base font-bold text-foreground">{selectedStation.dispenserCount}</span>
+                    <span className="text-xs text-muted-foreground block uppercase">Dispensers</span>
+                    <span className="text-base font-semibold text-foreground">{selectedStation.dispenserCount}</span>
                   </div>
                   <div className="rounded-lg border border-border p-2.5 bg-card">
-                    <span className="text-[10px] text-muted-foreground block uppercase">Nozzles</span>
-                    <span className="text-base font-bold text-foreground">{selectedStation.nozzleCount}</span>
+                    <span className="text-xs text-muted-foreground block uppercase">Nozzles</span>
+                    <span className="text-base font-semibold text-foreground">{selectedStation.nozzleCount}</span>
                   </div>
                   <div className="rounded-lg border border-border p-2.5 bg-card">
-                    <span className="text-[10px] text-muted-foreground block uppercase">Tanks</span>
-                    <span className="text-base font-bold text-foreground">{selectedStation.tankCount}</span>
+                    <span className="text-xs text-muted-foreground block uppercase">Tanks</span>
+                    <span className="text-base font-semibold text-foreground">{selectedStation.tankCount}</span>
                   </div>
                 </div>
               </div>
 
               <div className="space-y-3">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h4 className="text-xs font-semibold tracking-normal text-muted-foreground">
                   Operational Staff Assignment
                 </h4>
                 <div className="rounded-lg border border-border p-3.5 space-y-2 bg-card text-xs">

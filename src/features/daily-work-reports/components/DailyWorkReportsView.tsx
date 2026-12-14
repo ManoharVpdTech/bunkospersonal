@@ -329,7 +329,7 @@ export function DailyWorkReportsView() {
       {/* Page Title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Daily Work Reports
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
@@ -366,7 +366,7 @@ export function DailyWorkReportsView() {
           <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 w-full">
             <div>
-              <AlertTitle className="text-xs font-bold">
+              <AlertTitle className="text-xs font-semibold">
                 PDF Report Generated — {lastGeneratedNotice.reportId}
               </AlertTitle>
               <AlertDescription className="text-xs opacity-90">

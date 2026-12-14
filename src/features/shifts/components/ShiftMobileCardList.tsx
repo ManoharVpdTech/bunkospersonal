@@ -87,7 +87,7 @@ export function ShiftMobileCardList({
               <div className="flex items-start justify-between gap-2">
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-muted text-foreground border border-border">
+                    <span className="font-mono text-xs font-semibold px-1.5 py-0.5 rounded bg-muted text-foreground border border-border">
                       {shift.shiftCode}
                     </span>
                     <ShiftStatusBadge status={shift.status} size="sm" />
@@ -186,7 +186,7 @@ export function ShiftMobileCardList({
               {/* Station & Timing Info */}
               <div className="grid grid-cols-2 gap-2 text-xs py-2 border-y border-border/50">
                 <div className="space-y-0.5">
-                  <span className="text-[11px] text-muted-foreground block font-medium">Station</span>
+                  <span className="text-xs text-muted-foreground block font-medium">Station</span>
                   <div className="font-semibold text-foreground flex items-center gap-1 truncate">
                     <Building2 className="h-3.5 w-3.5 text-primary shrink-0" />
                     <span className="truncate">{station?.name || shift.stationId}</span>
@@ -194,12 +194,12 @@ export function ShiftMobileCardList({
                 </div>
 
                 <div className="space-y-0.5">
-                  <span className="text-[11px] text-muted-foreground block font-medium">Timing</span>
+                  <span className="text-xs text-muted-foreground block font-medium">Timing</span>
                   <div className="font-semibold text-foreground flex items-center gap-1 font-mono">
                     <Clock className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                     <span>{shift.startTime} – {shift.endTime}</span>
                   </div>
-                  <span className="text-[10px] text-muted-foreground block">{formatDate(shift.shiftDate)}</span>
+                  <span className="text-xs text-muted-foreground block">{formatDate(shift.shiftDate)}</span>
                 </div>
               </div>
 

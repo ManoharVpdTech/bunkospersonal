@@ -144,7 +144,7 @@ export function ComplianceDocumentDetailsSheet({
 
             {/* Description */}
             <div className="space-y-2">
-              <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Description</h4>
+              <h4 className="text-sm font-semibold text-muted-foreground tracking-normal">Description</h4>
               <p className="text-sm bg-card border border-border rounded-lg p-3 whitespace-pre-wrap">
                 {document.description || "No description provided."}
               </p>
@@ -152,7 +152,7 @@ export function ComplianceDocumentDetailsSheet({
 
             {/* Attachment */}
             <div className="space-y-2">
-              <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Attachment</h4>
+              <h4 className="text-sm font-semibold text-muted-foreground tracking-normal">Attachment</h4>
               {document.attachmentName ? (
                 <div className="flex items-center p-3 border border-border rounded-lg bg-card">
                   <div className="bg-blue-100 dark:bg-blue-900/50 p-2 rounded mr-3 text-blue-600 dark:text-blue-400">

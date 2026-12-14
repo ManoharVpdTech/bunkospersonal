@@ -35,7 +35,7 @@ export function Breadcrumbs({ items, showHome = true, className }: BreadcrumbsPr
       // Try finding friendly label from navigation registry
       const matchedNav = BUNKOS_NAVIGATION_ITEMS.find((item) => item.href === cumulativeHref);
 
-      let label = matchedNav?.label;
+      let label = segment === "dealer" ? "Owner" : matchedNav?.label;
       if (!label) {
         label = segment
           .replace(/-/g, " ")
@@ -56,7 +56,7 @@ export function Breadcrumbs({ items, showHome = true, className }: BreadcrumbsPr
     <nav
       aria-label="Breadcrumb"
       className={cn(
-        "flex items-center space-x-1.5 text-xs text-muted-foreground min-w-0 overflow-hidden",
+        "flex items-center space-x-3 text-sm text-muted-foreground min-w-0 overflow-hidden",
         className
       )}
     >
