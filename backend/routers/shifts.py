@@ -152,13 +152,119 @@ def start_shift(shift_id: str):
     return _first_or_404(result)
 
 
+def _deduct_shift_inventory(shift_id: str, station_id: str, now_iso: str) -> None:
+    """Deduct dispensed fuel (closing - opening meter readings) from fuel_inventory on shift submit."""
+    from routers.inventory import ensure_station_inventory_initialized, _calculate_stock_status
+
+    readings = (
+        supabase.table("meter_readings")
+        .select("nozzle_id, reading_type, reading_value, fuel_type")
+        .eq("shift_id", shift_id)
+        .execute()
+        .data
+        or []
+    )
+    if not readings:
+        return
+
+    by_nozzle: dict[str, dict] = {}
+    for r in readings:
+        nid = r.get("nozzle_id")
+        if not nid:
+            continue
+        entry = by_nozzle.setdefault(nid, {"fuel_type": r.get("fuel_type")})
+        rtype = (r.get("reading_type") or "").upper()
+        if rtype == "OPENING":
+            entry["opening"] = float(r.get("reading_value") or 0)
+        elif rtype == "CLOSING":
+            entry["closing"] = float(r.get("reading_value") or 0)
+
+    dispensed_by_fuel: dict[str, tuple[float, object]] = {}
+    for entry in by_nozzle.values():
+        if "opening" in entry and "closing" in entry:
+            qty = max(0.0, entry["closing"] - entry["opening"])
+            if qty > 0:
+                ft = entry.get("fuel_type")
+                ft_key = ft.get("id") if isinstance(ft, dict) else str(ft or "")
+                if ft_key:
+                    prev_qty, _ = dispensed_by_fuel.get(ft_key, (0.0, ft))
+                    dispensed_by_fuel[ft_key] = (prev_qty + qty, ft)
+
+    if not dispensed_by_fuel:
+        return
+
+    ensure_station_inventory_initialized(station_id)
+    inv_rows = (
+        supabase.table("fuel_inventory")
+        .select("*")
+        .eq("station_id", station_id)
+        .execute()
+        .data
+        or []
+    )
+
+    for ft_key, (qty, ft_obj) in dispensed_by_fuel.items():
+        matching = [
+            inv for inv in inv_rows
+            if (inv.get("fuel_type").get("id") if isinstance(inv.get("fuel_type"), dict) else str(inv.get("fuel_type") or "")) == ft_key
+        ]
+        if not matching:
+            continue
+        inv = matching[0]
+        new_dispensed = float(inv.get("fuel_dispensed") or 0) + qty
+        new_closing = max(
+            0.0,
+            float(inv.get("opening_stock") or 0)
+            + float(inv.get("fuel_received") or 0)
+            - new_dispensed
+            + float(inv.get("adjustments") or 0),
+        )
+        cap = float(inv.get("tank_capacity") or 0)
+        new_avail = max(0.0, cap - new_closing)
+        new_pct = round((new_closing / cap) * 100, 2) if cap > 0 else 0.0
+        supabase.table("fuel_inventory").update(
+            {
+                "fuel_dispensed": new_dispensed,
+                "closing_stock": new_closing,
+                "available_capacity": new_avail,
+                "stock_level_percentage": new_pct,
+                "stock_status": _calculate_stock_status(new_pct),
+                "last_updated_at": now_iso,
+                "updated_at": now_iso,
+            }
+        ).eq("id", inv["id"]).execute()
+
+        ts = int(datetime.utcnow().timestamp() * 1000)
+        supabase.table("inventory_movements").insert(
+            {
+                "id": f"mov-sh-{ts}-{ft_key}",
+                "station_id": station_id,
+                "tank_id": inv["tank_id"],
+                "fuel_type": ft_obj,
+                "movement_type": "DISPENSE",
+                "quantity": qty,
+                "unit": "Litres",
+                "reference_type": "SHIFT",
+                "reference_id": shift_id,
+                "reason": f"Shift {shift_id} fuel dispensed",
+                "created_at": now_iso,
+            }
+        ).execute()
+
+
 @router.patch("/{shift_id}/submit")
 def submit_shift(shift_id: str, body: dict = {}):
     now = datetime.utcnow().isoformat()
-    existing = _get_shift_or_404(shift_id, "notes")
+    existing = _get_shift_or_404(shift_id, "notes, status, station_id")
+    was_already_submitted = existing.get("status") in ("Submitted", "Under Verification", "Verified", "Closed")
     notes = body.get("notes")
     updated_notes = f"{existing['notes']} | Note: {notes}" if notes and existing.get("notes") else notes or existing.get("notes")
     result = supabase.table("shifts").update({"status": "Submitted", "submitted_at": now, "updated_at": now, "notes": updated_notes}).eq("id", shift_id).execute()
+    if not was_already_submitted and existing.get("station_id"):
+        try:
+            _deduct_shift_inventory(shift_id, existing["station_id"], now)
+        except Exception:
+            pass
     return _first_or_404(result)
 
 
