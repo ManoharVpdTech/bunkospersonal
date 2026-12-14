@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from auth_utils import get_current_user, require_roles
 from database import supabase
+from stock_sync import sync_daily_fuel_register, sync_daily_fuel_register_month
 
 router = APIRouter(prefix="/inventory", tags=["inventory"])
 
@@ -239,6 +240,66 @@ def get_adjustment_requests(
         query = query.eq("station_id", stationId)
     rows = query.order("requested_at", desc=True).execute().data or []
     return [_serialize_adjustment(r) for r in rows]
+
+
+def _serialize_daily_register(row: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        "id": row["id"],
+        "stationId": row["station_id"],
+        "fuelType": row["fuel_type"],
+        "fuelTypeCode": row["fuel_type_code"],
+        "registerDate": row["register_date"],
+        "openingStock": float(row.get("opening_stock") or 0),
+        "receiptsLitres": float(row.get("receipts_litres") or 0),
+        "totalAvailable": float(row.get("total_available") or 0),
+        "meterSalesLitres": float(row.get("meter_sales_litres") or 0),
+        "pumpTestingLitres": float(row.get("pump_testing_litres") or 0),
+        "actualSalesLitres": float(row.get("actual_sales_litres") or 0),
+        "closingStock": float(row.get("closing_stock") or 0),
+        "totalDipStock": float(row.get("total_dip_stock") or 0),
+        "variationLitres": float(row.get("variation_litres") or 0),
+        "waterDipMm": float(row.get("water_dip_mm") or 0),
+        "tankDips": row.get("tank_dips") or [],
+        "pumpReadings": row.get("pump_readings") or [],
+        "remarks": row.get("remarks"),
+        "createdAt": row.get("created_at"),
+        "updatedAt": row.get("updated_at"),
+    }
+
+
+@router.get("/daily-register")
+def get_daily_fuel_register(
+    stationId: str = Query(...),
+    month: Optional[str] = Query(default=None, description="YYYY-MM"),
+    fuelTypeCode: Optional[str] = Query(default=None),
+    _user: Dict[str, Any] = Depends(get_current_user),
+):
+    target_month = (month or datetime.now(timezone.utc).strftime("%Y-%m")).strip()
+    target_code = fuelTypeCode.strip().upper() if fuelTypeCode and fuelTypeCode != "ALL" else None
+
+    try:
+        rows = sync_daily_fuel_register_month(stationId, target_month, target_code)
+        return [
+            _serialize_daily_register(r)
+            for r in rows
+            if str(r.get("register_date") or "").startswith(target_month)
+        ]
+    except Exception:
+        return []
+
+
+@router.post("/daily-register/sync")
+def trigger_daily_register_sync(
+    body: Dict[str, Any],
+    _user: Dict[str, Any] = Depends(require_roles("DEALER_OWNER", "STATION_MANAGER", "SUPER_ADMIN")),
+):
+    station_id = body.get("stationId")
+    reg_date = body.get("registerDate") or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    ft_code = body.get("fuelTypeCode")
+    if not station_id:
+        raise HTTPException(status_code=400, detail="stationId is required.")
+    rows = sync_daily_fuel_register(station_id, reg_date, ft_code)
+    return [_serialize_daily_register(r) for r in rows]
 
 
 @router.get("/tank/{tank_id}")

@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FuelDispenser, FuelNozzle, NozzleFormData, FuelTypeRef } from "@/types/dispenser";
+import { FuelTank } from "@/types/tank";
 import { NozzleBadge } from "./NozzleBadge";
 
 interface NozzleFormDialogProps {
@@ -30,6 +31,7 @@ interface NozzleFormDialogProps {
   dispenser: FuelDispenser | null;
   nozzle: FuelNozzle | null; // null for Add, FuelNozzle for Edit
   fuelTypes: FuelTypeRef[];
+  tanks?: FuelTank[];
   onSubmit: (data: NozzleFormData) => Promise<void>;
 }
 
@@ -42,6 +44,7 @@ interface NozzleFormFieldsProps {
   initialData: NozzleFormData;
   isEditing: boolean;
   fuelTypes: FuelTypeRef[];
+  tanks: FuelTank[];
   onClose: () => void;
   onSubmit: (data: NozzleFormData) => Promise<void>;
 }
@@ -50,6 +53,7 @@ function NozzleFormFields({
   initialData,
   isEditing,
   fuelTypes,
+  tanks,
   onClose,
   onSubmit,
 }: NozzleFormFieldsProps) {
@@ -57,6 +61,20 @@ function NozzleFormFields({
   const [errors, setErrors] = React.useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
+
+  const selectedFuelType = React.useMemo(
+    () => fuelTypes.find((f) => f.id === formData.fuelTypeId),
+    [fuelTypes, formData.fuelTypeId]
+  );
+
+  const matchingTanks = React.useMemo(() => {
+    const code = selectedFuelType?.code?.toUpperCase();
+    return tanks.filter(
+      (t) =>
+        t.fuelType.id === formData.fuelTypeId ||
+        (code && t.fuelType.code?.toUpperCase() === code)
+    );
+  }, [tanks, formData.fuelTypeId, selectedFuelType]);
 
   const validate = (): boolean => {
     const nextErrors: FormErrors = {};
@@ -130,7 +148,20 @@ function NozzleFormFields({
           <Select
             value={formData.fuelTypeId}
             onValueChange={(val) =>
-              setFormData((prev) => ({ ...prev, fuelTypeId: val }))
+              setFormData((prev) => {
+                const nextFt = fuelTypes.find((f) => f.id === val);
+                const nextMatches = tanks.filter(
+                  (t) =>
+                    t.fuelType.id === val ||
+                    (nextFt?.code && t.fuelType.code?.toUpperCase() === nextFt.code.toUpperCase())
+                );
+                const stillValid = nextMatches.some((t) => t.id === prev.tankId);
+                return {
+                  ...prev,
+                  fuelTypeId: val,
+                  tankId: stillValid ? prev.tankId : nextMatches[0]?.id || null,
+                };
+              })
             }
           >
             <SelectTrigger id="fuel-type" className="h-9 text-xs">
@@ -150,6 +181,39 @@ function NozzleFormFields({
           {errors.fuelTypeId && (
             <p className="text-[11px] text-destructive">{errors.fuelTypeId}</p>
           )}
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="connected-tank" className="text-xs font-medium">
+            Connected Underground Tank
+          </Label>
+          <Select
+            value={formData.tankId || "__AUTO__"}
+            onValueChange={(val) =>
+              setFormData((prev) => ({ ...prev, tankId: val === "__AUTO__" ? null : val }))
+            }
+          >
+            <SelectTrigger id="connected-tank" className="h-9 text-xs">
+              <SelectValue placeholder="Select underground tank..." />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__AUTO__">
+                <span className="text-xs text-muted-foreground">Auto-match by fuel grade</span>
+              </SelectItem>
+              {matchingTanks.map((tk) => (
+                <SelectItem key={tk.id} value={tk.id}>
+                  <span className="text-xs font-mono">
+                    {tk.tankNumber} — {tk.name}
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-[10px] text-muted-foreground">
+            {matchingTanks.length === 0
+              ? "No tanks found for this fuel grade at this station yet."
+              : "Verified sales from this nozzle will auto-deduct from the selected tank."}
+          </p>
         </div>
 
         <DialogFooter className="pt-3 border-t border-border flex items-center justify-end gap-2">
@@ -192,6 +256,7 @@ export function NozzleFormDialog({
   dispenser,
   nozzle,
   fuelTypes,
+  tanks = [],
   onSubmit,
 }: NozzleFormDialogProps) {
   const isEditing = Boolean(nozzle);
@@ -201,15 +266,23 @@ export function NozzleFormDialog({
       return {
         nozzleNumber: nozzle.nozzleNumber,
         fuelTypeId: nozzle.fuelType.id,
+        tankId: nozzle.tankId ?? null,
         status: nozzle.status,
       };
     }
+    const defaultFt = fuelTypes[0];
+    const defaultTank = tanks.find(
+      (t) =>
+        t.fuelType.id === defaultFt?.id ||
+        (defaultFt?.code && t.fuelType.code?.toUpperCase() === defaultFt.code.toUpperCase())
+    );
     return {
       nozzleNumber: "",
-      fuelTypeId: fuelTypes[0]?.id || "",
+      fuelTypeId: defaultFt?.id || "",
+      tankId: defaultTank?.id || null,
       status: "Active",
     };
-  }, [nozzle, fuelTypes]);
+  }, [nozzle, fuelTypes, tanks]);
 
   if (!dispenser) return null;
 
@@ -240,6 +313,7 @@ export function NozzleFormDialog({
             initialData={initialData}
             isEditing={isEditing}
             fuelTypes={fuelTypes}
+            tanks={tanks}
             onClose={() => onOpenChange(false)}
             onSubmit={onSubmit}
           />

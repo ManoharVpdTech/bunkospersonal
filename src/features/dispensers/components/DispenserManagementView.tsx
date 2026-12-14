@@ -18,12 +18,14 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FuelStation } from "@/types/station";
+import { FuelTank } from "@/types/tank";
 import {
   FuelDispenser,
   FuelNozzle,
   DispenserFormData,
   NozzleFormData,
 } from "@/types/dispenser";
+import { tankService } from "@/features/tanks/services/tankService";
 import { useDispensers } from "../hooks/useDispensers";
 import { DispenserSummaryCards } from "./DispenserSummaryCards";
 import { DispenserToolbar } from "./DispenserToolbar";
@@ -59,6 +61,22 @@ export function DispenserManagementView({ station }: DispenserManagementViewProp
     updateNozzle,
     toggleNozzleStatus,
   } = useDispensers(station.id);
+
+  const [tanks, setTanks] = React.useState<FuelTank[]>([]);
+  React.useEffect(() => {
+    let active = true;
+    tankService
+      .getTanks(station.id)
+      .then((list) => {
+        if (active) setTanks(list);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [station.id]);
+
+  const tankMap = React.useMemo(() => new Map(tanks.map((t) => [t.id, t])), [tanks]);
 
   // Dispenser Modals State
   const [dispenserFormOpen, setDispenserFormOpen] = React.useState(false);
@@ -284,6 +302,7 @@ export function DispenserManagementView({ station }: DispenserManagementViewProp
                 <DispenserCard
                   key={dispenser.id}
                   dispenser={dispenser}
+                  tankMap={tankMap}
                   onViewDetails={setViewingDispenser}
                   onEditDispenser={handleOpenEditDispenser}
                   onToggleDispenserStatus={setStatusConfirmDispenser}
@@ -332,6 +351,7 @@ export function DispenserManagementView({ station }: DispenserManagementViewProp
         dispenser={targetDispenserForNozzle}
         nozzle={editingNozzle}
         fuelTypes={fuelTypes}
+        tanks={tanks}
         onSubmit={handleNozzleFormSubmit}
       />
 
@@ -340,6 +360,7 @@ export function DispenserManagementView({ station }: DispenserManagementViewProp
         open={Boolean(viewingDispenser)}
         onOpenChange={(open) => !open && setViewingDispenser(null)}
         dispenser={viewingDispenser}
+        tankMap={tankMap}
         stationName={station.name}
         onEdit={(d) => {
           setViewingDispenser(null);

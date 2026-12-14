@@ -14,6 +14,8 @@ export interface NozzleMeterPair {
   opening?: MeterReading;
   closing?: MeterReading;
   volumeDispensed: number | null;
+  pumpTestingLitres: number;
+  actualSalesLitres: number | null;
 }
 
 export interface ShiftMeterGroup {
@@ -21,6 +23,8 @@ export interface ShiftMeterGroup {
   stationId: string;
   nozzles: NozzleMeterPair[];
   totalVolumeDispensed: number;
+  totalPumpTesting: number;
+  totalActualSales: number;
   pairedCount: number;
   hasNegativeAnomaly: boolean;
   aggregateStatus: MeterReadingStatus;
@@ -67,6 +71,8 @@ export function groupMeterReadingsByShift(readings: MeterReading[]): ShiftMeterG
           opening: r.readingType === "OPENING" ? r : undefined,
           closing: r.readingType === "CLOSING" ? r : undefined,
           volumeDispensed: null,
+          pumpTestingLitres: 0,
+          actualSalesLitres: null,
         });
       } else {
         if (r.readingType === "OPENING" && !existing.opening) existing.opening = r;
@@ -76,6 +82,8 @@ export function groupMeterReadingsByShift(readings: MeterReading[]): ShiftMeterG
 
     const nozzles: NozzleMeterPair[] = [];
     let totalVolumeDispensed = 0;
+    let totalPumpTesting = 0;
+    let totalActualSales = 0;
     let pairedCount = 0;
     let hasNegativeAnomaly = false;
 
@@ -84,12 +92,24 @@ export function groupMeterReadingsByShift(readings: MeterReading[]): ShiftMeterG
         pair.opening && pair.closing
           ? Number((pair.closing.readingValue - pair.opening.readingValue).toFixed(2))
           : null;
+      const rawTesting = Number((pair.closing?.pumpTestingLitres ?? 0).toFixed(2));
+      const testing = vol !== null && vol > 0 ? Math.min(vol, Math.max(0, rawTesting)) : Math.max(0, rawTesting);
+      const actual = vol !== null ? Number(Math.max(0, vol - testing).toFixed(2)) : null;
       if (vol !== null) {
         pairedCount += 1;
         if (vol < 0) hasNegativeAnomaly = true;
-        else totalVolumeDispensed += vol;
+        else {
+          totalVolumeDispensed += vol;
+          totalPumpTesting += testing;
+          totalActualSales += actual ?? 0;
+        }
       }
-      nozzles.push({ ...pair, volumeDispensed: vol });
+      nozzles.push({
+        ...pair,
+        volumeDispensed: vol,
+        pumpTestingLitres: Number(testing.toFixed(2)),
+        actualSalesLitres: actual,
+      });
     }
 
     const isPending = (r?: MeterReading) =>
@@ -110,6 +130,8 @@ export function groupMeterReadingsByShift(readings: MeterReading[]): ShiftMeterG
       stationId: shiftReadings[0].stationId,
       nozzles,
       totalVolumeDispensed: Number(totalVolumeDispensed.toFixed(2)),
+      totalPumpTesting: Number(totalPumpTesting.toFixed(2)),
+      totalActualSales: Number(totalActualSales.toFixed(2)),
       pairedCount,
       hasNegativeAnomaly,
       aggregateStatus: pickAggregateMeterStatus(shiftReadings.map((r) => r.status)),
@@ -146,6 +168,7 @@ function toReading(row: Record<string, unknown>): MeterReading {
     nozzleId: (row.nozzle_id ?? row.nozzleId) as string,
     readingType: (row.reading_type ?? row.readingType) as MeterReadingType,
     readingValue: Number(row.reading_value ?? row.readingValue),
+    pumpTestingLitres: Number(row.pump_testing_litres ?? row.pumpTestingLitres ?? 0),
     recordedAt: (row.recorded_at ?? row.recordedAt) as string,
     recordedBy: (row.recorded_by ?? row.recordedBy) as string,
     status: row.status as MeterReading["status"],

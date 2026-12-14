@@ -12,6 +12,8 @@ import {
   XCircle,
   MapPin,
   Layers,
+  Pencil,
+  Plus,
 } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -47,9 +49,12 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useShell } from "@/components/layout/ShellContext";
 import { useDispensers } from "../hooks/useDispensers";
-import { FuelDispenser } from "@/types/dispenser";
-import { NozzleBadge } from "./NozzleBadge";
+import { FuelDispenser, FuelNozzle, NozzleFormData } from "@/types/dispenser";
 import { BunkOSStatus } from "@/types/common";
+import { FuelTank } from "@/types/tank";
+import { tankService } from "@/features/tanks/services/tankService";
+import { NozzleBadge } from "./NozzleBadge";
+import { NozzleFormDialog } from "./NozzleFormDialog";
 
 export function ManagerDispenserView() {
   const { user } = useAuth();
@@ -60,8 +65,10 @@ export function ManagerDispenserView() {
   const stationName = currentStation?.name || user?.stationName || "Station Dispensers";
 
   const {
+    dispensers,
     filteredDispensers,
     summary,
+    fuelTypes,
     isLoading,
     error,
     searchQuery,
@@ -69,14 +76,47 @@ export function ManagerDispenserView() {
     statusFilter,
     setStatusFilter,
     refetch,
+    addNozzle,
+    updateNozzle,
   } = useDispensers(stationId);
 
-  const [selectedDispenser, setSelectedDispenser] = React.useState<FuelDispenser | null>(null);
+  const [tanks, setTanks] = React.useState<FuelTank[]>([]);
+  React.useEffect(() => {
+    let active = true;
+    tankService
+      .getTanks(stationId)
+      .then((list) => {
+        if (active) setTanks(list);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [stationId]);
+
+  const tankMap = React.useMemo(() => new Map(tanks.map((t) => [t.id, t])), [tanks]);
+
+  const [selectedDispenserId, setSelectedDispenserId] = React.useState<string | null>(null);
+  const selectedDispenser = React.useMemo(
+    () => dispensers.find((d) => d.id === selectedDispenserId) || null,
+    [dispensers, selectedDispenserId]
+  );
   const [detailsOpen, setDetailsOpen] = React.useState(false);
+  const [nozzleFormOpen, setNozzleFormOpen] = React.useState(false);
+  const [editingNozzle, setEditingNozzle] = React.useState<FuelNozzle | null>(null);
 
   const handleInspect = (dispenser: FuelDispenser) => {
-    setSelectedDispenser(dispenser);
+    setSelectedDispenserId(dispenser.id);
     setDetailsOpen(true);
+  };
+
+  const handleNozzleSubmit = async (data: NozzleFormData) => {
+    if (!selectedDispenser) return;
+    if (editingNozzle) {
+      await updateNozzle(selectedDispenser.id, editingNozzle.id, data);
+    } else {
+      await addNozzle(selectedDispenser.id, data);
+    }
   };
 
   return (
@@ -405,41 +445,89 @@ export function ManagerDispenserView() {
 
               {/* Nozzle Telemetry List */}
               <div className="space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                  <Layers className="h-3.5 w-3.5 text-primary" />
-                  Nozzle Configuration
-                </h4>
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                    <Layers className="h-3.5 w-3.5 text-primary" />
+                    Nozzle Configuration
+                  </h4>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 text-xs gap-1 px-2"
+                    onClick={() => {
+                      setEditingNozzle(null);
+                      setNozzleFormOpen(true);
+                    }}
+                  >
+                    <Plus className="h-3 w-3" />
+                    Add Nozzle
+                  </Button>
+                </div>
 
                 <div className="space-y-2">
-                  {selectedDispenser.nozzles.map((nz) => (
-                    <div
-                      key={nz.id}
-                      className="p-3 rounded-lg border border-border bg-card flex items-center justify-between gap-3 shadow-2xs"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <NozzleBadge
-                          fuelType={nz.fuelType}
-                          size="default"
-                        />
-                        <div>
-                          <p className="text-xs font-bold text-foreground">
-                            {nz.fuelType.name} ({nz.fuelType.code})
-                          </p>
-                          <p className="text-[10px] text-muted-foreground font-mono">
-                            Nozzle #{nz.nozzleNumber}
-                          </p>
+                  {selectedDispenser.nozzles.map((nz) => {
+                    const linkedTank = nz.tankId ? tankMap.get(nz.tankId) : undefined;
+                    return (
+                      <div
+                        key={nz.id}
+                        className="p-3 rounded-lg border border-border bg-card flex items-center justify-between gap-3 shadow-2xs"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <NozzleBadge
+                            fuelType={nz.fuelType}
+                            size="default"
+                          />
+                          <div>
+                            <p className="text-xs font-bold text-foreground">
+                              {nz.fuelType.name} ({nz.fuelType.code})
+                            </p>
+                            <div className="flex items-center gap-1.5 mt-0.5">
+                              <span className="text-[10px] text-muted-foreground font-mono">
+                                Nozzle #{nz.nozzleNumber}
+                              </span>
+                              {linkedTank && (
+                                <span className="font-mono text-[10px] font-semibold px-1.5 py-0.2 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20">
+                                  → {linkedTank.tankNumber}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <StatusBadge status={nz.status} size="sm" />
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
+                            title="Edit nozzle & tank link"
+                            onClick={() => {
+                              setEditingNozzle(nz);
+                              setNozzleFormOpen(true);
+                            }}
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </Button>
                         </div>
                       </div>
-
-                      <StatusBadge status={nz.status} size="sm" />
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>
           )}
         </SheetContent>
       </Sheet>
+
+      <NozzleFormDialog
+        open={nozzleFormOpen}
+        onOpenChange={setNozzleFormOpen}
+        dispenser={selectedDispenser}
+        nozzle={editingNozzle}
+        fuelTypes={fuelTypes}
+        tanks={tanks}
+        onSubmit={handleNozzleSubmit}
+      />
     </div>
   );
 }

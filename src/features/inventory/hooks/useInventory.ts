@@ -156,7 +156,7 @@ export function useInventory({ forcedRole }: UseInventoryProps = {}) {
   React.useEffect(() => {
     let isSubscribed = true;
 
-    const load = async () => {
+    const load = async (silent = false) => {
       try {
         const effectiveStationId = isDealer ? filter.stationId : userStationId;
 
@@ -181,7 +181,7 @@ export function useInventory({ forcedRole }: UseInventoryProps = {}) {
           setError(null);
         }
       } catch (err: unknown) {
-        if (isSubscribed) {
+        if (isSubscribed && !silent) {
           const msg =
             err instanceof Error ? err.message : "Failed to load fuel inventory data.";
           setError(msg);
@@ -193,10 +193,22 @@ export function useInventory({ forcedRole }: UseInventoryProps = {}) {
       }
     };
 
-    load();
+    void load(false);
+
+    const refreshIfVisible = () => {
+      if (document.visibilityState === "visible") {
+        void load(true);
+      }
+    };
+    const interval = window.setInterval(refreshIfVisible, 10000);
+    window.addEventListener("focus", refreshIfVisible);
+    document.addEventListener("visibilitychange", refreshIfVisible);
 
     return () => {
       isSubscribed = false;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refreshIfVisible);
+      document.removeEventListener("visibilitychange", refreshIfVisible);
     };
   }, [filter, movementFilter, isDealer, userStationId]);
 

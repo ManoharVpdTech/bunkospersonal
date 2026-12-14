@@ -124,9 +124,11 @@ export function MeterReadingMobileCardList({
                 </div>
 
                 <div className="rounded-lg bg-muted/40 p-2.5 flex items-center justify-between border text-xs">
-                  <span className="text-muted-foreground">Total Dispensed</span>
+                  <span className="text-muted-foreground">
+                    Net Sold{group.totalPumpTesting > 0 ? ` (Test -${formatReadingValue(group.totalPumpTesting)} L)` : ""}
+                  </span>
                   <span className="font-mono font-bold text-sm">
-                    {group.pairedCount > 0 ? `${formatReadingValue(group.totalVolumeDispensed)} L` : "Pending"}
+                    {group.pairedCount > 0 ? `${formatReadingValue(group.totalActualSales)} L` : "Pending"}
                   </span>
                 </div>
 
@@ -152,8 +154,11 @@ export function MeterReadingMobileCardList({
                           <div className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
                             <span>Open: {pair.opening ? formatReadingValue(pair.opening.readingValue) : "—"}</span>
                             <span>Close: {pair.closing ? formatReadingValue(pair.closing.readingValue) : "Pending"}</span>
+                            {pair.pumpTestingLitres > 0 && (
+                              <span className="text-amber-700 dark:text-amber-400">Test: -{formatReadingValue(pair.pumpTestingLitres)}</span>
+                            )}
                             <span className="font-bold text-foreground">
-                              {pair.volumeDispensed !== null ? `${formatReadingValue(pair.volumeDispensed)} L` : "—"}
+                              {pair.actualSalesLitres !== null ? `${formatReadingValue(pair.actualSalesLitres)} L` : "—"}
                             </span>
                           </div>
                         </div>

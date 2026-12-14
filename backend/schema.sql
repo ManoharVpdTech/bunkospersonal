@@ -89,6 +89,7 @@ CREATE TABLE IF NOT EXISTS nozzles (
   id TEXT PRIMARY KEY,
   station_id TEXT NOT NULL REFERENCES stations(id) ON DELETE CASCADE,
   dispenser_id TEXT NOT NULL REFERENCES dispensers(id) ON DELETE CASCADE,
+  tank_id TEXT REFERENCES tanks(id) ON DELETE SET NULL,
   nozzle_number TEXT NOT NULL,
   fuel_type JSONB NOT NULL,
   status TEXT NOT NULL DEFAULT 'Active',
@@ -130,6 +131,7 @@ CREATE TABLE IF NOT EXISTS meter_readings (
   nozzle_id TEXT NOT NULL,
   reading_type TEXT NOT NULL,
   reading_value NUMERIC NOT NULL,
+  pump_testing_litres NUMERIC NOT NULL DEFAULT 0,
   recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   recorded_by TEXT NOT NULL,
   verified_by TEXT,
@@ -153,6 +155,8 @@ CREATE TABLE IF NOT EXISTS fuel_dispensing_records (
   opening_reading_value NUMERIC,
   closing_reading_value NUMERIC,
   dispensed_quantity NUMERIC,
+  pump_testing_litres NUMERIC NOT NULL DEFAULT 0,
+  actual_dispensed_quantity NUMERIC,
   unit TEXT NOT NULL DEFAULT 'Litres',
   rate_per_unit NUMERIC,
   gross_amount NUMERIC,
@@ -346,6 +350,36 @@ CREATE TABLE IF NOT EXISTS inventory_adjustments (
   review_notes TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS daily_fuel_register (
+  id TEXT PRIMARY KEY,
+  station_id TEXT NOT NULL REFERENCES stations(id) ON DELETE CASCADE,
+  fuel_type JSONB NOT NULL,
+  fuel_type_code TEXT NOT NULL,
+  register_date TEXT NOT NULL,
+  opening_stock NUMERIC NOT NULL DEFAULT 0,
+  receipts_litres NUMERIC NOT NULL DEFAULT 0,
+  total_available NUMERIC NOT NULL DEFAULT 0,
+  meter_sales_litres NUMERIC NOT NULL DEFAULT 0,
+  pump_testing_litres NUMERIC NOT NULL DEFAULT 0,
+  actual_sales_litres NUMERIC NOT NULL DEFAULT 0,
+  closing_stock NUMERIC NOT NULL DEFAULT 0,
+  total_dip_stock NUMERIC NOT NULL DEFAULT 0,
+  variation_litres NUMERIC NOT NULL DEFAULT 0,
+  water_dip_mm NUMERIC NOT NULL DEFAULT 0,
+  tank_dips JSONB NOT NULL DEFAULT '[]'::jsonb,
+  pump_readings JSONB NOT NULL DEFAULT '[]'::jsonb,
+  remarks TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (station_id, fuel_type_code, register_date)
+);
+
+-- Incremental column migrations for existing deployments
+ALTER TABLE nozzles ADD COLUMN IF NOT EXISTS tank_id TEXT REFERENCES tanks(id) ON DELETE SET NULL;
+ALTER TABLE meter_readings ADD COLUMN IF NOT EXISTS pump_testing_litres NUMERIC NOT NULL DEFAULT 0;
+ALTER TABLE fuel_dispensing_records ADD COLUMN IF NOT EXISTS pump_testing_litres NUMERIC NOT NULL DEFAULT 0;
+ALTER TABLE fuel_dispensing_records ADD COLUMN IF NOT EXISTS actual_dispensed_quantity NUMERIC;
 
 CREATE TABLE IF NOT EXISTS lubricant_catalog (
   id TEXT PRIMARY KEY,
@@ -735,6 +769,7 @@ ALTER TABLE fuel_receipts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE fuel_inventory ENABLE ROW LEVEL SECURITY;
 ALTER TABLE inventory_movements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE inventory_adjustments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE daily_fuel_register ENABLE ROW LEVEL SECURITY;
 ALTER TABLE lubricant_catalog ENABLE ROW LEVEL SECURITY;
 ALTER TABLE lubricant_sales ENABLE ROW LEVEL SECURITY;
 ALTER TABLE customer_submissions ENABLE ROW LEVEL SECURITY;
@@ -769,6 +804,7 @@ CREATE INDEX IF NOT EXISTS idx_meter_readings_shift ON meter_readings(shift_id, 
 CREATE INDEX IF NOT EXISTS idx_dispensing_shift ON fuel_dispensing_records(shift_id);
 CREATE INDEX IF NOT EXISTS idx_reconciliations_shift ON payment_reconciliations(shift_id);
 CREATE INDEX IF NOT EXISTS idx_dip_readings_station_date ON dip_readings(station_id, reading_date);
+CREATE INDEX IF NOT EXISTS idx_daily_fuel_register_station_date ON daily_fuel_register(station_id, register_date DESC);
 CREATE INDEX IF NOT EXISTS idx_fuel_receipts_station ON fuel_receipts(station_id);
 CREATE INDEX IF NOT EXISTS idx_inventory_movements_tank ON inventory_movements(tank_id);
 CREATE INDEX IF NOT EXISTS idx_lubricant_sales_station_date ON lubricant_sales(station_id, sale_date);
@@ -826,16 +862,24 @@ INSERT INTO dispensers (id, station_id, dispenser_number, name, make_model, oper
   ('dsp-02-01', 'stn-02', 'D-01', 'Dispenser 01 (City Bay)', 'Tokheim Quantium 410', 'Open', 'Active')
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO nozzles (id, station_id, dispenser_id, nozzle_number, fuel_type, status) VALUES
-  ('nz-01-01-01', 'stn-01', 'dsp-01-01', 'N-01', '{"id":"ft-ms","name":"MS (Petrol)","code":"MS","badgeVariant":"petrol"}'::jsonb, 'Active'),
-  ('nz-01-01-02', 'stn-01', 'dsp-01-01', 'N-02', '{"id":"ft-hsd","name":"HSD (High Speed Diesel)","code":"HSD","badgeVariant":"diesel"}'::jsonb, 'Active'),
-  ('nz-01-01-03', 'stn-01', 'dsp-01-01', 'N-03', '{"id":"ft-xp95","name":"XP95 (Premium Petrol)","code":"XP95","badgeVariant":"premium"}'::jsonb, 'Active'),
-  ('nz-01-01-04', 'stn-01', 'dsp-01-01', 'N-04', '{"id":"ft-ms","name":"MS (Petrol)","code":"MS","badgeVariant":"petrol"}'::jsonb, 'Active'),
-  ('nz-01-02-01', 'stn-01', 'dsp-01-02', 'N-01', '{"id":"ft-hsd","name":"HSD (High Speed Diesel)","code":"HSD","badgeVariant":"diesel"}'::jsonb, 'Active'),
-  ('nz-01-02-02', 'stn-01', 'dsp-01-02', 'N-02', '{"id":"ft-hsd","name":"HSD (High Speed Diesel)","code":"HSD","badgeVariant":"diesel"}'::jsonb, 'Active'),
-  ('nz-02-01-01', 'stn-02', 'dsp-02-01', 'N-01', '{"id":"ft-ms","name":"MS (Petrol)","code":"MS","badgeVariant":"petrol"}'::jsonb, 'Active'),
-  ('nz-02-01-02', 'stn-02', 'dsp-02-01', 'N-02', '{"id":"ft-hsd","name":"HSD (High Speed Diesel)","code":"HSD","badgeVariant":"diesel"}'::jsonb, 'Active')
+INSERT INTO nozzles (id, station_id, dispenser_id, tank_id, nozzle_number, fuel_type, status) VALUES
+  ('nz-01-01-01', 'stn-01', 'dsp-01-01', 'tnk-01-01', 'N-01', '{"id":"ft-ms","name":"MS (Petrol)","code":"MS","badgeVariant":"petrol"}'::jsonb, 'Active'),
+  ('nz-01-01-02', 'stn-01', 'dsp-01-01', 'tnk-01-02', 'N-02', '{"id":"ft-hsd","name":"HSD (High Speed Diesel)","code":"HSD","badgeVariant":"diesel"}'::jsonb, 'Active'),
+  ('nz-01-01-03', 'stn-01', 'dsp-01-01', 'tnk-01-03', 'N-03', '{"id":"ft-xp95","name":"XP95 (Premium Petrol)","code":"XP95","badgeVariant":"premium"}'::jsonb, 'Active'),
+  ('nz-01-01-04', 'stn-01', 'dsp-01-01', 'tnk-01-01', 'N-04', '{"id":"ft-ms","name":"MS (Petrol)","code":"MS","badgeVariant":"petrol"}'::jsonb, 'Active'),
+  ('nz-01-02-01', 'stn-01', 'dsp-01-02', 'tnk-01-04', 'N-01', '{"id":"ft-hsd","name":"HSD (High Speed Diesel)","code":"HSD","badgeVariant":"diesel"}'::jsonb, 'Active'),
+  ('nz-01-02-02', 'stn-01', 'dsp-01-02', 'tnk-01-04', 'N-02', '{"id":"ft-hsd","name":"HSD (High Speed Diesel)","code":"HSD","badgeVariant":"diesel"}'::jsonb, 'Active'),
+  ('nz-02-01-01', 'stn-02', 'dsp-02-01', 'tnk-02-01', 'N-01', '{"id":"ft-ms","name":"MS (Petrol)","code":"MS","badgeVariant":"petrol"}'::jsonb, 'Active'),
+  ('nz-02-01-02', 'stn-02', 'dsp-02-01', 'tnk-02-02', 'N-02', '{"id":"ft-hsd","name":"HSD (High Speed Diesel)","code":"HSD","badgeVariant":"diesel"}'::jsonb, 'Active')
 ON CONFLICT (id) DO NOTHING;
+
+-- Backfill tank links on existing seeded nozzles
+UPDATE nozzles SET tank_id = 'tnk-01-01' WHERE id IN ('nz-01-01-01', 'nz-01-01-04') AND tank_id IS NULL;
+UPDATE nozzles SET tank_id = 'tnk-01-02' WHERE id = 'nz-01-01-02' AND tank_id IS NULL;
+UPDATE nozzles SET tank_id = 'tnk-01-03' WHERE id = 'nz-01-01-03' AND tank_id IS NULL;
+UPDATE nozzles SET tank_id = 'tnk-01-04' WHERE id IN ('nz-01-02-01', 'nz-01-02-02') AND tank_id IS NULL;
+UPDATE nozzles SET tank_id = 'tnk-02-01' WHERE id = 'nz-02-01-01' AND tank_id IS NULL;
+UPDATE nozzles SET tank_id = 'tnk-02-02' WHERE id = 'nz-02-01-02' AND tank_id IS NULL;
 
 INSERT INTO shifts (id, station_id, shift_code, name, shift_date, start_time, end_time, status, manager_id, attendant_ids, notes) VALUES
   ('sh-01', 'stn-01', 'SH-20260930-M1', 'Morning Forecourt Shift', CURRENT_DATE::text, '06:00', '14:00', 'Open', 'usr-manager-01', '{"usr-attendant-01","usr-op-02"}', 'Active morning forecourt shift.'),

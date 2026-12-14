@@ -5,16 +5,19 @@ import { Pencil, PowerOff, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/status/StatusBadge";
 import { FuelNozzle } from "@/types/dispenser";
+import { FuelTank } from "@/types/tank";
 import { NozzleBadge } from "./NozzleBadge";
 
 interface NozzleRowProps {
   nozzle: FuelNozzle;
+  tankMap?: Map<string, FuelTank>;
   onEdit: (nozzle: FuelNozzle) => void;
   onToggleStatus: (nozzle: FuelNozzle) => void;
 }
 
-export function NozzleRow({ nozzle, onEdit, onToggleStatus }: NozzleRowProps) {
+export function NozzleRow({ nozzle, tankMap, onEdit, onToggleStatus }: NozzleRowProps) {
   const isDeactivating = nozzle.status === "Active";
+  const linkedTank = nozzle.tankId ? tankMap?.get(nozzle.tankId) : undefined;
 
   return (
     <div className="flex items-center justify-between p-2.5 sm:p-3 rounded-md border border-border/70 bg-card hover:bg-muted/40 transition-colors gap-3">
@@ -23,11 +26,16 @@ export function NozzleRow({ nozzle, onEdit, onToggleStatus }: NozzleRowProps) {
         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-muted text-foreground font-mono text-xs font-bold border border-border">
           {nozzle.nozzleNumber}
         </div>
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center gap-2 min-w-0 flex-wrap">
           <NozzleBadge fuelType={nozzle.fuelType} size="sm" />
           <span className="text-xs text-muted-foreground truncate hidden md:inline">
             {nozzle.fuelType.name}
           </span>
+          {linkedTank && (
+            <span className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20">
+              → {linkedTank.tankNumber}
+            </span>
+          )}
         </div>
       </div>
 

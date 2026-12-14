@@ -5,10 +5,12 @@ import { Plus, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/common/EmptyState";
 import { FuelDispenser, FuelNozzle } from "@/types/dispenser";
+import { FuelTank } from "@/types/tank";
 import { NozzleRow } from "./NozzleRow";
 
 interface NozzleListProps {
   dispenser: FuelDispenser;
+  tankMap?: Map<string, FuelTank>;
   onAddNozzle: (dispenser: FuelDispenser) => void;
   onEditNozzle: (dispenser: FuelDispenser, nozzle: FuelNozzle) => void;
   onToggleNozzleStatus: (dispenser: FuelDispenser, nozzle: FuelNozzle) => void;
@@ -16,6 +18,7 @@ interface NozzleListProps {
 
 export function NozzleList({
   dispenser,
+  tankMap,
   onAddNozzle,
   onEditNozzle,
   onToggleNozzleStatus,
@@ -63,6 +66,7 @@ export function NozzleList({
             <NozzleRow
               key={nozzle.id}
               nozzle={nozzle}
+              tankMap={tankMap}
               onEdit={(nz) => onEditNozzle(dispenser, nz)}
               onToggleStatus={(nz) => onToggleNozzleStatus(dispenser, nz)}
             />

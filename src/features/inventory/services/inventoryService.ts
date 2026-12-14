@@ -6,6 +6,7 @@ import {
   InventoryFilter,
   MovementFilter,
   InventorySummaryMetrics,
+  DailyFuelRegisterEntry,
 } from "@/types/inventory";
 import { ApiError, apiFetch } from "@/lib/api/client";
 
@@ -33,6 +34,16 @@ export interface IInventoryService {
     reviewedBy: string,
     reviewNotes?: string
   ): Promise<InventoryAdjustmentRequest>;
+  getDailyRegister(
+    stationId: string,
+    month?: string,
+    fuelTypeCode?: string
+  ): Promise<DailyFuelRegisterEntry[]>;
+  syncDailyRegister(
+    stationId: string,
+    registerDate?: string,
+    fuelTypeCode?: string
+  ): Promise<DailyFuelRegisterEntry[]>;
 }
 
 export class ApiInventoryService implements IInventoryService {
@@ -126,6 +137,28 @@ export class ApiInventoryService implements IInventoryService {
         body: JSON.stringify({ reviewedBy, reviewNotes }),
       }
     );
+  }
+
+  async getDailyRegister(
+    stationId: string,
+    month?: string,
+    fuelTypeCode?: string
+  ): Promise<DailyFuelRegisterEntry[]> {
+    const params = new URLSearchParams({ stationId });
+    if (month) params.set("month", month);
+    if (fuelTypeCode && fuelTypeCode !== "ALL") params.set("fuelTypeCode", fuelTypeCode);
+    return apiFetch<DailyFuelRegisterEntry[]>(`/inventory/daily-register?${params.toString()}`);
+  }
+
+  async syncDailyRegister(
+    stationId: string,
+    registerDate?: string,
+    fuelTypeCode?: string
+  ): Promise<DailyFuelRegisterEntry[]> {
+    return apiFetch<DailyFuelRegisterEntry[]>("/inventory/daily-register/sync", {
+      method: "POST",
+      body: JSON.stringify({ stationId, registerDate, fuelTypeCode }),
+    });
   }
 }
 

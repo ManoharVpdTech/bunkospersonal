@@ -27,7 +27,7 @@ def compute_shift_expected_breakdown(shift_id: str, station_id: Optional[str] = 
         if sh_rows:
             resolved_station_id = sh_rows[0].get("station_id")
 
-    meters = supabase.table("meter_readings").select("nozzle_id, reading_type, reading_value").eq("shift_id", shift_id).execute().data or []
+    meters = supabase.table("meter_readings").select("nozzle_id, reading_type, reading_value, pump_testing_litres").eq("shift_id", shift_id).execute().data or []
     by_nozzle: Dict[str, Dict[str, float]] = {}
     for m in meters:
         nid = m.get("nozzle_id")
@@ -39,6 +39,7 @@ def compute_shift_expected_breakdown(shift_id: str, station_id: Optional[str] = 
             bucket["OPENING"] = float(m.get("reading_value") or 0)
         elif rtype == "CLOSING":
             bucket["CLOSING"] = float(m.get("reading_value") or 0)
+            bucket["TESTING"] = max(0.0, float(m.get("pump_testing_litres") or 0))
 
     nozzle_ft_by_id: Dict[str, Dict[str, Any]] = {}
     price_by_ft_id: Dict[str, float] = {}
@@ -58,9 +59,15 @@ def compute_shift_expected_breakdown(shift_id: str, station_id: Optional[str] = 
 
     fuel_expected = 0.0
     nozzles_calculated = 0
+    total_meter_dispensed = 0.0
+    total_pump_testing = 0.0
     for nid, vals in by_nozzle.items():
         if "OPENING" in vals and "CLOSING" in vals and vals["CLOSING"] >= vals["OPENING"]:
-            qty = vals["CLOSING"] - vals["OPENING"]
+            raw_qty = vals["CLOSING"] - vals["OPENING"]
+            testing = min(raw_qty, max(0.0, vals.get("TESTING", 0.0)))
+            qty = max(0.0, raw_qty - testing)
+            total_meter_dispensed += raw_qty
+            total_pump_testing += testing
             ft = nozzle_ft_by_id.get(nid) or {}
             rate = price_by_ft_id.get(ft.get("id") or "", 0.0)
             if rate <= 0 and ft.get("code"):
@@ -89,6 +96,8 @@ def compute_shift_expected_breakdown(shift_id: str, station_id: Optional[str] = 
         "totalExpected": round(fuel_expected + lubricants_expected, 2),
         "lubricantsCount": len(lub_rows),
         "nozzlesCalculated": nozzles_calculated,
+        "meterDispensedLitres": round(total_meter_dispensed, 2),
+        "pumpTestingLitres": round(total_pump_testing, 2),
     }
 
 

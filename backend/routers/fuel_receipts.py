@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from auth_utils import get_current_user, require_roles
 from database import supabase
-from routers.inventory import _calculate_stock_status, ensure_station_inventory_initialized
+from stock_sync import apply_receipt_to_inventory
 
 router = APIRouter(prefix="/fuel-receipts", tags=["fuel-receipts"])
 
@@ -177,6 +177,7 @@ def create_receipt(
         "updated_at": now_iso,
     }
     inserted = supabase.table("fuel_receipts").insert(row).execute().data
+    apply_receipt_to_inventory(inserted[0], row["received_by"])
     return _serialize_receipt(inserted[0])
 
 
@@ -209,6 +210,7 @@ def update_receipt(
         "updated_at": now_iso,
     }
     updated = supabase.table("fuel_receipts").update(updates).eq("id", receipt_id).execute().data
+    apply_receipt_to_inventory(updated[0], _user["id"])
     return _serialize_receipt(updated[0])
 
 
@@ -309,63 +311,8 @@ def verify_receipt(
             .data[0]
         )
 
-        # Credit receiving tank inventory & record movement ledger
-        ensure_station_inventory_initialized(receipt["station_id"])
-        inv_rows = (
-            supabase.table("fuel_inventory")
-            .select("*")
-            .eq("tank_id", receipt["receiving_tank_id"])
-            .limit(1)
-            .execute()
-            .data
-            or []
-        )
-        received_qty = float(receipt.get("received_quantity") or 0)
-        if inv_rows and received_qty > 0:
-            inv = inv_rows[0]
-            new_received = float(inv.get("fuel_received") or 0) + received_qty
-            new_closing = (
-                float(inv.get("opening_stock") or 0)
-                + new_received
-                - float(inv.get("fuel_dispensed") or 0)
-                + float(inv.get("adjustments") or 0)
-            )
-            cap = float(inv.get("tank_capacity") or 0)
-            new_avail = max(0.0, cap - new_closing)
-            new_pct = round((new_closing / cap) * 100, 2) if cap > 0 else 0.0
-            supabase.table("fuel_inventory").update(
-                {
-                    "fuel_received": new_received,
-                    "closing_stock": new_closing,
-                    "available_capacity": new_avail,
-                    "stock_level_percentage": new_pct,
-                    "stock_status": _calculate_stock_status(new_pct),
-                    "last_updated_at": now_iso,
-                    "updated_at": now_iso,
-                }
-            ).eq("id", inv["id"]).execute()
-
-            ts = int(datetime.now(timezone.utc).timestamp() * 1000)
-            supabase.table("inventory_movements").insert(
-                {
-                    "id": f"mov-fr-{ts}",
-                    "station_id": receipt["station_id"],
-                    "tank_id": receipt["receiving_tank_id"],
-                    "fuel_type": receipt["fuel_type"],
-                    "movement_type": "RECEIPT",
-                    "quantity": received_qty,
-                    "unit": receipt.get("unit") or "Litres",
-                    "reference_type": "FUEL_RECEIPT",
-                    "reference_id": receipt["id"],
-                    "reason": f'Verified tanker delivery {receipt["delivery_number"]}',
-                    "notes": receipt.get("notes"),
-                    "recorded_by": verified_by,
-                    "recorded_at": now_iso,
-                    "status": "Completed",
-                    "created_at": now_iso,
-                }
-            ).execute()
-
+        # Credit receiving tank inventory & record movement ledger (idempotent)
+        apply_receipt_to_inventory(updated, verified_by)
         return _serialize_receipt(updated)
 
     return_reason = str(body.get("returnReason") or "").strip()
@@ -387,4 +334,5 @@ def verify_receipt(
         .execute()
         .data[0]
     )
+    apply_receipt_to_inventory(updated, verified_by)
     return _serialize_receipt(updated)
