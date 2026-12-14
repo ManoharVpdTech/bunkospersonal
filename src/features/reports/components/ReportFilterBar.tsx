@@ -10,7 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Play } from "lucide-react";
+import { Download, Loader2, Play, X } from "lucide-react";
 
 interface ReportFilterBarProps {
   category: ReportCategory;
@@ -19,7 +19,11 @@ interface ReportFilterBarProps {
   onFilterChange: (f: Partial<ReportFilter>) => void;
   stations: FuelStation[];
   isDealer: boolean;
+  isLoading?: boolean;
+  canExport?: boolean;
   onApply: () => void;
+  onReset?: () => void;
+  onExportCsv?: () => void;
 }
 
 const CATEGORIES: { value: ReportCategory; label: string }[] = [
@@ -42,8 +46,20 @@ export function ReportFilterBar({
   onFilterChange,
   stations,
   isDealer,
-  onApply
+  isLoading = false,
+  canExport = false,
+  onApply,
+  onReset,
+  onExportCsv,
 }: ReportFilterBarProps) {
+  const showFuelFilter = ["FUEL_INVENTORY", "FUEL_DISPENSING", "FUEL_RECEIPT"].includes(category);
+  const hasFilters = Boolean(
+    (isDealer && filter.stationId && filter.stationId !== "ALL") ||
+      filter.dateFrom ||
+      filter.dateTo ||
+      (showFuelFilter && filter.fuelType && filter.fuelType !== "ALL")
+  );
+
   return (
     <div className="flex flex-col gap-3 bg-card p-4 rounded-lg border border-border">
       <div className="flex flex-col sm:flex-row gap-3 items-end">
@@ -57,8 +73,10 @@ export function ReportFilterBar({
               <SelectValue placeholder="Select Report" />
             </SelectTrigger>
             <SelectContent>
-              {CATEGORIES.map(c => (
-                <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
+              {CATEGORIES.map((c) => (
+                <SelectItem key={c.value} value={c.value}>
+                  {c.label}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -77,7 +95,9 @@ export function ReportFilterBar({
               <SelectContent>
                 <SelectItem value="ALL">All Stations</SelectItem>
                 {stations.map((s) => (
-                  <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                  <SelectItem key={s.id} value={s.id}>
+                    {s.name}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -86,48 +106,88 @@ export function ReportFilterBar({
 
         <div className="space-y-1.5 flex-1 min-w-[130px]">
           <label className="text-xs font-semibold text-muted-foreground uppercase">Date From</label>
-          <Input 
-            type="date" 
-            value={filter.dateFrom || ""} 
+          <Input
+            type="date"
+            value={filter.dateFrom || ""}
             onChange={(e) => onFilterChange({ dateFrom: e.target.value })}
             className="bg-background"
           />
         </div>
-        
+
         <div className="space-y-1.5 flex-1 min-w-[130px]">
           <label className="text-xs font-semibold text-muted-foreground uppercase">Date To</label>
-          <Input 
-            type="date" 
-            value={filter.dateTo || ""} 
+          <Input
+            type="date"
+            value={filter.dateTo || ""}
             onChange={(e) => onFilterChange({ dateTo: e.target.value })}
             className="bg-background"
           />
         </div>
 
-        <Button onClick={onApply} className="bg-primary hover:bg-primary/90 mt-2 sm:mt-0">
-          <Play className="h-4 w-4 mr-2" /> Generate
-        </Button>
+        <div className="flex items-center gap-2 mt-2 sm:mt-0 shrink-0">
+          <Button
+            type="button"
+            onClick={onApply}
+            disabled={isLoading}
+            className="bg-primary hover:bg-primary/90 gap-1.5"
+          >
+            {isLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Play className="h-4 w-4" />
+            )}
+            <span>{isLoading ? "Generating..." : "Generate"}</span>
+          </Button>
+
+          {onExportCsv && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onExportCsv}
+              disabled={!canExport || isLoading}
+              className="gap-1.5"
+            >
+              <Download className="h-4 w-4" />
+              <span className="hidden sm:inline">Export CSV</span>
+            </Button>
+          )}
+        </div>
       </div>
-      
-      {/* Additional advanced filters could expand here based on selected report type */}
-      <div className="flex flex-wrap gap-3 pt-2">
-         {/* Placeholder for fuel type, shift, etc. - dynamically shown based on category */}
-         {["SALES", "FUEL_INVENTORY", "FUEL_DISPENSING", "FUEL_RECEIPT"].includes(category) && (
+
+      {(showFuelFilter || hasFilters) && (
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          {showFuelFilter && (
             <Select
               value={filter.fuelType || "ALL"}
               onValueChange={(val) => onFilterChange({ fuelType: val })}
             >
-              <SelectTrigger className="w-[150px] bg-background h-8 text-xs">
+              <SelectTrigger className="w-[170px] bg-background h-8 text-xs">
                 <SelectValue placeholder="Fuel Type" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">All Fuels</SelectItem>
                 <SelectItem value="MS">MS (Petrol)</SelectItem>
                 <SelectItem value="HSD">HSD (Diesel)</SelectItem>
+                <SelectItem value="XP95">XP95 (Premium Petrol)</SelectItem>
               </SelectContent>
             </Select>
-         )}
-      </div>
+          )}
+
+          {hasFilters && onReset && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={onReset}
+              disabled={isLoading}
+              className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground gap-1"
+            >
+              <X className="h-3.5 w-3.5" />
+              <span>Reset Filters</span>
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

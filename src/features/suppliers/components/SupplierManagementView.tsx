@@ -154,8 +154,7 @@ export function SupplierManagementView({ dealerId = "dealer-01" }: SupplierManag
           onCityFilterChange={setCityFilter}
           cities={cities}
           onRefresh={refetch}
-          onAddSupplier={handleOpenAddModal}
-          isRefreshing={isLoading}
+          isRefreshing={isLoading || isMutating}
         />
 
         {/* Content Listing & Empty States */}

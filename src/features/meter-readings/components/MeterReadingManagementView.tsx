@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Plus, Fuel, SearchX, AlertCircle, RefreshCw } from "lucide-react";
+import { Plus, Fuel, SearchX, AlertCircle } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -136,27 +136,14 @@ export function MeterReadingManagementView({ forcedRole }: MeterReadingManagemen
         title={pageTitle}
         description={pageDescription}
         actions={
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={refetch}
-              disabled={isLoading || isMutating}
-              className="gap-1.5 text-xs"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? "animate-spin" : ""}`} />
-              Refresh
-            </Button>
-
-            <Button
-              onClick={() => handleOpenRecordForm()}
-              size="sm"
-              className="gap-1.5 text-xs bg-primary hover:bg-primary/90 shadow-sm"
-            >
-              <Plus className="h-4 w-4" />
-              Record Readings
-            </Button>
-          </div>
+          <Button
+            onClick={() => handleOpenRecordForm()}
+            size="sm"
+            className="gap-1.5 text-xs bg-primary hover:bg-primary/90 shadow-sm"
+          >
+            <Plus className="h-4 w-4" />
+            Record Readings
+          </Button>
         }
       />
 
@@ -193,9 +180,8 @@ export function MeterReadingManagementView({ forcedRole }: MeterReadingManagemen
         onDateFilterChange={setDateFilter}
         stations={stations}
         shifts={shifts}
-        onRecordReadings={() => handleOpenRecordForm()}
         onRefresh={refetch}
-        isRefreshing={isLoading}
+        isRefreshing={isLoading || isMutating}
         role={role}
       />
 

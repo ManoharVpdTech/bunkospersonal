@@ -230,7 +230,6 @@ export function DispenserManagementView({ station }: DispenserManagementViewProp
           statusFilter={statusFilter}
           onStatusFilterChange={setStatusFilter}
           onRefresh={refetch}
-          onAddDispenser={handleOpenAddDispenser}
           isRefreshing={isLoading}
         />
 

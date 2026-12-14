@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Plus, SearchX, AlertCircle, RefreshCw, Scale } from "lucide-react";
+import { Plus, SearchX, AlertCircle, Scale } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -122,27 +122,14 @@ export function SalesManagementView({ forcedRole }: SalesManagementViewProps) {
         title={pageTitle}
         description={pageDescription}
         actions={
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={refetch}
-              disabled={isLoading || isMutating}
-              className="gap-1.5 text-xs"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? "animate-spin" : ""}`} />
-              Refresh
-            </Button>
-
-            <Button
-              onClick={handleOpenAddForm}
-              size="sm"
-              className="gap-1.5 text-xs bg-primary hover:bg-primary/90 shadow-sm"
-            >
-              <Plus className="h-4 w-4" />
-              Record Collection
-            </Button>
-          </div>
+          <Button
+            onClick={handleOpenAddForm}
+            size="sm"
+            className="gap-1.5 text-xs bg-primary hover:bg-primary/90 shadow-sm"
+          >
+            <Plus className="h-4 w-4" />
+            Record Collection
+          </Button>
         }
       />
 
@@ -180,8 +167,7 @@ export function SalesManagementView({ forcedRole }: SalesManagementViewProps) {
         stations={stations}
         shifts={shifts}
         onRefresh={refetch}
-        onRecordCollection={handleOpenAddForm}
-        isRefreshing={isLoading}
+        isRefreshing={isLoading || isMutating}
         role={role}
       />
 

@@ -19,7 +19,7 @@ interface StationToolbarProps {
   statusFilter: BunkOSStatus | "ALL";
   onStatusFilterChange: (status: BunkOSStatus | "ALL") => void;
   onRefresh: () => void;
-  onAddStation: () => void;
+  onAddStation?: () => void;
   isRefreshing?: boolean;
 }
 
@@ -97,15 +97,17 @@ export function StationToolbar({
         </Button>
 
         {/* Add Station CTA */}
-        <Button
-          size="sm"
-          onClick={onAddStation}
-          className="h-9 gap-1.5 px-3.5 shrink-0 bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-2xs"
-          aria-label="Add new fuel station"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Add Station</span>
-        </Button>
+        {onAddStation && (
+          <Button
+            size="sm"
+            onClick={onAddStation}
+            className="h-9 gap-1.5 px-3.5 shrink-0 bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-2xs"
+            aria-label="Add new fuel station"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add Station</span>
+          </Button>
+        )}
       </div>
     </div>
   );

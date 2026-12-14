@@ -13,6 +13,9 @@ class ApiReportService implements IReportService {
     }
     if (filter.dateFrom) params.set("dateFrom", filter.dateFrom);
     if (filter.dateTo) params.set("dateTo", filter.dateTo);
+    if (filter.fuelType && filter.fuelType !== "ALL") {
+      params.set("fuelType", filter.fuelType);
+    }
     return apiFetch<ReportDataset>(`/insights/reports?${params.toString()}`);
   }
 }

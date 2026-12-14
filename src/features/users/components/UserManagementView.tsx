@@ -161,8 +161,7 @@ export function UserManagementView({ dealerId = "dealer-01" }: UserManagementVie
           onStationFilterChange={setStationFilter}
           stations={stations}
           onRefresh={refetch}
-          onAddUser={handleOpenAddModal}
-          isRefreshing={isLoading}
+          isRefreshing={isLoading || isMutating}
         />
 
         {/* Content Listing & Empty States */}

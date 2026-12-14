@@ -15,6 +15,43 @@ def _fmt_inr(amount: float) -> str:
     return f"₹ {round(amount):,}"
 
 
+def _extract_date_str(raw: Any) -> Optional[str]:
+    if not raw:
+        return None
+    s = str(raw).strip()
+    if len(s) >= 10 and s[4:5] == "-" and s[7:8] == "-":
+        return s[:10]
+    return None
+
+
+def _in_date_range(
+    raw: Any,
+    date_from: Optional[str],
+    date_to: Optional[str],
+) -> bool:
+    if not date_from and not date_to:
+        return True
+    d = _extract_date_str(raw)
+    if not d:
+        return False
+    if date_from and d < date_from:
+        return False
+    if date_to and d > date_to:
+        return False
+    return True
+
+
+def _matches_fuel_type(fuel_type_obj: Any, fuel_type: Optional[str]) -> bool:
+    if not fuel_type or fuel_type == "ALL":
+        return True
+    code = ""
+    if isinstance(fuel_type_obj, dict):
+        code = str(fuel_type_obj.get("code") or "")
+    elif isinstance(fuel_type_obj, str):
+        code = fuel_type_obj
+    return code.upper() == fuel_type.upper()
+
+
 @router.get("/daily-operations/summary")
 def get_daily_operations_summary(
     stationId: str = Query(...),
@@ -158,15 +195,35 @@ def get_operational_activity(
 def get_report(
     category: str = Query(...),
     stationId: Optional[str] = Query(default=None),
+    dateFrom: Optional[str] = Query(default=None),
+    dateTo: Optional[str] = Query(default=None),
+    fuelType: Optional[str] = Query(default=None),
     _user: Dict[str, Any] = Depends(get_current_user),
 ):
     sid = stationId if stationId and stationId != "ALL" else None
+    df = _extract_date_str(dateFrom)
+    dt = _extract_date_str(dateTo)
+    ft = fuelType.strip() if fuelType and fuelType != "ALL" else None
 
     if category in {"SALES", "PAYMENT_RECONCILIATION"}:
         q = supabase.table("payment_reconciliations").select("*")
         if sid:
             q = q.eq("station_id", sid)
         rows = q.order("updated_at", desc=True).execute().data or []
+        if df or dt:
+            shift_dates = {
+                s["id"]: s.get("shift_date")
+                for s in (supabase.table("shifts").select("id, shift_date").execute().data or [])
+            }
+            rows = [
+                r
+                for r in rows
+                if _in_date_range(
+                    shift_dates.get(r.get("shift_id")) or r.get("updated_at") or r.get("created_at"),
+                    df,
+                    dt,
+                )
+            ]
         total_expected = sum(float(r.get("expected_amount") or 0) for r in rows)
         total_recorded = sum(float(r.get("recorded_amount") or 0) for r in rows)
         total_var = sum(float(r.get("variance") or 0) for r in rows)
@@ -203,6 +260,12 @@ def get_report(
         if sid:
             q = q.eq("station_id", sid)
         rows = q.execute().data or []
+        rows = [
+            r
+            for r in rows
+            if _matches_fuel_type(r.get("fuel_type"), ft)
+            and _in_date_range(r.get("last_updated_at") or r.get("updated_at"), df, dt)
+        ]
         return {
             "columns": [
                 {"key": "tank", "label": "Tank"},
@@ -237,6 +300,12 @@ def get_report(
         if sid:
             q = q.eq("station_id", sid)
         rows = q.order("recorded_at", desc=True).execute().data or []
+        rows = [
+            r
+            for r in rows
+            if _matches_fuel_type(r.get("fuel_type"), ft)
+            and _in_date_range(r.get("recorded_at") or r.get("created_at"), df, dt)
+        ]
         return {
             "columns": [
                 {"key": "shiftId", "label": "Shift"},
@@ -265,11 +334,56 @@ def get_report(
             ],
         }
 
+    if category == "METER_READING":
+        q = supabase.table("meter_readings").select("*")
+        if sid:
+            q = q.eq("station_id", sid)
+        rows = q.order("recorded_at", desc=True).execute().data or []
+        rows = [
+            r
+            for r in rows
+            if _in_date_range(r.get("recorded_at") or r.get("created_at"), df, dt)
+        ]
+        return {
+            "columns": [
+                {"key": "shiftId", "label": "Shift"},
+                {"key": "nozzleId", "label": "Nozzle"},
+                {"key": "readingType", "label": "Type"},
+                {"key": "readingValue", "label": "Reading", "isNumeric": True},
+                {"key": "recordedAt", "label": "Recorded Date"},
+                {"key": "status", "label": "Status"},
+            ],
+            "rows": [
+                {
+                    "id": r["id"],
+                    "shiftId": r["shift_id"],
+                    "nozzleId": r["nozzle_id"],
+                    "readingType": r.get("reading_type") or "OPENING",
+                    "readingValue": float(r.get("reading_value") or 0),
+                    "recordedAt": _extract_date_str(r.get("recorded_at") or r.get("created_at")) or "-",
+                    "status": r.get("status") or "Draft",
+                }
+                for r in rows
+            ],
+            "metrics": [
+                {"id": "total", "label": "Meter Readings", "value": len(rows)},
+                {"id": "opening", "label": "Opening", "value": sum(1 for r in rows if r.get("reading_type") == "OPENING")},
+                {"id": "closing", "label": "Closing", "value": sum(1 for r in rows if r.get("reading_type") == "CLOSING")},
+                {"id": "verified", "label": "Verified", "value": sum(1 for r in rows if r.get("status") == "Verified")},
+            ],
+        }
+
     if category == "FUEL_RECEIPT":
         q = supabase.table("fuel_receipts").select("*")
         if sid:
             q = q.eq("station_id", sid)
         rows = q.order("delivery_date", desc=True).execute().data or []
+        rows = [
+            r
+            for r in rows
+            if _matches_fuel_type(r.get("fuel_type"), ft)
+            and _in_date_range(r.get("delivery_date") or r.get("created_at"), df, dt)
+        ]
         return {
             "columns": [
                 {"key": "deliveryNumber", "label": "Delivery No"},
@@ -300,6 +414,11 @@ def get_report(
         if sid:
             q = q.eq("station_id", sid)
         rows = q.order("shift_date", desc=True).execute().data or []
+        rows = [
+            r
+            for r in rows
+            if _in_date_range(r.get("shift_date") or r.get("created_at"), df, dt)
+        ]
         return {
             "columns": [
                 {"key": "shiftCode", "label": "Shift Code"},
@@ -319,6 +438,12 @@ def get_report(
 
     if category == "CREDIT":
         rows = supabase.table("credit_customers").select("*").execute().data or []
+        if df or dt:
+            rows = [
+                r
+                for r in rows
+                if _in_date_range(r.get("updated_at") or r.get("created_at"), df, dt)
+            ]
         return {
             "columns": [
                 {"key": "code", "label": "Code"},
@@ -349,6 +474,11 @@ def get_report(
         if sid:
             q = q.eq("station_id", sid)
         rows = q.order("reported_at", desc=True).execute().data or []
+        rows = [
+            r
+            for r in rows
+            if _in_date_range(r.get("reported_at") or r.get("created_at"), df, dt)
+        ]
         return {
             "columns": [
                 {"key": "title", "label": "Issue"},
@@ -369,7 +499,12 @@ def get_report(
     q = supabase.table("audit_logs").select("*")
     if sid:
         q = q.eq("station_id", sid)
-    rows = q.order("performed_at", desc=True).limit(50).execute().data or []
+    rows = q.order("performed_at", desc=True).limit(100).execute().data or []
+    rows = [
+        r
+        for r in rows
+        if _in_date_range(r.get("performed_at"), df, dt)
+    ]
     return {
         "columns": [
             {"key": "date", "label": "Date"},
