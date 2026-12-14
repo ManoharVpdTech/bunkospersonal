@@ -81,11 +81,13 @@ export function AttendantDashboardView() {
     return <DashboardErrorState onRetry={refresh} />;
   }
 
+  const isShiftStarted = Boolean(activeShift && activeShift.status !== "Scheduled");
+
   const kpis = [
-    data.metrics.myVolumeDispensed,
-    data.metrics.totalVehiclesServed,
-    data.metrics.cashInHand,
-    data.metrics.digitalSlipPayments,
+    isShiftStarted ? data.metrics.myVolumeDispensed : { ...data.metrics.myVolumeDispensed, value: "0 L" },
+    isShiftStarted ? data.metrics.totalVehiclesServed : { ...data.metrics.totalVehiclesServed, value: "0" },
+    isShiftStarted ? data.metrics.cashInHand : { ...data.metrics.cashInHand, value: "₹0" },
+    isShiftStarted ? data.metrics.digitalSlipPayments : { ...data.metrics.digitalSlipPayments, value: "₹0" },
   ];
 
   return (
@@ -102,7 +104,11 @@ export function AttendantDashboardView() {
         actions={
           <Badge variant="default" size="sm" className="gap-1.5 px-3 py-1 font-semibold text-xs bg-primary">
             <Clock className="h-3.5 w-3.5" />
-            <span>{data.currentShift.shiftCode} ({data.currentShift.elapsedTime})</span>
+            <span>
+              {activeShift
+                ? `${activeShift.shiftCode} (${activeShift.status})`
+                : `${data.currentShift.shiftCode} (${data.currentShift.elapsedTime})`}
+            </span>
           </Badge>
         }
       />
@@ -132,7 +138,14 @@ export function AttendantDashboardView() {
           </CardHeader>
 
           <CardContent className="p-4 pt-0 space-y-3">
-            {data.dutyAssignment.assignedNozzles.map((nozzle) => (
+            {!isShiftStarted ? (
+              <div className="p-4 rounded-lg border border-dashed border-border bg-muted/20 text-center text-xs text-muted-foreground">
+                {activeShift
+                  ? "Shift is scheduled and has not started yet. Start the shift to view assigned bay and nozzle readings."
+                  : "No active shift assigned."}
+              </div>
+            ) : (
+              data.dutyAssignment.assignedNozzles.map((nozzle) => (
               <div
                 key={nozzle.id}
                 className="p-3 rounded-lg border border-border bg-muted/20 space-y-2"
@@ -173,7 +186,7 @@ export function AttendantDashboardView() {
                   </div>
                 )}
               </div>
-            ))}
+            )))}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
               <Button className="w-full text-xs font-semibold gap-1.5" asChild>

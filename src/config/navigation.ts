@@ -398,15 +398,6 @@ export const BUNKOS_NAVIGATION_ITEMS: NavItem[] = [
     plane: "WEB",
   },
   {
-    id: "attendant-receipts",
-    label: "Recent Deliveries",
-    href: ROUTES.ATTENDANT.RECEIPTS,
-    icon: Truck,
-    group: "Duty Session",
-    allowedRoles: ["PUMP_OPERATOR"],
-    plane: "WEB",
-  },
-  {
     id: "attendant-profile",
     label: "My Profile",
     href: ROUTES.ATTENDANT.PROFILE,
