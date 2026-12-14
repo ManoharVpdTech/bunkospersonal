@@ -5,6 +5,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, Query
 
 from auth_utils import get_current_user
+from cache import cache_get, cache_set
 from database import supabase
 from routers.inventory import ensure_station_inventory_initialized
 
@@ -1335,6 +1336,9 @@ def get_attendant_dashboard(
 
 @router.get("/dashboard/control")
 def get_control_dashboard(_user: Dict[str, Any] = Depends(get_current_user)):
+    cached = cache_get("insights:dashboard:control")
+    if cached is not None:
+        return cached
     orgs = supabase.table("organizations").select("*").execute().data or []
     stations = supabase.table("stations").select("id, status").execute().data or []
     users = supabase.table("users").select("id, status").execute().data or []
@@ -1369,3 +1373,8 @@ def get_control_dashboard(_user: Dict[str, Any] = Depends(get_current_user)):
         "auditLogs": [],
         "lastRefreshedAt": datetime.now(timezone.utc).strftime("%H:%M"),
     }
+
+
+def _cache_control_result(result: Dict[str, Any]) -> Dict[str, Any]:
+    cache_set("insights:dashboard:control", result, ttl_seconds=30)
+    return result
