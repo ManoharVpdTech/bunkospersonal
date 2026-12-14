@@ -205,7 +205,6 @@ export function ShiftManagementView() {
           onDateFilterChange={setDateFilter}
           stations={stations}
           onRefresh={refetch}
-          onAddShift={canCreateShift ? handleOpenAddModal : undefined}
           canCreateShift={canCreateShift}
           isRefreshing={isLoading}
           role={role}

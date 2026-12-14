@@ -23,7 +23,7 @@ interface TankToolbarProps {
   onFuelTypeFilterChange: (ftId: string | "ALL") => void;
   fuelTypes: FuelTypeRef[];
   onRefresh: () => void;
-  onAddTank: () => void;
+  onAddTank?: () => void;
   isRefreshing?: boolean;
 }
 
@@ -127,15 +127,17 @@ export function TankToolbar({
         </Button>
 
         {/* Add Tank CTA */}
-        <Button
-          size="sm"
-          onClick={onAddTank}
-          className="h-9 gap-1.5 px-3.5 shrink-0 bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-2xs"
-          aria-label="Add new fuel storage tank"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Add Tank</span>
-        </Button>
+        {onAddTank && (
+          <Button
+            size="sm"
+            onClick={onAddTank}
+            className="h-9 gap-1.5 px-3.5 shrink-0 bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-2xs"
+            aria-label="Add new fuel storage tank"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add Tank</span>
+          </Button>
+        )}
       </div>
     </div>
   );

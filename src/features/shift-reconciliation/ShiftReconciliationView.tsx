@@ -50,6 +50,7 @@ interface ShiftRow {
   variance: number;
   hasException: boolean;
   reconciliationStatus: string;
+  paymentBreakdown: { cash: number; upi: number; card: number; other: number } | null;
 }
 
 async function buildShiftRows(
@@ -120,6 +121,20 @@ async function buildShiftRows(
       const hasException =
         shiftReconciliations.length > 0 && Math.abs(variance) > EXCEPTION_THRESHOLD;
 
+      const breakdown = reconciliation?.paymentBreakdown ?? [];
+      const sumMethod = (method: "CASH" | "UPI" | "CARD" | "OTHER") =>
+        breakdown
+          .filter((b) => b.method === method)
+          .reduce((sum, b) => sum + (b.amount ?? 0), 0);
+      const paymentBreakdown = reconciliation
+        ? {
+            cash: sumMethod("CASH"),
+            upi: sumMethod("UPI"),
+            card: sumMethod("CARD"),
+            other: sumMethod("OTHER"),
+          }
+        : null;
+
       return {
         shiftId: shift.id,
         shiftCode: shift.shiftCode,
@@ -136,6 +151,7 @@ async function buildShiftRows(
         variance,
         hasException,
         reconciliationStatus: reconciliation?.status ?? "Pending",
+        paymentBreakdown,
       };
     });
 }
@@ -424,6 +440,32 @@ function ShiftCard({
                   </tr>
                 </tfoot>
               </table>
+            </div>
+          )}
+
+          {shift.paymentBreakdown && (
+            <div className="border-t border-border bg-muted/20 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <span className="font-semibold text-muted-foreground">Payment Breakdown</span>
+              <div className="flex flex-wrap items-center gap-4 font-mono tabular-nums">
+                <span>
+                  <span className="text-muted-foreground font-sans">Cash: </span>
+                  <span className="font-semibold">{formatCurrency(shift.paymentBreakdown.cash)}</span>
+                </span>
+                <span>
+                  <span className="text-muted-foreground font-sans">UPI: </span>
+                  <span className="font-semibold">{formatCurrency(shift.paymentBreakdown.upi)}</span>
+                </span>
+                <span>
+                  <span className="text-muted-foreground font-sans">Card: </span>
+                  <span className="font-semibold">{formatCurrency(shift.paymentBreakdown.card)}</span>
+                </span>
+                {shift.paymentBreakdown.other > 0 && (
+                  <span>
+                    <span className="text-muted-foreground font-sans">Other: </span>
+                    <span className="font-semibold">{formatCurrency(shift.paymentBreakdown.other)}</span>
+                  </span>
+                )}
+              </div>
             </div>
           )}
         </div>

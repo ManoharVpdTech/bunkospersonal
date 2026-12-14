@@ -199,7 +199,6 @@ export function TankManagementView({ station }: TankManagementViewProps) {
           onFuelTypeFilterChange={setFuelTypeFilter}
           fuelTypes={fuelTypes}
           onRefresh={refetch}
-          onAddTank={handleOpenAddModal}
           isRefreshing={isLoading}
         />
 

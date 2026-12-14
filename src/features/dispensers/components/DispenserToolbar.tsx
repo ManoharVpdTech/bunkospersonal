@@ -19,7 +19,7 @@ interface DispenserToolbarProps {
   statusFilter: BunkOSStatus | "ALL";
   onStatusFilterChange: (status: BunkOSStatus | "ALL") => void;
   onRefresh: () => void;
-  onAddDispenser: () => void;
+  onAddDispenser?: () => void;
   isRefreshing?: boolean;
 }
 
@@ -97,15 +97,17 @@ export function DispenserToolbar({
         </Button>
 
         {/* Add Dispenser CTA */}
-        <Button
-          size="sm"
-          onClick={onAddDispenser}
-          className="h-9 gap-1.5 px-3.5 shrink-0 bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-2xs"
-          aria-label="Add new fuel dispenser"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Add Dispenser</span>
-        </Button>
+        {onAddDispenser && (
+          <Button
+            size="sm"
+            onClick={onAddDispenser}
+            className="h-9 gap-1.5 px-3.5 shrink-0 bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-2xs"
+            aria-label="Add new fuel dispenser"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add Dispenser</span>
+          </Button>
+        )}
       </div>
     </div>
   );

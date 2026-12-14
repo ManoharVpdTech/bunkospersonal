@@ -22,7 +22,7 @@ interface SupplierToolbarProps {
   onCityFilterChange: (city: string | "ALL") => void;
   cities: string[];
   onRefresh: () => void;
-  onAddSupplier: () => void;
+  onAddSupplier?: () => void;
   isRefreshing?: boolean;
 }
 
@@ -126,15 +126,17 @@ export function SupplierToolbar({
         </Button>
 
         {/* Add Supplier CTA */}
-        <Button
-          size="sm"
-          onClick={onAddSupplier}
-          className="h-9 gap-1.5 px-3.5 shrink-0 bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-2xs"
-          aria-label="Add new fuel supplier"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Add Supplier</span>
-        </Button>
+        {onAddSupplier && (
+          <Button
+            size="sm"
+            onClick={onAddSupplier}
+            className="h-9 gap-1.5 px-3.5 shrink-0 bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-2xs"
+            aria-label="Add new fuel supplier"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add Supplier</span>
+          </Button>
+        )}
       </div>
     </div>
   );

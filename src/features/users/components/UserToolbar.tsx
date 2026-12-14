@@ -23,7 +23,7 @@ interface UserToolbarProps {
   onStationFilterChange: (value: string | "ALL") => void;
   stations: FuelStation[];
   onRefresh: () => void;
-  onAddUser: () => void;
+  onAddUser?: () => void;
   isRefreshing?: boolean;
 }
 
@@ -163,15 +163,17 @@ export function UserToolbar({
           <span className="hidden sm:inline">Refresh</span>
         </Button>
 
-        <Button
-          onClick={onAddUser}
-          size="sm"
-          className="h-9 gap-1.5 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-2xs"
-          aria-label="Add new user"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Add User</span>
-        </Button>
+        {onAddUser && (
+          <Button
+            onClick={onAddUser}
+            size="sm"
+            className="h-9 gap-1.5 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-2xs"
+            aria-label="Add new user"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add User</span>
+          </Button>
+        )}
       </div>
     </div>
   );

@@ -29,14 +29,11 @@ export function useAttendantShiftHistory(defaultShiftId?: string): AttendantShif
     refetch,
   } = useShifts();
 
-  // Active shift: most recently created Open shift, falling back to Scheduled
+  // Active shift: most recently created Open or Scheduled shift
   const activeShift = React.useMemo<Shift | null>(() => {
     const active = filteredAndSortedShifts.filter((s) => s.status === "Open" || s.status === "Scheduled");
     if (active.length === 0) return null;
-    // Prefer Open over Scheduled, then most recently created
-    const open = active.filter((s) => s.status === "Open");
-    const pool = open.length > 0 ? open : active;
-    return pool.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
+    return [...active].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
   }, [filteredAndSortedShifts]);
 
   // Historical shifts are completed/submitted/verified/closed

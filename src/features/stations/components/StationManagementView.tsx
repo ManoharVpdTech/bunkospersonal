@@ -138,8 +138,7 @@ export function StationManagementView() {
           statusFilter={statusFilter}
           onStatusFilterChange={setStatusFilter}
           onRefresh={refetch}
-          onAddStation={handleOpenAddModal}
-          isRefreshing={isLoading}
+          isRefreshing={isLoading || isMutating}
         />
 
         {/* Station Listing / Empty States */}

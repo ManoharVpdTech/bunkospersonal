@@ -106,7 +106,7 @@ export function ManagerDashboardView() {
       />
 
       {/* 2. Top Metric KPI Grid */}
-      <DashboardMetricGrid metrics={kpis} columns={6} />
+      <DashboardMetricGrid metrics={kpis} columns={3} />
 
       {/* 3. Core Shift Operations Workspace (Collections, Lubricants, Roster & Tank Alerts) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
