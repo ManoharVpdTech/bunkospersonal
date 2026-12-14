@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from routers import (
@@ -76,4 +77,13 @@ def root():
 
 @app.api_route("/health", methods=["GET", "HEAD"])
 def health():
-    return {"status": "ok"}
+    redis_url = os.getenv("REDIS_URL")
+    if not redis_url:
+        return {"status": "ok", "redis": "not_configured"}
+    try:
+        import redis
+        client = redis.from_url(redis_url, socket_connect_timeout=2, socket_timeout=2)
+        client.ping()
+        return {"status": "ok", "redis": "connected"}
+    except Exception as exc:
+        return {"status": "ok", "redis": f"error: {exc}"}
