@@ -295,13 +295,13 @@ export function DailyFuelRegisterView() {
                 Daily Fuel Stock Register (DSR)
                 <Badge
                   variant="outline"
-                  className="text-[10px] font-semibold border-emerald-500/40 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400"
+                  className="text-xs font-semibold border-emerald-500/40 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse" />
                   LIVE
                 </Badge>
                 {lastSyncedAt && (
-                  <span className="text-[11px] font-normal text-muted-foreground">
+                  <span className="text-xs font-normal text-muted-foreground">
                     Updated {lastSyncedAt}
                   </span>
                 )}
@@ -356,27 +356,27 @@ export function DailyFuelRegisterView() {
           {/* Monthly summary pills */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="rounded-lg border p-3 bg-muted/20">
-              <p className="text-[11px] text-muted-foreground uppercase font-semibold">Total Receipts ({fuelTypeCode})</p>
-              <p className="text-lg font-bold font-mono mt-0.5">{loading ? "…" : `${n(totals.receipts)} L`}</p>
+              <p className="text-xs text-muted-foreground uppercase font-semibold">Total Receipts ({fuelTypeCode})</p>
+              <p className="text-lg font-semibold font-mono mt-0.5">{loading ? "…" : `${n(totals.receipts)} L`}</p>
             </div>
             <div className="rounded-lg border p-3 bg-muted/20">
-              <p className="text-[11px] text-muted-foreground uppercase font-semibold">Meter Sales ({fuelTypeCode})</p>
-              <p className="text-lg font-bold font-mono mt-0.5">{loading ? "…" : `${n(totals.meterSales)} L`}</p>
+              <p className="text-xs text-muted-foreground uppercase font-semibold">Meter Sales ({fuelTypeCode})</p>
+              <p className="text-lg font-semibold font-mono mt-0.5">{loading ? "…" : `${n(totals.meterSales)} L`}</p>
             </div>
             <div className="rounded-lg border p-3 bg-amber-50/60 dark:bg-amber-950/20">
-              <p className="text-[11px] text-amber-700 dark:text-amber-400 uppercase font-semibold">Pump Testing (-)</p>
-              <p className="text-lg font-bold font-mono mt-0.5 text-amber-700 dark:text-amber-400">{loading ? "…" : `${n(totals.pumpTesting)} L`}</p>
+              <p className="text-xs text-amber-700 dark:text-amber-400 uppercase font-semibold">Pump Testing (-)</p>
+              <p className="text-lg font-semibold font-mono mt-0.5 text-amber-700 dark:text-amber-400">{loading ? "…" : `${n(totals.pumpTesting)} L`}</p>
             </div>
             <div className="rounded-lg border p-3 bg-emerald-50/60 dark:bg-emerald-950/20">
-              <p className="text-[11px] text-emerald-700 dark:text-emerald-400 uppercase font-semibold">Actual Sales ({fuelTypeCode})</p>
-              <p className="text-lg font-bold font-mono mt-0.5 text-emerald-700 dark:text-emerald-400">{loading ? "…" : `${n(totals.actualSales)} L`}</p>
+              <p className="text-xs text-emerald-700 dark:text-emerald-400 uppercase font-semibold">Actual Sales ({fuelTypeCode})</p>
+              <p className="text-lg font-semibold font-mono mt-0.5 text-emerald-700 dark:text-emerald-400">{loading ? "…" : `${n(totals.actualSales)} L`}</p>
             </div>
           </div>
 
           <div className="rounded-md border overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="bg-muted/40 text-[11px]">
+                <TableRow className="bg-muted/40 text-xs">
                   <TableHead className="font-semibold">Date</TableHead>
                   <TableHead className="text-right font-semibold">Opening</TableHead>
                   <TableHead className="text-right font-semibold">Receipts</TableHead>
@@ -434,7 +434,7 @@ export function DailyFuelRegisterView() {
                           <TableCell className="text-right text-amber-600 dark:text-amber-400">
                             {row.pumpTestingLitres > 0 ? `-${n(row.pumpTestingLitres)}` : "0"}
                           </TableCell>
-                          <TableCell className="text-right font-bold">{n(row.actualSalesLitres)}</TableCell>
+                          <TableCell className="text-right font-semibold">{n(row.actualSalesLitres)}</TableCell>
                           <TableCell className="text-right font-semibold">{n(row.closingStock)}</TableCell>
                           <TableCell className="text-right">
                             {row.totalDipStock > 0 ? n(row.totalDipStock) : "—"}
@@ -443,7 +443,7 @@ export function DailyFuelRegisterView() {
                             {row.totalDipStock > 0 ? (
                               <Badge
                                 variant="outline"
-                                className={`text-[10px] font-mono ${
+                                className={`text-xs font-mono ${
                                   row.variationLitres < -150
                                     ? "border-rose-500 text-rose-600"
                                     : row.variationLitres < 0
@@ -460,12 +460,12 @@ export function DailyFuelRegisterView() {
                           </TableCell>
                           <TableCell className="text-right">
                             {row.waterDipMm > 0 ? (
-                              <span className="text-rose-600 font-bold">{n(row.waterDipMm)} mm</span>
+                              <span className="text-rose-600 font-semibold">{n(row.waterDipMm)} mm</span>
                             ) : (
                               <span className="text-muted-foreground">NIL</span>
                             )}
                           </TableCell>
-                          <TableCell className="font-sans text-[11px] max-w-[180px] truncate" title={row.remarks || ""}>
+                          <TableCell className="font-sans text-xs max-w-[180px] truncate" title={row.remarks || ""}>
                             {row.remarks || "—"}
                           </TableCell>
                         </TableRow>
@@ -474,15 +474,15 @@ export function DailyFuelRegisterView() {
                             <TableCell colSpan={12} className="p-3">
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                                 <div className="rounded border bg-background p-2.5 space-y-1.5">
-                                  <p className="font-semibold text-[11px] uppercase text-muted-foreground">
+                                  <p className="font-semibold text-xs uppercase text-muted-foreground">
                                     Nozzle Meter Breakdown ({fuelTypeCode})
                                   </p>
                                   {row.pumpReadings.length === 0 ? (
-                                    <p className="text-muted-foreground text-[11px]">No nozzles mapped for {fuelTypeCode}.</p>
+                                    <p className="text-muted-foreground text-xs">No nozzles mapped for {fuelTypeCode}.</p>
                                   ) : (
                                     <div className="space-y-1">
                                       {row.pumpReadings.map((p) => (
-                                        <div key={p.nozzleId} className="flex items-center justify-between font-mono text-[11px] border-b last:border-0 pb-1 last:pb-0">
+                                        <div key={p.nozzleId} className="flex items-center justify-between font-mono text-xs border-b last:border-0 pb-1 last:pb-0">
                                           <span className="font-medium">
                                             {p.dispenserNumber || p.dispenserId} • {p.nozzleNumber}
                                           </span>
@@ -497,15 +497,15 @@ export function DailyFuelRegisterView() {
                                   )}
                                 </div>
                                 <div className="rounded border bg-background p-2.5 space-y-1.5">
-                                  <p className="font-semibold text-[11px] uppercase text-muted-foreground">
+                                  <p className="font-semibold text-xs uppercase text-muted-foreground">
                                     Tank Dips ({fuelTypeCode})
                                   </p>
                                   {row.tankDips.length === 0 ? (
-                                    <p className="text-muted-foreground text-[11px]">No tanks mapped for {fuelTypeCode}.</p>
+                                    <p className="text-muted-foreground text-xs">No tanks mapped for {fuelTypeCode}.</p>
                                   ) : (
                                     <div className="space-y-1">
                                       {row.tankDips.map((t) => (
-                                        <div key={t.tankId} className="flex items-center justify-between font-mono text-[11px] border-b last:border-0 pb-1 last:pb-0">
+                                        <div key={t.tankId} className="flex items-center justify-between font-mono text-xs border-b last:border-0 pb-1 last:pb-0">
                                           <span className="font-medium">{t.tankNumber || t.tankId}</span>
                                           <span className="text-muted-foreground">
                                             Dip: {t.dipLevelCm > 0 ? `${n(t.dipLevelCm)} cm` : "—"} | Vol:{" "}

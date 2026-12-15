@@ -85,7 +85,7 @@ export function MaintenanceDetailsSheet({
           </div>
 
           <div className="space-y-2">
-            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Description</h4>
+            <h4 className="text-xs font-semibold text-muted-foreground tracking-normal">Description</h4>
             <p className="text-sm bg-muted/30 border border-border rounded-lg p-3 whitespace-pre-wrap">
               {document.description}
             </p>

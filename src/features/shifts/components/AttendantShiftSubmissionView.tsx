@@ -363,7 +363,7 @@ export function AttendantShiftSubmissionView() {
           </Link>
         </Button>
         <div className="flex-1">
-          <h1 className="text-xl font-bold tracking-tight">Shift Submission</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Shift Submission</h1>
           <p className="text-xs text-muted-foreground">
             {currentShift.name} ({currentShift.shiftCode}) • {currentShift.shiftDate}
           </p>
@@ -499,7 +499,7 @@ export function AttendantShiftSubmissionView() {
 
       {/* Submit Action — only for Open shifts that are not historical */}
       {!isAlreadySubmitted && !isHistorical && currentShift.status === "Open" && (
-        <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/95 backdrop-blur-md border-t shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10 flex flex-col gap-2 sm:relative sm:bg-transparent sm:border-0 sm:shadow-none sm:p-0">
+        <div className="fixed bottom-0 left-0 right-0 p-4 bg-card border-t shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10 flex flex-col gap-2 sm:relative sm:bg-transparent sm:border-0 sm:shadow-none sm:p-0">
           {hasWarnings && (
             <p className="text-xs text-amber-600 text-center">
               Some operational steps have pending items. You may still submit if your station allows it.

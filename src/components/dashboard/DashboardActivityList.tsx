@@ -44,7 +44,7 @@ export function DashboardActivityList({
   const displayActivities = activities.slice(0, maxItems);
 
   return (
-    <Card className={cn("border-border bg-card shadow-xs", className)}>
+    <Card className={cn("border-border bg-card", className)}>
       <CardHeader className="p-4 pb-2">
         <div className="flex items-center gap-2">
           <Activity className="h-4 w-4 text-primary" />
@@ -74,17 +74,17 @@ export function DashboardActivityList({
                       <span className="text-xs font-semibold text-foreground truncate">
                         {act.title}
                       </span>
-                      <span className="text-[10px] text-muted-foreground whitespace-nowrap pl-1">
+                      <span className="text-xs text-muted-foreground whitespace-nowrap pl-1">
                         {act.timestamp}
                       </span>
                     </div>
 
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    <p className="text-xs text-muted-foreground leading-relaxed">
                       {act.description}
                     </p>
 
                     <div className="flex items-center justify-between pt-1">
-                      <span className="text-[10px] text-muted-foreground/80 truncate">
+                      <span className="text-xs text-muted-foreground/80 truncate">
                         {act.actorName} {act.stationName && `• ${act.stationName}`}
                       </span>
 

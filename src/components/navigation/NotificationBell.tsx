@@ -43,7 +43,7 @@ export function NotificationBell({ className }: { className?: string }) {
         >
           <Bell className="h-4 w-4 text-foreground/80" />
           {unreadNotificationCount > 0 && (
-            <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white shadow-xs animate-in zoom-in">
+            <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-xs font-semibold text-white animate-in zoom-in">
               {unreadNotificationCount}
             </span>
           )}
@@ -54,7 +54,7 @@ export function NotificationBell({ className }: { className?: string }) {
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border p-3 bg-muted/30">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-foreground">
+            <span className="text-xs font-semibold tracking-normal text-foreground">
               Notifications
             </span>
             {unreadNotificationCount > 0 ? (
@@ -71,7 +71,7 @@ export function NotificationBell({ className }: { className?: string }) {
           {unreadNotificationCount > 0 && (
             <button
               onClick={markAllNotificationsAsRead}
-              className="text-[11px] text-primary hover:underline font-medium cursor-pointer flex items-center gap-1"
+              className="text-xs text-primary hover:underline font-medium cursor-pointer flex items-center gap-1"
             >
               <CheckCheck className="h-3 w-3" /> Mark all read
             </button>
@@ -86,7 +86,7 @@ export function NotificationBell({ className }: { className?: string }) {
                 <BellOff className="h-5 w-5" />
               </div>
               <p className="text-xs font-semibold text-foreground">No notifications</p>
-              <p className="text-[11px] text-muted-foreground mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5">
                 Operational alerts and telemetry notices will appear here.
               </p>
             </div>
@@ -126,22 +126,22 @@ export function NotificationBell({ className }: { className?: string }) {
                       <span
                         className={cn(
                           "text-xs leading-tight truncate",
-                          isUnread ? "font-bold text-foreground" : "font-medium text-foreground/80"
+                          isUnread ? "font-semibold text-foreground" : "font-medium text-foreground/80"
                         )}
                       >
                         {item.title}
                       </span>
-                      <span className="text-[10px] text-muted-foreground whitespace-nowrap pl-1">
+                      <span className="text-xs text-muted-foreground whitespace-nowrap pl-1">
                         {formatTimestamp(item.createdAt)}
                       </span>
                     </div>
 
-                    <p className="text-muted-foreground text-[11px] leading-relaxed line-clamp-2">
+                    <p className="text-muted-foreground text-xs leading-relaxed line-clamp-2">
                       {item.message}
                     </p>
 
                     {item.stationId && (
-                      <span className="inline-block text-[9px] font-mono text-muted-foreground/80 pt-0.5">
+                      <span className="inline-block text-xs font-mono text-muted-foreground/80 pt-0.5">
                         {item.stationId}
                       </span>
                     )}

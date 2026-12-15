@@ -148,7 +148,7 @@ export function VerificationStatusCard({
               <StatusBadge status={meta.badgeStatus} size="sm" />
             </div>
 
-            <h3 className="text-base sm:text-lg font-bold tracking-tight text-foreground">
+            <h3 className="text-base sm:text-lg font-semibold tracking-tight text-foreground">
               {meta.headline}
             </h3>
 

@@ -82,7 +82,7 @@ export function SupplierSummaryCards({
         title="Supply Locations"
         value={summary.locationsCoveredCount}
         secondaryValue="Cities / Depots"
-        icon={<MapPin className="text-sky-600" />}
+        icon={<MapPin className="text-primary" />}
         footer={
           <span className="text-xs text-muted-foreground">
             Geographic dispatch terminal hubs

@@ -47,10 +47,10 @@ export function StationMobileCardList({
                     {station.name}
                   </h3>
                   <div className="flex items-center gap-2 mt-0.5">
-                    <span className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border/70">
+                    <span className="font-mono text-xs font-semibold px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border/70">
                       {station.code}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                       <span
                         className={`h-1.5 w-1.5 rounded-full ${
                           station.operatingStatus === "Open"
@@ -81,7 +81,7 @@ export function StationMobileCardList({
                   <Phone className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                   <span className="font-mono tabular-nums">{station.phone}</span>
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-xs text-muted-foreground">
                   {station.dispenserCount || 0} Dispensers • {station.tankCount || 0} Tanks
                 </div>
               </div>

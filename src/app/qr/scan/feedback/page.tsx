@@ -33,7 +33,7 @@ export default function FeedbackPage() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center">
         <CheckCircle2 className="w-14 h-14 text-green-500" />
-        <h2 className="text-xl font-bold">Thank You!</h2>
+        <h2 className="text-xl font-semibold">Thank You!</h2>
         <p className="text-muted-foreground text-sm">Your feedback helps us serve you better.</p>
         <Link href="/qr/scan" className="text-primary text-sm underline underline-offset-4">Back to Home</Link>
       </div>
@@ -45,7 +45,7 @@ export default function FeedbackPage() {
       <Link href="/qr/scan" className="flex items-center gap-1 text-sm text-muted-foreground mb-6 hover:text-foreground">
         <ArrowLeft className="w-4 h-4" /> Back
       </Link>
-      <h1 className="text-xl font-bold mb-1">Submit Feedback</h1>
+      <h1 className="text-xl font-semibold mb-1">Submit Feedback</h1>
       <p className="text-muted-foreground text-sm mb-6">We'd love to hear about your experience.</p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">

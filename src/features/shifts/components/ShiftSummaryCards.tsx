@@ -80,7 +80,7 @@ export function ShiftSummaryCards({
           title="Scheduled Shifts"
           value={summary.scheduledShifts}
           secondaryValue="Upcoming Rosters"
-          icon={<Calendar className="h-4 w-4 text-blue-600 dark:text-blue-400" />}
+          icon={<Calendar className="h-4 w-4 text-primary dark:text-primary" />}
           badge={{
             text: "Upcoming",
             variant: "info",

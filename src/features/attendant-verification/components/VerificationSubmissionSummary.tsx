@@ -38,7 +38,7 @@ export function VerificationSubmissionSummary({
     <div className={cn("space-y-3", className)}>
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-bold tracking-tight flex items-center gap-2">
+          <h3 className="text-sm font-semibold tracking-tight flex items-center gap-2">
             <ClipboardCheck className="h-4 w-4 text-primary" />
             Submitted Operational Records
           </h3>
@@ -57,7 +57,7 @@ export function VerificationSubmissionSummary({
           return (
             <Card
               key={item.id}
-              className="border-border shadow-xs hover:border-primary/40 transition-colors flex flex-col justify-between"
+              className="border-border hover:border-primary/40 transition-colors flex flex-col justify-between"
             >
               <CardHeader className="p-4 pb-2">
                 <div className="flex items-start justify-between gap-2">
@@ -78,7 +78,7 @@ export function VerificationSubmissionSummary({
                       <CardTitle className="text-xs sm:text-sm font-semibold text-foreground">
                         {item.title}
                       </CardTitle>
-                      <p className="text-[11px] text-muted-foreground font-mono mt-0.5">
+                      <p className="text-xs text-muted-foreground font-mono mt-0.5">
                         {item.count > 0 ? `${item.count} Record(s)` : "0 Records"}
                       </p>
                     </div>
@@ -87,7 +87,7 @@ export function VerificationSubmissionSummary({
                   <Badge
                     variant="outline"
                     className={cn(
-                      "text-[10px] font-semibold shrink-0 gap-1",
+                      "text-xs font-semibold shrink-0 gap-1",
                       isComplete
                         ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
                         : isWarning

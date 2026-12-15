@@ -110,7 +110,7 @@ export function UserManagementView({ dealerId = "dealer-01" }: UserManagementVie
       {/* Page Header */}
       <PageHeader
         title="User Management"
-        description="Manage operational users, roles, and station access for your organization."
+        description="Assign staff roles and choose which stations each person can access"
         actions={
           <Button
             onClick={handleOpenAddModal}

@@ -98,7 +98,7 @@ export function MeterReadingDetailsSheet({
             </span>
             <MeterReadingStatusBadge status={reading.status} />
           </div>
-          <SheetTitle className="text-lg font-bold flex items-center gap-2">
+          <SheetTitle className="text-lg font-semibold flex items-center gap-2">
             <Fuel className="h-5 w-5 text-primary" />
             Nozzle Meter Reading
           </SheetTitle>
@@ -109,10 +109,10 @@ export function MeterReadingDetailsSheet({
 
         <div className="py-5 space-y-5">
           {/* Main Reading Value Card */}
-          <div className="rounded-xl border bg-gradient-to-br from-card to-muted/40 p-4 space-y-2 shadow-sm">
+          <div className="rounded-xl border bg-muted/50 p-4 space-y-2 shadow-sm">
             <div className="flex items-center justify-between">
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold tracking-normal ${
                   isOpening
                     ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20"
                     : "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border border-indigo-500/20"
@@ -125,13 +125,13 @@ export function MeterReadingDetailsSheet({
                 />
                 {reading.readingType} METER READING
               </span>
-              <span className="text-[11px] text-muted-foreground font-mono">
+              <span className="text-xs text-muted-foreground font-mono">
                 {nozzle?.fuelType?.name || "Fuel"}
               </span>
             </div>
 
             <div className="pt-2">
-              <div className="font-mono font-extrabold text-3xl text-foreground tracking-tight">
+              <div className="font-mono font-semibold text-3xl text-foreground tracking-tight">
                 {reading.readingValue.toLocaleString("en-IN", {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2,
@@ -154,28 +154,28 @@ export function MeterReadingDetailsSheet({
 
           {/* Dispenser & Nozzle Configuration Details */}
           <div className="rounded-lg border bg-card p-3.5 space-y-3">
-            <h4 className="font-semibold text-xs text-foreground uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="font-semibold text-xs text-foreground tracking-normal flex items-center gap-1.5">
               <Fuel className="h-3.5 w-3.5 text-primary" />
               Dispenser & Nozzle
             </h4>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <span className="text-muted-foreground text-[11px] block">Dispenser</span>
+                <span className="text-muted-foreground text-xs block">Dispenser</span>
                 <span className="font-semibold text-foreground">
                   {dispenser?.name || reading.dispenserId}
                 </span>
                 {dispenser?.makeModel && (
-                  <span className="text-[11px] text-muted-foreground block font-mono">
+                  <span className="text-xs text-muted-foreground block font-mono">
                     Model: {dispenser.makeModel}
                   </span>
                 )}
               </div>
               <div>
-                <span className="text-muted-foreground text-[11px] block">Nozzle</span>
+                <span className="text-muted-foreground text-xs block">Nozzle</span>
                 <span className="font-semibold text-foreground">
                   Nozzle {nozzle?.nozzleNumber || reading.nozzleId}
                 </span>
-                <span className="text-[11px] text-primary block font-medium">
+                <span className="text-xs text-primary block font-medium">
                   {nozzle?.fuelType?.name || "Fuel"} ({nozzle?.fuelType?.code || "FUEL"})
                 </span>
               </div>
@@ -184,29 +184,29 @@ export function MeterReadingDetailsSheet({
 
           {/* Station & Shift Details */}
           <div className="rounded-lg border bg-card p-3.5 space-y-3">
-            <h4 className="font-semibold text-xs text-foreground uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="font-semibold text-xs text-foreground tracking-normal flex items-center gap-1.5">
               <Building2 className="h-3.5 w-3.5 text-primary" />
               Station & Shift Association
             </h4>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <span className="text-muted-foreground text-[11px] block">Station</span>
+                <span className="text-muted-foreground text-xs block">Station</span>
                 <span className="font-semibold text-foreground">
                   {station?.name || reading.stationId}
                 </span>
                 {station?.city && (
-                  <span className="text-[11px] text-muted-foreground block">
+                  <span className="text-xs text-muted-foreground block">
                     {station.city}, {station.state}
                   </span>
                 )}
               </div>
               <div>
-                <span className="text-muted-foreground text-[11px] block">Shift</span>
-                <span className="font-mono font-bold text-primary block">
+                <span className="text-muted-foreground text-xs block">Shift</span>
+                <span className="font-mono font-semibold text-primary block">
                   {shift?.shiftCode || reading.shiftId}
                 </span>
                 {shift?.name && (
-                  <span className="text-[11px] text-muted-foreground block">
+                  <span className="text-xs text-muted-foreground block">
                     {shift.name} ({shift.startTime} - {shift.endTime})
                   </span>
                 )}
@@ -222,22 +222,22 @@ export function MeterReadingDetailsSheet({
 
           {/* Audit & Lifecycle Timeline */}
           <div className="rounded-lg border bg-card p-3.5 space-y-3">
-            <h4 className="font-semibold text-xs text-foreground uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="font-semibold text-xs text-foreground tracking-normal flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5 text-primary" />
               Recording & Verification Timeline
             </h4>
             <div className="space-y-2.5 text-xs">
               <div className="flex items-start justify-between border-b pb-2">
                 <div className="space-y-0.5">
-                  <span className="text-muted-foreground text-[11px] block">Recorded By</span>
+                  <span className="text-muted-foreground text-xs block">Recorded By</span>
                   <div className="flex items-center gap-1 font-semibold text-foreground">
                     <User className="h-3 w-3 text-muted-foreground" />
                     <span>{recorder?.name || reading.recordedBy}</span>
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="text-muted-foreground text-[11px] block">Recorded At</span>
-                  <span className="font-mono text-[11px] text-foreground">
+                  <span className="text-muted-foreground text-xs block">Recorded At</span>
+                  <span className="font-mono text-xs text-foreground">
                     {formatDateTime(reading.recordedAt)}
                   </span>
                 </div>
@@ -246,15 +246,15 @@ export function MeterReadingDetailsSheet({
               {reading.verifiedBy && (
                 <div className="flex items-start justify-between border-b pb-2">
                   <div className="space-y-0.5">
-                    <span className="text-muted-foreground text-[11px] block">Verified By</span>
+                    <span className="text-muted-foreground text-xs block">Verified By</span>
                     <div className="flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
                       <ShieldCheck className="h-3.5 w-3.5" />
                       <span>{verifier?.name || reading.verifiedBy}</span>
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className="text-muted-foreground text-[11px] block">Verified At</span>
-                    <span className="font-mono text-[11px] text-foreground">
+                    <span className="text-muted-foreground text-xs block">Verified At</span>
+                    <span className="font-mono text-xs text-foreground">
                       {formatDateTime(reading.verifiedAt)}
                     </span>
                   </div>
@@ -263,7 +263,7 @@ export function MeterReadingDetailsSheet({
 
               {reading.notes && (
                 <div className="pt-1">
-                  <span className="text-muted-foreground text-[11px] block">Notes</span>
+                  <span className="text-muted-foreground text-xs block">Notes</span>
                   <p className="text-foreground text-xs italic bg-muted/30 rounded p-2 mt-0.5">
                     &quot;{reading.notes}&quot;
                   </p>

@@ -170,7 +170,7 @@ export function TankTable({
                   </div>
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-muted text-foreground border border-border">
+                      <span className="font-mono text-xs font-semibold px-1.5 py-0.5 rounded bg-muted text-foreground border border-border">
                         {tank.tankNumber}
                       </span>
                       <span className="font-semibold text-foreground text-sm">
@@ -178,7 +178,7 @@ export function TankTable({
                       </span>
                     </div>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${
                             tank.operatingStatus === "Open"
@@ -207,7 +207,7 @@ export function TankTable({
 
               {/* Capacity */}
               <TableCell className="py-3.5">
-                <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-foreground tabular-nums">
+                <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-foreground tabular-nums">
                   <Droplets className="h-3.5 w-3.5 text-sky-600 shrink-0" />
                   <span>{formatVolume(tank.capacity)}</span>
                 </div>

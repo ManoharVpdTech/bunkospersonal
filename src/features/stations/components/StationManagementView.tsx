@@ -92,7 +92,7 @@ export function StationManagementView() {
       {/* Page Header */}
       <PageHeader
         title="Stations"
-        description="Manage your fuel stations and operational locations."
+        description="Choose a station to manage its tanks, dispensers and nozzles"
         actions={
           <Button
             onClick={handleOpenAddModal}

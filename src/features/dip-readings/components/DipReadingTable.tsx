@@ -44,7 +44,7 @@ export function DipReadingTable({
   return (
     <>
       {/* Desktop Table */}
-      <div className="hidden md:block rounded-lg border border-border bg-card shadow-xs overflow-hidden">
+      <div className="hidden md:block rounded-lg border border-border bg-card overflow-hidden">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
@@ -74,14 +74,14 @@ export function DipReadingTable({
                   </TableCell>
                   <TableCell className="text-xs">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-mono font-bold text-foreground">
+                      <span className="font-mono font-semibold text-foreground">
                         {r.tankNumber}
                       </span>
                       <Badge variant="secondary" size="sm">
                         {r.fuelType.code}
                       </Badge>
                     </div>
-                    <p className="text-[11px] text-muted-foreground truncate max-w-[200px]">
+                    <p className="text-xs text-muted-foreground truncate max-w-[200px]">
                       {r.tankName}
                     </p>
                   </TableCell>
@@ -98,7 +98,7 @@ export function DipReadingTable({
                       <span className="text-muted-foreground">0.0 mm</span>
                     )}
                   </TableCell>
-                  <TableCell className="text-right font-mono text-xs font-bold tabular-nums">
+                  <TableCell className="text-right font-mono text-xs font-semibold tabular-nums">
                     {r.measuredVolumeLitres.toLocaleString("en-IN")} L
                   </TableCell>
                   <TableCell className="text-right font-mono text-xs text-muted-foreground tabular-nums">
@@ -156,7 +156,7 @@ export function DipReadingTable({
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-sm">
+                    <span className="font-mono font-semibold text-sm">
                       {r.tankNumber}
                     </span>
                     <Badge variant="secondary" size="sm">
@@ -180,23 +180,23 @@ export function DipReadingTable({
 
               <div className="grid grid-cols-3 gap-2 text-xs bg-muted/40 rounded-md p-2.5">
                 <div>
-                  <p className="text-[10px] text-muted-foreground">Dip / Water</p>
+                  <p className="text-xs text-muted-foreground">Dip / Water</p>
                   <p className="font-mono font-semibold">
                     {r.dipLevelCm.toFixed(1)} cm
                   </p>
-                  <p className="text-[10px] font-mono text-muted-foreground inline-flex items-center gap-0.5">
+                  <p className="text-xs font-mono text-muted-foreground inline-flex items-center gap-0.5">
                     <Droplets className="h-2.5 w-2.5 text-sky-500" />
                     {r.waterLevelMm.toFixed(1)} mm
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-muted-foreground">Dip Vol.</p>
-                  <p className="font-mono font-bold">
+                  <p className="text-xs text-muted-foreground">Dip Vol.</p>
+                  <p className="font-mono font-semibold">
                     {r.measuredVolumeLitres.toLocaleString("en-IN")} L
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-muted-foreground">Variance</p>
+                  <p className="text-xs text-muted-foreground">Variance</p>
                   <p className="font-mono font-semibold">
                     {r.varianceLitres >= 0 ? "+" : ""}
                     {r.varianceLitres} L
@@ -205,7 +205,7 @@ export function DipReadingTable({
               </div>
 
               <div className="flex items-center justify-between pt-1">
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   By {r.recordedByName || r.recordedBy}
                 </span>
                 <Button

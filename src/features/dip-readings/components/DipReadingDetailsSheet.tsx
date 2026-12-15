@@ -48,7 +48,7 @@ export function DipReadingDetailsSheet({
               <p className="text-xs text-muted-foreground">
                 Physical vs System Variance
               </p>
-              <p className="text-lg font-bold font-mono mt-0.5">
+              <p className="text-lg font-semibold font-mono mt-0.5">
                 {reading.varianceLitres >= 0 ? "+" : ""}
                 {reading.varianceLitres.toLocaleString("en-IN")} L (
                 {reading.variancePercent >= 0 ? "+" : ""}
@@ -70,45 +70,45 @@ export function DipReadingDetailsSheet({
 
           {/* Physical Measurement Grid */}
           <div className="space-y-2.5">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <h4 className="text-xs font-semibold tracking-normal text-muted-foreground">
               Dip Rod & Quality Telemetry
             </h4>
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 rounded-lg border border-border bg-card">
-                <p className="text-[11px] text-muted-foreground flex items-center gap-1">
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <Ruler className="h-3.5 w-3.5 text-primary" />
                   Dip Level
                 </p>
-                <p className="text-base font-bold font-mono mt-1">
+                <p className="text-base font-semibold font-mono mt-1">
                   {reading.dipLevelCm.toFixed(1)} cm
                 </p>
               </div>
               <div className="p-3 rounded-lg border border-border bg-card">
-                <p className="text-[11px] text-muted-foreground flex items-center gap-1">
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <Droplets className="h-3.5 w-3.5 text-sky-500" />
                   Water Paste Dip
                 </p>
-                <p className="text-base font-bold font-mono mt-1">
+                <p className="text-base font-semibold font-mono mt-1">
                   {reading.waterLevelMm.toFixed(1)} mm
                 </p>
               </div>
               <div className="p-3 rounded-lg border border-border bg-card">
-                <p className="text-[11px] text-muted-foreground flex items-center gap-1">
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <Thermometer className="h-3.5 w-3.5 text-amber-500" />
                   Observed Temp
                 </p>
-                <p className="text-base font-bold font-mono mt-1">
+                <p className="text-base font-semibold font-mono mt-1">
                   {reading.temperatureC !== undefined
                     ? `${reading.temperatureC.toFixed(1)} °C`
                     : "Not recorded"}
                 </p>
               </div>
               <div className="p-3 rounded-lg border border-border bg-card">
-                <p className="text-[11px] text-muted-foreground flex items-center gap-1">
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <Gauge className="h-3.5 w-3.5 text-emerald-500" />
                   Observed Density
                 </p>
-                <p className="text-base font-bold font-mono mt-1">
+                <p className="text-base font-semibold font-mono mt-1">
                   {reading.densityObserved !== undefined
                     ? `${reading.densityObserved.toFixed(1)} kg/m³`
                     : "Not recorded"}
@@ -121,7 +121,7 @@ export function DipReadingDetailsSheet({
 
           {/* Stock Reconciliation */}
           <div className="space-y-2.5">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <h4 className="text-xs font-semibold tracking-normal text-muted-foreground">
               Stock Reconciliation Breakdown
             </h4>
             <div className="space-y-2 text-sm border border-border rounded-lg p-3.5">
@@ -129,7 +129,7 @@ export function DipReadingDetailsSheet({
                 <span className="text-muted-foreground">
                   Measured Dip Volume
                 </span>
-                <span className="font-mono font-bold">
+                <span className="font-mono font-semibold">
                   {reading.measuredVolumeLitres.toLocaleString("en-IN")} L
                 </span>
               </div>

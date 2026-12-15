@@ -20,7 +20,7 @@ export function Topbar({ className }: TopbarProps) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 flex h-14 w-full items-center justify-between border-b border-border bg-card/95 px-3 sm:px-4 backdrop-blur-xs select-none gap-2",
+        "sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-border bg-card px-3 sm:px-6 xl:px-8 select-none gap-2",
         className
       )}
     >
@@ -29,27 +29,27 @@ export function Topbar({ className }: TopbarProps) {
         <Button
           variant="outline"
           size="icon-sm"
-          className="md:hidden shrink-0 h-8 w-8"
+          className="lg:hidden shrink-0 size-11"
           onClick={() => setMobileMenuOpen(true)}
           aria-label="Open Navigation Menu"
         >
           <Menu className="h-4 w-4" />
         </Button>
 
-        <div className="min-w-0 overflow-hidden">
-          <Breadcrumbs />
+        <div className="hidden sm:block min-w-0 overflow-hidden">
+          <Breadcrumbs showHome={false} />
         </div>
       </div>
 
       {/* Right section: Station Selector, Notifications, User Menu */}
-      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+      <div className="flex items-center gap-1 sm:gap-3 min-w-0">
         {/* Station Selector is relevant for Web Plane and scoped Control views */}
         <div className="hidden sm:block">
           <StationSelector />
         </div>
 
         {/* Compact Station icon on extra small screens (<640px) */}
-        <div className="sm:hidden">
+        <div className="sm:hidden min-w-0">
           <StationSelector showLocation={false} />
         </div>
 

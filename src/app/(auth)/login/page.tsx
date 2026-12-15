@@ -154,34 +154,34 @@ function LoginFormContent() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-muted/20 p-4 sm:p-6 lg:p-8">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4 sm:p-6 lg:p-8">
       <div className="w-full max-w-4xl space-y-6">
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center space-y-2">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-            <Fuel className="h-6 w-6" />
+          <div className="flex size-12 items-center justify-center text-primary">
+            <Fuel className="size-10" strokeWidth={1.5} />
           </div>
           <div className="space-y-0.5">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              Bunk<span className="text-primary font-black">OS</span>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+              Bunk<span className="text-primary font-semibold">OS</span>
             </h1>
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              Fuel Station Operations & SaaS Platform
+            <p className="text-sm text-muted-foreground">
+              Fuel station management
             </p>
           </div>
         </div>
 
-        {/* Main Grid: Sign In + Demo Accounts */}
+        {/* Main Grid: Sign In + Demo accounts */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column: Sign In Form (7 cols on lg) */}
           <div className="lg:col-span-6 space-y-4">
-            <Card className="border-border shadow-md">
+            <Card className="border-border shadow-sm">
               <CardHeader className="space-y-1 pb-4">
-                <CardTitle className="text-lg font-bold text-foreground">
-                  Sign In to Terminal
+                <CardTitle className="text-lg font-semibold text-foreground">
+                  Sign in
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  Enter your authorized BunkOS credentials to access your station terminal or control plane.
+                  Use the email and password for your BunkOS account
                 </CardDescription>
               </CardHeader>
 
@@ -190,8 +190,8 @@ function LoginFormContent() {
                   <div className="rounded-md border border-amber-200 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/20 p-2.5 flex items-start gap-2 text-xs text-amber-900 dark:text-amber-200">
                     <Info className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-semibold text-[11px]">Authentication Required</p>
-                      <p className="text-[10px] text-muted-foreground">
+                      <p className="font-semibold text-xs">Authentication Required</p>
+                      <p className="text-xs text-muted-foreground">
                         Please sign in to proceed to your requested destination.
                       </p>
                     </div>
@@ -229,7 +229,7 @@ function LoginFormContent() {
                       disabled={isSubmitting}
                     />
                     {fieldErrors.identifier && (
-                      <p className="text-[11px] text-destructive font-medium">
+                      <p className="text-xs text-destructive font-medium">
                         {fieldErrors.identifier}
                       </p>
                     )}
@@ -280,7 +280,7 @@ function LoginFormContent() {
                       />
                     </div>
                     {fieldErrors.password && (
-                      <p className="text-[11px] text-destructive font-medium">
+                      <p className="text-xs text-destructive font-medium">
                         {fieldErrors.password}
                       </p>
                     )}
@@ -298,7 +298,7 @@ function LoginFormContent() {
                       htmlFor="remember-me"
                       className="text-xs text-muted-foreground select-none cursor-pointer font-medium"
                     >
-                      Remember this station terminal
+                      Remember this device
                     </label>
                   </div>
 
@@ -309,7 +309,7 @@ function LoginFormContent() {
                     loading={isSubmitting}
                     disabled={isSubmitting}
                   >
-                    <span>Sign In to Terminal</span>
+                    <span>Sign in</span>
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </form>
@@ -317,14 +317,14 @@ function LoginFormContent() {
             </Card>
           </div>
 
-          {/* Right Column: Demo Accounts Directory (5 cols on lg) */}
+          {/* Right Column: Demo accounts Directory (5 cols on lg) */}
           <div className="lg:col-span-6 space-y-3">
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-1.5">
                 <KeyRound className="h-4 w-4 text-primary" />
-                <h3 className="text-sm font-bold text-foreground">Demo Accounts</h3>
+                <h3 className="text-sm font-semibold text-foreground">Demo accounts</h3>
               </div>
-              <span className="text-[11px] text-muted-foreground">Click to populate credentials</span>
+              <span className="text-xs text-muted-foreground">Choose an account to fill in the form</span>
             </div>
 
             <div className="space-y-2.5">
@@ -336,9 +336,9 @@ function LoginFormContent() {
                 return (
                   <Card
                     key={acc.email}
-                    className={`border transition-all ${
+                    className={`border transition-colors ${
                       isSelected
-                        ? "border-primary bg-primary/5 shadow-xs"
+                        ? "border-primary bg-primary/5"
                         : "border-border hover:border-primary/40 bg-card"
                     }`}
                   >
@@ -350,18 +350,18 @@ function LoginFormContent() {
                           </div>
                           <div>
                             <div className="flex items-center gap-1.5">
-                              <h4 className="text-xs font-bold text-foreground leading-tight">
+                              <h4 className="text-xs font-semibold text-foreground leading-tight">
                                 {acc.roleTitle}
                               </h4>
                               <Badge
                                 variant={acc.plane === "CONTROL" ? "secondary" : "outline"}
                                 size="sm"
-                                className="text-[9px] px-1 py-0"
+                                className="text-xs px-1 py-0"
                               >
                                 {acc.plane}
                               </Badge>
                             </div>
-                            <p className="text-[10px] text-muted-foreground">{acc.name}</p>
+                            <p className="text-xs text-muted-foreground">{acc.name}</p>
                           </div>
                         </div>
 
@@ -369,7 +369,7 @@ function LoginFormContent() {
                           type="button"
                           size="sm"
                           variant={isSelected ? "default" : "outline"}
-                          className="h-7 px-2.5 text-[11px] font-semibold gap-1 shrink-0"
+                          className="h-7 px-2.5 text-xs font-semibold gap-1 shrink-0"
                           onClick={() => handleUseAccount(acc)}
                         >
                           {isSelected ? (
@@ -378,12 +378,12 @@ function LoginFormContent() {
                               <span>Selected</span>
                             </>
                           ) : (
-                            <span>Use Account</span>
+                            <span>Use account</span>
                           )}
                         </Button>
                       </div>
 
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pt-1 border-t border-border/40 text-[11px] font-mono">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pt-1 border-t border-border/40 text-xs font-mono">
                         <div className="flex items-center gap-1.5 text-muted-foreground truncate">
                           <span className="text-foreground font-medium select-all truncate">{acc.email}</span>
                           <button
@@ -399,15 +399,15 @@ function LoginFormContent() {
                             )}
                           </button>
                         </div>
-                        <div className="flex items-center gap-1 text-muted-foreground shrink-0 text-[10px]">
+                        <div className="flex items-center gap-1 text-muted-foreground shrink-0 text-xs">
                           <span>pwd:</span>
-                          <code className="bg-muted px-1.5 py-0.5 rounded text-foreground font-bold">
+                          <code className="bg-muted px-1.5 py-0.5 rounded text-foreground font-semibold">
                             {acc.password}
                           </code>
                         </div>
                       </div>
 
-                      <p className="text-[10px] text-muted-foreground leading-tight">
+                      <p className="text-xs text-muted-foreground leading-tight">
                         {acc.focus}
                       </p>
                     </div>
@@ -419,7 +419,7 @@ function LoginFormContent() {
         </div>
 
         {/* Footer */}
-        <p className="text-center text-[11px] text-muted-foreground">
+        <p className="text-center text-xs text-muted-foreground">
           BunkOS SaaS Platform • Secure Station Telemetry & Compliance
         </p>
       </div>
@@ -431,7 +431,7 @@ export default function LoginPage() {
   return (
     <React.Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-muted/20 p-4">
+        <div className="flex min-h-screen items-center justify-center bg-background p-4">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
         </div>
       }

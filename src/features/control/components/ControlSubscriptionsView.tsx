@@ -71,7 +71,7 @@ export function ControlSubscriptionsView() {
       {/* 1. Header */}
       <PageHeader
         title="Subscriptions & SaaS Plans"
-        description="SaaS tier entitlements, customer billing subscriptions, station quotas, and plan provisioning."
+        description="Review plans, billing status and station limits"
       />
 
       {/* 2. Top Metric KPIs */}
@@ -108,7 +108,7 @@ export function ControlSubscriptionsView() {
       {/* 3. Available SaaS Plans Catalog */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          <h2 className="text-sm font-semibold tracking-normal text-muted-foreground">
             Platform Plan Definitions
           </h2>
           <span className="text-xs text-muted-foreground font-mono">{plans.length} Tiers Configured</span>
@@ -116,24 +116,24 @@ export function ControlSubscriptionsView() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {plans.map((plan) => (
-            <Card key={plan.id} className="border-border bg-card shadow-xs flex flex-col justify-between">
+            <Card key={plan.id} className="border-border bg-card flex flex-col justify-between">
               <CardHeader className="p-4 pb-2">
                 <div className="flex items-center justify-between">
-                  <Badge variant="outline" size="sm" className="font-mono font-bold uppercase text-[10px]">
+                  <Badge variant="outline" size="sm" className="font-mono font-semibold uppercase text-xs">
                     {plan.code}
                   </Badge>
                   <span className="font-mono text-xs font-semibold text-emerald-600">
                     {plan.subscriberCount} Subscribers
                   </span>
                 </div>
-                <CardTitle className="text-base font-bold text-foreground pt-1">{plan.name}</CardTitle>
+                <CardTitle className="text-base font-semibold text-foreground pt-1">{plan.name}</CardTitle>
                 <CardDescription className="text-xs text-muted-foreground line-clamp-2">
                   {plan.description}
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-4 pt-2 space-y-3">
                 <div className="flex items-baseline gap-1 border-y border-border/50 py-2">
-                  <span className="text-2xl font-bold font-mono text-foreground">
+                  <span className="text-2xl font-semibold font-mono text-foreground">
                     {formatCurrency(plan.pricePerMonth)}
                   </span>
                   <span className="text-xs text-muted-foreground font-mono">/ station mo</span>
@@ -161,7 +161,7 @@ export function ControlSubscriptionsView() {
 
       {/* 4. Organization Subscriptions Table */}
       <div className="space-y-3 pt-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+        <h2 className="text-sm font-semibold tracking-normal text-muted-foreground">
           Tenant Subscriptions Ledger
         </h2>
 
@@ -172,7 +172,7 @@ export function ControlSubscriptionsView() {
             ))}
           </div>
         ) : (
-          <div className="rounded-lg border border-border bg-card shadow-xs overflow-hidden">
+          <div className="rounded-lg border border-border bg-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -192,15 +192,15 @@ export function ControlSubscriptionsView() {
                     <TableCell className="font-medium text-xs">
                       <div>
                         <p className="font-semibold text-foreground">{sub.organizationName}</p>
-                        <p className="text-[10px] text-muted-foreground font-mono">{sub.organizationId}</p>
+                        <p className="text-xs text-muted-foreground font-mono">{sub.organizationId}</p>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" size="sm" className="font-mono text-[10px]">
+                      <Badge variant="outline" size="sm" className="font-mono text-xs">
                         {sub.planName}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right font-mono text-xs font-bold text-foreground">
+                    <TableCell className="text-right font-mono text-xs font-semibold text-foreground">
                       {formatCurrency(sub.amount)}
                     </TableCell>
                     <TableCell className="text-center font-mono text-xs text-muted-foreground">
@@ -248,7 +248,7 @@ export function ControlSubscriptionsView() {
               <div className="rounded-lg border border-border p-3 bg-muted/30 text-xs space-y-1">
                 <span className="text-muted-foreground block">Customer Entity:</span>
                 <p className="font-semibold text-foreground text-sm">{selectedSub.organizationName}</p>
-                <p className="font-mono text-[10px] text-muted-foreground">{selectedSub.organizationId}</p>
+                <p className="font-mono text-xs text-muted-foreground">{selectedSub.organizationId}</p>
               </div>
 
               <div className="space-y-1">
@@ -272,7 +272,7 @@ export function ControlSubscriptionsView() {
                   <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
                   Confirmation Notice
                 </p>
-                <p className="text-[11px] leading-relaxed">
+                <p className="text-xs leading-relaxed">
                   Modifying this subscription will immediately adjust the tenant&apos;s station quota and unlock applicable feature module entitlements.
                 </p>
               </div>

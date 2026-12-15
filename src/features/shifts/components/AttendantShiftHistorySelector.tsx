@@ -46,7 +46,7 @@ export function AttendantShiftHistorySelector({
       <div className="bg-card p-3 rounded-lg border border-border shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <History className="h-4 w-4 text-muted-foreground shrink-0" />
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <span className="text-xs font-semibold tracking-normal text-muted-foreground">
             Shift Context:
           </span>
           {selectedShift && (
@@ -62,7 +62,7 @@ export function AttendantShiftHistorySelector({
             <SelectContent>
               {activeShift && (
                 <SelectGroup>
-                  <SelectLabel className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  <SelectLabel className="text-xs font-semibold tracking-normal text-emerald-600 dark:text-emerald-400">
                     Live Assigned Shift
                   </SelectLabel>
                   <SelectItem value={activeShift.id} className="text-xs">
@@ -78,7 +78,7 @@ export function AttendantShiftHistorySelector({
 
               {historicalShifts.length > 0 && (
                 <SelectGroup>
-                  <SelectLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <SelectLabel className="text-xs font-semibold tracking-normal text-muted-foreground">
                     Historical Shifts (Read-Only)
                   </SelectLabel>
                   {historicalShifts.map((s) => {
@@ -89,7 +89,7 @@ export function AttendantShiftHistorySelector({
                           <span>
                             {formattedDate} — {s.name} ({s.shiftCode})
                           </span>
-                          <span className="text-[10px] font-mono text-muted-foreground uppercase">
+                          <span className="text-xs font-mono text-muted-foreground uppercase">
                             [{s.status}]
                           </span>
                         </div>
@@ -125,11 +125,11 @@ export function AttendantShiftHistorySelector({
               <div>
                 <AlertTitle className="text-xs font-semibold flex items-center gap-1.5">
                   <span>Historical Record: {selectedShift.shiftCode} ({selectedShift.name})</span>
-                  <Badge variant="outline" size="sm" className="text-[10px] uppercase font-mono">
+                  <Badge variant="outline" size="sm" className="text-xs uppercase font-mono">
                     {selectedShift.status}
                   </Badge>
                 </AlertTitle>
-                <AlertDescription className="text-[11px] text-muted-foreground mt-0.5">
+                <AlertDescription className="text-xs text-muted-foreground mt-0.5">
                   Shift completed on {format(new Date(selectedShift.shiftDate), "EEEE, MMM dd, yyyy")} ({selectedShift.startTime} - {selectedShift.endTime}). All data displayed is in read-only audit mode.
                 </AlertDescription>
               </div>
@@ -154,10 +154,10 @@ export function AttendantShiftHistorySelector({
         <Alert className="border-amber-300/40 bg-amber-50/50 dark:bg-amber-950/20 text-amber-900 dark:text-amber-300 py-2.5">
           <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
           <div className="ml-1">
-            <AlertTitle className="text-xs font-bold">
+            <AlertTitle className="text-xs font-semibold">
               No Active Shift Assigned
             </AlertTitle>
-            <AlertDescription className="text-[11px] text-amber-800 dark:text-amber-300/90 mt-0.5">
+            <AlertDescription className="text-xs text-amber-800 dark:text-amber-300/90 mt-0.5">
               You are not currently logged into an active forecourt shift. Displaying historical shift records so operations can be inspected.
             </AlertDescription>
           </div>

@@ -58,7 +58,7 @@ export function MyShiftView() {
     <div className="space-y-6 max-w-2xl mx-auto select-none pb-20">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">My Shift</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">My Shift</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
             Active forecourt duties and historical shift activity.
           </p>
@@ -69,7 +69,7 @@ export function MyShiftView() {
       {/* 1. CURRENT SHIFT SECTION */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="text-xs font-semibold tracking-normal text-muted-foreground">
             Current Shift
           </span>
           {activeShift && (
@@ -134,11 +134,11 @@ export function MyShiftView() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <History className="h-4 w-4 text-muted-foreground" />
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="text-xs font-semibold tracking-normal text-muted-foreground">
               Previous Shifts ({historicalShifts.length})
             </span>
           </div>
-          <span className="text-[11px] text-muted-foreground">Historical Completed Records</span>
+          <span className="text-xs text-muted-foreground">Historical Completed Records</span>
         </div>
 
         {historicalShifts.length === 0 ? (
@@ -180,7 +180,7 @@ export function MyShiftView() {
                       </div>
                     </div>
                     {histShift.notes && (
-                      <p className="text-[11px] text-muted-foreground bg-muted/40 p-2 rounded border border-border/50">
+                      <p className="text-xs text-muted-foreground bg-muted/40 p-2 rounded border border-border/50">
                         {histShift.notes}
                       </p>
                     )}

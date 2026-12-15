@@ -30,7 +30,7 @@ export function NozzleList({
       {/* Header with count and add button */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-foreground uppercase tracking-wider">
+          <span className="text-xs font-semibold text-foreground tracking-normal">
             Connected Nozzles
           </span>
           <span className="font-mono text-xs px-2 py-0.5 rounded-full bg-muted font-semibold text-muted-foreground border border-border/70">

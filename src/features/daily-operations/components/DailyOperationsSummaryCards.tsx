@@ -53,59 +53,59 @@ interface DailyOperationsSummaryCardsProps {
 export function DailyOperationsSummaryCards({ summary }: DailyOperationsSummaryCardsProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <MetricCard 
-        title="Active Shifts" 
-        value={summary.activeShifts} 
-        icon={Clock} 
-        href={ROUTES.MANAGER.SHIFTS} 
+      <MetricCard
+        title="Active Shifts"
+        value={summary.activeShifts}
+        icon={Clock}
+        href={ROUTES.MANAGER.SHIFTS}
       />
-      <MetricCard 
-        title="Pending Verifications" 
-        value={summary.shiftsPendingVerification} 
-        icon={CheckCircle} 
-        href={ROUTES.MANAGER.SHIFTS} 
+      <MetricCard
+        title="Pending Verifications"
+        value={summary.shiftsPendingVerification}
+        icon={CheckCircle}
+        href={ROUTES.MANAGER.SHIFTS}
         isAlert
       />
-      <MetricCard 
-        title="Pending Meter Readings" 
-        value={summary.meterReadingsPending} 
-        icon={SearchCode} 
-        href={ROUTES.MANAGER.METER_READINGS} 
+      <MetricCard
+        title="Pending Meter Readings"
+        value={summary.meterReadingsPending}
+        icon={SearchCode}
+        href={ROUTES.MANAGER.METER_READINGS}
         isAlert
       />
-      <MetricCard 
-        title="Pending Sales Reconciliation" 
-        value={summary.salesPendingReconciliation} 
-        icon={ScrollText} 
-        href={ROUTES.MANAGER.SALES} 
+      <MetricCard
+        title="Pending Sales Reconciliation"
+        value={summary.salesPendingReconciliation}
+        icon={ScrollText}
+        href={ROUTES.MANAGER.SALES}
         isAlert
       />
-      <MetricCard 
-        title="Inventory Alerts" 
-        value={summary.inventoryAlerts} 
-        icon={Droplets} 
-        href={ROUTES.MANAGER.INVENTORY} 
+      <MetricCard
+        title="Inventory Alerts"
+        value={summary.inventoryAlerts}
+        icon={Droplets}
+        href={ROUTES.MANAGER.INVENTORY}
         isAlert
       />
-      <MetricCard 
-        title="Delivery Discrepancies" 
-        value={summary.deliveryDiscrepancies} 
-        icon={AlertTriangle} 
-        href={ROUTES.MANAGER.DELIVERIES} 
+      <MetricCard
+        title="Delivery Discrepancies"
+        value={summary.deliveryDiscrepancies}
+        icon={AlertTriangle}
+        href={ROUTES.MANAGER.DELIVERIES}
         isAlert
       />
-      <MetricCard 
-        title="Open Variances" 
-        value={summary.openVariances} 
-        icon={ClipboardList} 
-        href={ROUTES.MANAGER.AUDIT} 
+      <MetricCard
+        title="Open Variances"
+        value={summary.openVariances}
+        icon={ClipboardList}
+        href={ROUTES.MANAGER.AUDIT}
         isAlert
       />
-      <MetricCard 
-        title="Maintenance / Compliance" 
-        value={summary.maintenanceIssues + summary.complianceAlerts} 
-        icon={AlertTriangle} 
-        href={ROUTES.MANAGER.MAINTENANCE} 
+      <MetricCard
+        title="Maintenance / Compliance"
+        value={summary.maintenanceIssues + summary.complianceAlerts}
+        icon={AlertTriangle}
+        href={ROUTES.MANAGER.MAINTENANCE}
         isAlert
       />
     </div>

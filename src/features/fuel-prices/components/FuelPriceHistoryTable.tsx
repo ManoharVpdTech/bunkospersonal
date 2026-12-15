@@ -49,7 +49,7 @@ export function FuelPriceHistoryTable({
 
   return (
     <>
-      <div className="hidden md:block rounded-lg border border-border bg-card shadow-xs overflow-hidden">
+      <div className="hidden md:block rounded-lg border border-border bg-card overflow-hidden">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
@@ -88,7 +88,7 @@ export function FuelPriceHistoryTable({
                   <TableCell className="text-right font-mono text-xs text-muted-foreground tabular-nums">
                     {rev.oldPrice > 0 ? formatCurrency(rev.oldPrice) : "—"}
                   </TableCell>
-                  <TableCell className="text-right font-mono text-xs font-bold text-foreground tabular-nums">
+                  <TableCell className="text-right font-mono text-xs font-semibold text-foreground tabular-nums">
                     {formatCurrency(rev.newPrice)}
                   </TableCell>
                   <TableCell>
@@ -127,14 +127,14 @@ export function FuelPriceHistoryTable({
                 <span className="text-muted-foreground font-mono">
                   Old: {rev.oldPrice > 0 ? formatCurrency(rev.oldPrice) : "—"}
                 </span>
-                <span className="font-mono font-bold text-sm text-foreground">
+                <span className="font-mono font-semibold text-sm text-foreground">
                   New: {formatCurrency(rev.newPrice)}
                 </span>
               </div>
 
               <p className="text-xs text-muted-foreground">{rev.reason}</p>
 
-              <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1 border-t border-border/50">
+              <div className="flex items-center justify-between text-xs text-muted-foreground pt-1 border-t border-border/50">
                 <span>By {rev.updatedByName}</span>
                 <span className="font-mono">
                   {new Date(rev.effectiveFrom).toLocaleDateString("en-IN")}

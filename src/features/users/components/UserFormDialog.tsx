@@ -196,7 +196,7 @@ function UserFormFields({
             aria-describedby={errors.name ? "name-error" : undefined}
           />
           {errors.name && (
-            <p id="name-error" className="text-[11px] text-destructive font-medium">
+            <p id="name-error" className="text-xs text-destructive font-medium">
               {errors.name}
             </p>
           )}
@@ -223,7 +223,7 @@ function UserFormFields({
               aria-describedby={errors.email ? "email-error" : undefined}
             />
             {errors.email && (
-              <p id="email-error" className="text-[11px] text-destructive font-medium">
+              <p id="email-error" className="text-xs text-destructive font-medium">
                 {errors.email}
               </p>
             )}
@@ -248,7 +248,7 @@ function UserFormFields({
               aria-describedby={errors.phone ? "phone-error" : undefined}
             />
             {errors.phone && (
-              <p id="phone-error" className="text-[11px] text-destructive font-medium">
+              <p id="phone-error" className="text-xs text-destructive font-medium">
                 {errors.phone}
               </p>
             )}
@@ -280,7 +280,7 @@ function UserFormFields({
               </SelectContent>
             </Select>
             {errors.role && (
-              <p className="text-[11px] text-destructive font-medium">{errors.role}</p>
+              <p className="text-xs text-destructive font-medium">{errors.role}</p>
             )}
           </div>
 
@@ -311,7 +311,7 @@ function UserFormFields({
               Station Assignment(s) {role !== "DEALER_OWNER" && <span className="text-destructive">*</span>}
             </Label>
             {role !== "DEALER_OWNER" && stations.length > 1 && (
-              <div className="flex items-center gap-2 text-[11px]">
+              <div className="flex items-center gap-2 text-xs">
                 <button
                   type="button"
                   onClick={handleSelectAllStations}
@@ -337,7 +337,7 @@ function UserFormFields({
                 <Globe className="h-4 w-4 text-purple-600 dark:text-purple-400 shrink-0" />
                 <span>Organization-Wide Access</span>
               </div>
-              <p className="text-[11px] text-purple-700/80 dark:text-purple-400">
+              <p className="text-xs text-purple-700/80 dark:text-purple-400">
                 Dealer / Owners automatically have executive oversight and management access across all fuel stations within this organization.
               </p>
             </div>
@@ -368,12 +368,12 @@ function UserFormFields({
                           >
                             <Building2 className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                             <span className="truncate">{stn.name}</span>
-                            <span className="text-[10px] text-muted-foreground font-mono">
+                            <span className="text-xs text-muted-foreground font-mono">
                               ({stn.code})
                             </span>
                           </Label>
                         </div>
-                        <span className="text-[10px] text-muted-foreground shrink-0 pl-2">
+                        <span className="text-xs text-muted-foreground shrink-0 pl-2">
                           {stn.city}
                         </span>
                       </div>
@@ -383,9 +383,9 @@ function UserFormFields({
               </div>
 
               {errors.stations && (
-                <p className="text-[11px] text-destructive font-medium">{errors.stations}</p>
+                <p className="text-xs text-destructive font-medium">{errors.stations}</p>
               )}
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {role === "STATION_MANAGER"
                   ? "Managers can be assigned to one or multiple stations for operational oversight."
                   : "Pump attendants must be assigned to their primary operating station(s)."}

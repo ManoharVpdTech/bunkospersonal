@@ -41,7 +41,7 @@ export function StationSelector({ className, showLocation = true }: StationSelec
 
   if (isStationLoading) {
     return (
-      <div className="flex items-center gap-2 h-9 px-3 border border-border rounded-md bg-card w-[180px] sm:w-[220px]">
+      <div className="flex items-center gap-2 h-9 px-3 border border-border rounded-md bg-card w-36 sm:w-[220px]">
         <Skeleton className="h-4 w-4 rounded-full" />
         <div className="space-y-1 flex-1">
           <Skeleton className="h-3 w-3/4" />
@@ -58,7 +58,7 @@ export function StationSelector({ className, showLocation = true }: StationSelec
           variant="outline"
           size="sm"
           className={cn(
-            "h-9 max-w-[200px] sm:max-w-[260px] md:max-w-[280px] justify-between bg-card text-left font-normal border-border shadow-2xs hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring px-2.5",
+            "h-11 max-w-[46vw] sm:max-w-[260px] md:max-w-[280px] justify-between bg-card text-left font-normal border-border shadow-2xs hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring px-2.5",
             !currentStation && "text-muted-foreground border-dashed",
             className
           )}
@@ -74,13 +74,13 @@ export function StationSelector({ className, showLocation = true }: StationSelec
                 <span className="text-xs font-semibold text-foreground leading-tight truncate">
                   {currentStation.name}
                 </span>
-                <span className="text-[10px] text-muted-foreground font-mono truncate">
+                <span className="text-xs text-muted-foreground font-mono truncate">
                   {currentStation.code}
                 </span>
               </div>
             ) : (
               <span className="text-xs text-muted-foreground truncate">
-                {plane === "CONTROL" ? "All Stations (Global)" : "Select Station..."}
+                {plane === "CONTROL" ? "All Stations (Global)" : "Select station"}
               </span>
             )}
           </div>
@@ -89,7 +89,7 @@ export function StationSelector({ className, showLocation = true }: StationSelec
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className="w-72 sm:w-80 p-1" align="start">
-        <DropdownMenuLabel className="p-2 pb-1.5 flex items-center justify-between text-[11px] uppercase tracking-wider text-muted-foreground">
+        <DropdownMenuLabel className="p-2 pb-1.5 flex items-center justify-between text-xs tracking-normal text-muted-foreground">
           <span>Fuel Stations ({stations.length})</span>
           {currentStation && (
             <button
@@ -98,7 +98,7 @@ export function StationSelector({ className, showLocation = true }: StationSelec
                 selectStation(null);
                 setOpen(false);
               }}
-              className="text-[10px] text-muted-foreground hover:text-destructive flex items-center gap-0.5 cursor-pointer font-normal normal-case"
+              className="text-xs text-muted-foreground hover:text-destructive flex items-center gap-0.5 cursor-pointer font-normal normal-case"
             >
               <X className="h-3 w-3" /> Clear
             </button>
@@ -111,7 +111,7 @@ export function StationSelector({ className, showLocation = true }: StationSelec
             <Search className="absolute left-2.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
             <input
               type="text"
-              placeholder="Search station or code..."
+              placeholder="Search by name or code"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full h-8 pl-8 pr-3 text-xs bg-muted/50 rounded border border-border placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
@@ -145,7 +145,7 @@ export function StationSelector({ className, showLocation = true }: StationSelec
                       <span
                         className={cn(
                           "text-xs font-medium truncate",
-                          isSelected && "font-bold text-primary"
+                          isSelected && "font-semibold text-primary"
                         )}
                       >
                         {station.name}
@@ -153,13 +153,13 @@ export function StationSelector({ className, showLocation = true }: StationSelec
                     </div>
 
                     {showLocation && (
-                      <div className="flex items-center gap-1 text-[10px] text-muted-foreground pl-3.5 truncate">
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground pl-3.5 truncate">
                         <MapPin className="h-2.5 w-2.5 shrink-0" />
                         <span className="truncate">{station.location}</span>
                       </div>
                     )}
 
-                    <div className="text-[10px] text-muted-foreground/80 pl-3.5 font-mono">
+                    <div className="text-xs text-muted-foreground/80 pl-3.5 font-mono">
                       {station.code} • {station.nozzleCount} Nozzles
                     </div>
                   </div>

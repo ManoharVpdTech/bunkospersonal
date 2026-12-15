@@ -85,7 +85,7 @@ export function InventoryTable({
                 <button
                   type="button"
                   onClick={() => onSort("tankId")}
-                  className="flex items-center text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+                  className="flex items-center text-xs font-semibold tracking-normal text-muted-foreground hover:text-foreground"
                 >
                   Tank & Station
                   {getSortIcon("tankId")}
@@ -96,7 +96,7 @@ export function InventoryTable({
                 <button
                   type="button"
                   onClick={() => onSort("fuelType")}
-                  className="flex items-center text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+                  className="flex items-center text-xs font-semibold tracking-normal text-muted-foreground hover:text-foreground"
                 >
                   Fuel Grade
                   {getSortIcon("fuelType")}
@@ -107,7 +107,7 @@ export function InventoryTable({
                 <button
                   type="button"
                   onClick={() => onSort("tankCapacity")}
-                  className="inline-flex items-center justify-end text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+                  className="inline-flex items-center justify-end text-xs font-semibold tracking-normal text-muted-foreground hover:text-foreground"
                 >
                   Capacity
                   {getSortIcon("tankCapacity")}
@@ -115,7 +115,7 @@ export function InventoryTable({
               </TableHead>
 
               <TableHead className="min-w-[240px]">
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <span className="text-xs font-semibold tracking-normal text-muted-foreground">
                   Stock Breakdown (Open + Recv - Disp ± Adj)
                 </span>
               </TableHead>
@@ -124,7 +124,7 @@ export function InventoryTable({
                 <button
                   type="button"
                   onClick={() => onSort("closingStock")}
-                  className="inline-flex items-center justify-end text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+                  className="inline-flex items-center justify-end text-xs font-semibold tracking-normal text-muted-foreground hover:text-foreground"
                 >
                   Current Stock
                   {getSortIcon("closingStock")}
@@ -135,7 +135,7 @@ export function InventoryTable({
                 <button
                   type="button"
                   onClick={() => onSort("stockLevelPercentage")}
-                  className="flex items-center text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+                  className="flex items-center text-xs font-semibold tracking-normal text-muted-foreground hover:text-foreground"
                 >
                   Level (%)
                   {getSortIcon("stockLevelPercentage")}
@@ -146,7 +146,7 @@ export function InventoryTable({
                 <button
                   type="button"
                   onClick={() => onSort("stockStatus")}
-                  className="flex items-center text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+                  className="flex items-center text-xs font-semibold tracking-normal text-muted-foreground hover:text-foreground"
                 >
                   Status
                   {getSortIcon("stockStatus")}
@@ -186,7 +186,7 @@ export function InventoryTable({
                       <span className="font-semibold text-foreground text-xs">
                         {inv.fuelType.name}
                       </span>
-                      <span className="text-[11px] text-muted-foreground font-mono">
+                      <span className="text-xs text-muted-foreground font-mono">
                         {inv.fuelType.code}
                       </span>
                     </div>
@@ -226,14 +226,14 @@ export function InventoryTable({
                         </span>
                       )}
                       <span className="text-muted-foreground/60">=</span>
-                      <span className="font-bold text-foreground">
+                      <span className="font-semibold text-foreground">
                         {inv.closingStock.toLocaleString()} L
                       </span>
                     </div>
                   </TableCell>
 
                   {/* Current Stock */}
-                  <TableCell className="text-right font-mono text-sm font-bold text-foreground">
+                  <TableCell className="text-right font-mono text-sm font-semibold text-foreground">
                     {formatVol(inv.closingStock)}
                   </TableCell>
 
@@ -244,13 +244,13 @@ export function InventoryTable({
                         <span className="font-mono font-medium text-foreground">
                           {inv.stockLevelPercentage.toFixed(1)}%
                         </span>
-                        <span className="text-[11px] text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                           {formatVol(inv.availableCapacity)} free
                         </span>
                       </div>
                       <div className="w-full bg-secondary h-2 rounded-full overflow-hidden">
                         <div
-                          className={`h-full transition-all ${getProgressColor(inv.stockStatus)}`}
+                          className={`h-full transition-colors ${getProgressColor(inv.stockStatus)}`}
                           style={{ width: `${Math.min(100, Math.max(0, inv.stockLevelPercentage))}%` }}
                         />
                       </div>

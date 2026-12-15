@@ -93,14 +93,14 @@ export function ShiftDetailsSheet({
         {/* Header */}
         <SheetHeader className="space-y-2 pb-4 border-b border-border">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-muted text-foreground border border-border">
+            <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-muted text-foreground border border-border">
               {shift.shiftCode}
             </span>
             <ShiftStatusBadge status={shift.status} />
           </div>
 
           <div className="space-y-0.5">
-            <SheetTitle className="text-base font-bold text-foreground">
+            <SheetTitle className="text-base font-semibold text-foreground">
               {shift.name}
             </SheetTitle>
             <SheetDescription className="text-xs text-muted-foreground flex items-center gap-1.5">
@@ -115,7 +115,7 @@ export function ShiftDetailsSheet({
         {/* Lifecycle Stepper (if not cancelled) */}
         {shift.status !== "Cancelled" && (
           <div className="py-3 px-1 border-b border-border/60">
-            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block mb-2">
+            <span className="text-xs font-semibold text-muted-foreground tracking-normal block mb-2">
               Operational Lifecycle
             </span>
             <div className="flex items-center justify-between relative">
@@ -123,7 +123,7 @@ export function ShiftDetailsSheet({
               {steps.map((st, idx) => (
                 <div key={idx} className="flex flex-col items-center gap-1 z-10 bg-card px-1">
                   <div
-                    className={`h-4 w-4 rounded-full flex items-center justify-center text-[9px] font-bold ${
+                    className={`h-4 w-4 rounded-full flex items-center justify-center text-xs font-semibold ${
                       st.active
                         ? "bg-primary text-primary-foreground ring-2 ring-primary/20"
                         : "bg-muted text-muted-foreground border border-border"
@@ -131,7 +131,7 @@ export function ShiftDetailsSheet({
                   >
                     {idx + 1}
                   </div>
-                  <span className={`text-[10px] font-medium ${st.active ? "text-foreground font-semibold" : "text-muted-foreground"}`}>
+                  <span className={`text-xs font-medium ${st.active ? "text-foreground font-semibold" : "text-muted-foreground"}`}>
                     {st.label}
                   </span>
                 </div>
@@ -144,7 +144,7 @@ export function ShiftDetailsSheet({
         <div className="flex-1 py-4 space-y-5 text-xs">
           {/* Shift Schedule Details */}
           <div className="space-y-2">
-            <h4 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+            <h4 className="text-xs font-semibold text-muted-foreground tracking-normal">
               Shift Timings & Schedule
             </h4>
             <div className="rounded-md border border-border bg-card p-3 space-y-2.5">
@@ -198,13 +198,13 @@ export function ShiftDetailsSheet({
 
           {/* Assigned Staff */}
           <div className="space-y-2">
-            <h4 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+            <h4 className="text-xs font-semibold text-muted-foreground tracking-normal">
               Staff Assignments
             </h4>
             <div className="rounded-md border border-border bg-card p-3 space-y-3">
               {/* Manager */}
               <div className="space-y-1">
-                <span className="text-[10px] text-muted-foreground font-semibold uppercase">
+                <span className="text-xs text-muted-foreground font-semibold uppercase">
                   Station Manager (In-Charge)
                 </span>
                 <div className="flex items-center justify-between">
@@ -212,7 +212,7 @@ export function ShiftDetailsSheet({
                     <User className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                     <span>{manager?.name || shift.managerId}</span>
                   </span>
-                  <span className="text-muted-foreground tabular-nums text-[11px]">
+                  <span className="text-muted-foreground tabular-nums text-xs">
                     {manager?.phone}
                   </span>
                 </div>
@@ -220,7 +220,7 @@ export function ShiftDetailsSheet({
 
               {/* Attendants */}
               <div className="space-y-1.5 pt-2 border-t border-border/40">
-                <span className="text-[10px] text-muted-foreground font-semibold uppercase">
+                <span className="text-xs text-muted-foreground font-semibold uppercase">
                   Forecourt Pump Attendants ({attendants.length})
                 </span>
                 <div className="space-y-1">
@@ -230,7 +230,7 @@ export function ShiftDetailsSheet({
                         <Users className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                         <span>{att!.name}</span>
                       </span>
-                      <span className="text-muted-foreground tabular-nums text-[11px]">
+                      <span className="text-muted-foreground tabular-nums text-xs">
                         {att!.phone}
                       </span>
                     </div>
@@ -243,7 +243,7 @@ export function ShiftDetailsSheet({
           {/* Operational Notes */}
           {shift.notes && (
             <div className="space-y-2">
-              <h4 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+              <h4 className="text-xs font-semibold text-muted-foreground tracking-normal">
                 Operational Notes & Logs
               </h4>
               <div className="rounded-md border border-border bg-muted/30 p-3 flex items-start gap-2">

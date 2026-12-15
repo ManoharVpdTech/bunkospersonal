@@ -279,7 +279,7 @@ function InnerForm({
             >
               <span className="text-sm font-medium">Variance Preview</span>
               <span
-                className={`text-sm font-bold tabular-nums ${
+                className={`text-sm font-semibold tabular-nums ${
                   variance < 0
                     ? "text-rose-600 dark:text-rose-400"
                     : variance > 0

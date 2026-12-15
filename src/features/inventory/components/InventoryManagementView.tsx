@@ -131,7 +131,7 @@ export function InventoryManagementView({ forcedRole }: InventoryManagementViewP
                 <SlidersHorizontal className="h-4 w-4 mr-1.5" />
                 Adjustments
                 {summary.pendingAdjustmentsCount > 0 && (
-                  <span className="ml-1.5 px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-amber-500 text-amber-950">
+                  <span className="ml-1.5 px-1.5 py-0.2 text-xs font-semibold rounded-full bg-amber-500 text-amber-950">
                     {summary.pendingAdjustmentsCount}
                   </span>
                 )}
@@ -273,7 +273,7 @@ export function InventoryManagementView({ forcedRole }: InventoryManagementViewP
               <EmptyState
                 icon={SearchX}
                 title="No inventory records found"
-                description="No storage tanks match the selected filter criteria."
+                description="Clear the filters to see all tanks at this station."
               />
             ) : (
               <>

@@ -136,7 +136,7 @@ function TankFormFields({
               className="h-9 text-sm font-mono uppercase"
             />
             {errors.tankNumber && (
-              <p className="text-[11px] text-destructive">{errors.tankNumber}</p>
+              <p className="text-xs text-destructive">{errors.tankNumber}</p>
             )}
           </div>
 
@@ -182,7 +182,7 @@ function TankFormFields({
             className="h-9 text-sm"
           />
           {errors.name && (
-            <p className="text-[11px] text-destructive">{errors.name}</p>
+            <p className="text-xs text-destructive">{errors.name}</p>
           )}
         </div>
 
@@ -213,7 +213,7 @@ function TankFormFields({
               </SelectContent>
             </Select>
             {errors.fuelTypeId && (
-              <p className="text-[11px] text-destructive">{errors.fuelTypeId}</p>
+              <p className="text-xs text-destructive">{errors.fuelTypeId}</p>
             )}
           </div>
 
@@ -239,7 +239,7 @@ function TankFormFields({
               className="h-9 text-sm font-mono"
             />
             {errors.capacity && (
-              <p className="text-[11px] text-destructive">{errors.capacity}</p>
+              <p className="text-xs text-destructive">{errors.capacity}</p>
             )}
           </div>
         </div>

@@ -51,7 +51,7 @@ export function LubricantStatusBadge({
     <span
       className={cn(
         "inline-flex items-center font-medium rounded-full border select-none",
-        size === "sm" ? "text-[10px] px-2 py-0.5 gap-1" : "text-xs px-2.5 py-0.5 gap-1.5",
+        size === "sm" ? "text-xs px-2 py-0.5 gap-1" : "text-xs px-2.5 py-0.5 gap-1.5",
         cfg.classes,
         className
       )}

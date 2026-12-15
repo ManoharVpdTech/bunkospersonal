@@ -17,14 +17,14 @@ interface DealerPaymentCollectionSummaryProps {
 
 const paymentIcons: Record<string, React.ReactNode> = {
   CASH: <Coins className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />,
-  UPI: <QrCode className="h-4 w-4 text-purple-600 dark:text-purple-400" />,
+  UPI: <QrCode className="h-4 w-4 text-slate-600 dark:text-slate-300" />,
   CARD: <CreditCard className="h-4 w-4 text-sky-600 dark:text-sky-400" />,
   CREDIT: <Landmark className="h-4 w-4 text-amber-600 dark:text-amber-400" />,
 };
 
 const paymentColors: Record<string, string> = {
   CASH: "bg-emerald-500",
-  UPI: "bg-purple-500",
+  UPI: "bg-slate-500",
   CARD: "bg-sky-500",
   CREDIT: "bg-amber-500",
 };
@@ -41,16 +41,16 @@ export function DealerPaymentCollectionSummary({
   return (
     <Card className={className}>
       <CardHeader className="p-5 pb-3">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <Coins className="h-4 w-4 text-amber-600 dark:text-amber-400" />
               <CardTitle className="text-base font-semibold text-foreground">
-                Payment & Collection Summary
+                Payments collected
               </CardTitle>
             </div>
             <CardDescription className="text-xs text-muted-foreground">
-              Collections settlement across cash bags, UPI QR, cards, and fleet khata.
+              Cash, UPI, card and customer credit (Khata)
             </CardDescription>
           </div>
 
@@ -65,10 +65,10 @@ export function DealerPaymentCollectionSummary({
 
       <CardContent className="p-5 pt-1 space-y-4">
         {/* Total Collected Header Bar */}
-        <div className="rounded-lg bg-muted/40 border border-border p-3 flex items-center justify-between">
+        <div className="rounded-lg bg-muted/40 border border-border p-3 flex flex-wrap gap-2 items-center justify-between">
           <div>
-            <span className="text-xs text-muted-foreground block">Total Collected Across Methods</span>
-            <span className="text-lg font-bold font-mono text-foreground">
+            <span className="text-xs text-muted-foreground block">Total collected</span>
+            <span className="text-lg font-semibold font-mono text-foreground">
               {formatCurrency(totalCollected)}
             </span>
           </div>
@@ -92,18 +92,18 @@ export function DealerPaymentCollectionSummary({
               />
             ))}
           </div>
-          <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
-            <span>Payment Method Distribution</span>
-            <span>100% Total Settled</span>
+          <div className="flex justify-between text-xs text-muted-foreground font-mono">
+            <span>Share by payment method</span>
+
           </div>
         </div>
 
         {/* Detailed Breakdown Items */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+        <div className="grid grid-cols-1 gap-3 pt-2">
           {paymentBreakdown.map((item) => (
             <div
               key={item.method}
-              className="rounded-lg border border-border/70 p-3 bg-card flex items-center justify-between"
+              className="rounded-lg border border-border/70 p-3 bg-card flex flex-wrap gap-2 items-center justify-between"
             >
               <div className="flex items-center gap-2.5">
                 <div className="h-8 w-8 rounded-md bg-muted flex items-center justify-center shrink-0">
@@ -111,17 +111,17 @@ export function DealerPaymentCollectionSummary({
                 </div>
                 <div>
                   <h4 className="text-xs font-semibold text-foreground leading-tight">{item.label}</h4>
-                  <p className="text-[10px] text-muted-foreground font-mono">
+                  <p className="text-xs text-muted-foreground font-mono">
                     {item.transactionCount.toLocaleString("en-IN")} transactions
                   </p>
                 </div>
               </div>
 
               <div className="text-right">
-                <span className="font-mono text-xs font-bold text-foreground block">
+                <span className="font-mono text-xs font-semibold text-foreground block">
                   {formatCurrency(item.amount)}
                 </span>
-                <span className="text-[10px] font-mono text-muted-foreground">
+                <span className="text-xs font-mono text-muted-foreground">
                   {item.percentage.toFixed(1)}%
                 </span>
               </div>

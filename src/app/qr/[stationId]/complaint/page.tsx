@@ -30,7 +30,7 @@ export default function ComplaintPage() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center">
         <CheckCircle2 className="w-14 h-14 text-green-500" />
-        <h2 className="text-xl font-bold">Complaint Submitted</h2>
+        <h2 className="text-xl font-semibold">Complaint Submitted</h2>
         <p className="text-muted-foreground text-sm">Our team will look into this shortly.</p>
         <Link href={`/qr/${stationId}`} className="text-primary text-sm underline underline-offset-4">
           Back to Home
@@ -44,7 +44,7 @@ export default function ComplaintPage() {
       <Link href={`/qr/${stationId}`} className="flex items-center gap-1 text-sm text-muted-foreground mb-6 hover:text-foreground">
         <ArrowLeft className="w-4 h-4" /> Back
       </Link>
-      <h1 className="text-xl font-bold mb-1">Raise a Complaint</h1>
+      <h1 className="text-xl font-semibold mb-1">Raise a Complaint</h1>
       <p className="text-muted-foreground text-sm mb-6">Tell us what went wrong and we'll address it.</p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">

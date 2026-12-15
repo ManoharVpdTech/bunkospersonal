@@ -70,7 +70,7 @@ export function TankDetailsSheet({
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
                 <Database className="h-5 w-5" />
               </div>
-              <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-muted text-foreground border border-border">
+              <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-muted text-foreground border border-border">
                 {tank.tankNumber}
               </span>
             </div>
@@ -78,7 +78,7 @@ export function TankDetailsSheet({
           </div>
 
           <div>
-            <SheetTitle className="text-lg font-bold text-foreground">
+            <SheetTitle className="text-lg font-semibold text-foreground">
               {tank.name}
             </SheetTitle>
             <SheetDescription className="text-xs text-muted-foreground flex items-center gap-1.5 mt-1">
@@ -114,7 +114,7 @@ export function TankDetailsSheet({
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Product Code:</span>
-                <span className="font-mono text-foreground font-bold">{tank.fuelType.code}</span>
+                <span className="font-mono text-foreground font-semibold">{tank.fuelType.code}</span>
               </div>
             </div>
           </div>
@@ -128,7 +128,7 @@ export function TankDetailsSheet({
             <div className="space-y-1.5 text-muted-foreground pl-5">
               <div className="flex items-center justify-between">
                 <span>Safe Nominal Capacity:</span>
-                <span className="font-mono text-foreground font-bold text-sm">
+                <span className="font-mono text-foreground font-semibold text-sm">
                   {formatVolume(tank.capacity)}
                 </span>
               </div>
@@ -138,7 +138,7 @@ export function TankDetailsSheet({
               </div>
               <div className="flex items-center justify-between">
                 <span>System Tank ID:</span>
-                <span className="font-mono text-[11px] text-muted-foreground">
+                <span className="font-mono text-xs text-muted-foreground">
                   {tank.id}
                 </span>
               </div>
@@ -153,7 +153,7 @@ export function TankDetailsSheet({
             </h4>
             <div className="space-y-1 text-muted-foreground pl-5">
               <p className="text-foreground font-medium">{stationName}</p>
-              <p className="font-mono text-[11px] text-muted-foreground">
+              <p className="font-mono text-xs text-muted-foreground">
                 Station ID: {tank.stationId}
               </p>
             </div>
@@ -179,11 +179,11 @@ export function TankDetailsSheet({
 
           {/* Future Modules Context Note */}
           <div className="p-3 rounded-md bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800 text-sky-900 dark:text-sky-200 space-y-1">
-            <div className="flex items-center gap-1.5 font-semibold text-[11px]">
+            <div className="flex items-center gap-1.5 font-semibold text-xs">
               <Info className="h-3.5 w-3.5 shrink-0" />
               <span>Downstream Operational Modules</span>
             </div>
-            <p className="text-[11px] leading-relaxed text-sky-800/90 dark:text-sky-300">
+            <p className="text-xs leading-relaxed text-sky-800/90 dark:text-sky-300">
               Daily physical dip rod measurements, tanker decantation intake, and inventory
               variance reconciliation will be linked to this tank in the upcoming Fuel Inventory module.
             </p>

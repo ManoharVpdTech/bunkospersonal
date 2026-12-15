@@ -172,7 +172,7 @@ export function InventoryAdjustmentRequestsSheet({
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex flex-col">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-foreground text-sm flex items-center gap-1">
+                        <span className="font-semibold text-foreground text-sm flex items-center gap-1">
                           <Fuel className="h-4 w-4 text-primary" />
                           {tank?.tankNumber || req.tankId}
                         </span>
@@ -189,7 +189,7 @@ export function InventoryAdjustmentRequestsSheet({
                     <div className="flex flex-col items-end gap-1">
                       {getStatusBadge(req.status)}
                       <span
-                        className={`font-mono text-sm font-bold ${
+                        className={`font-mono text-sm font-semibold ${
                           req.adjustmentQuantity > 0
                             ? "text-emerald-600 dark:text-emerald-400"
                             : "text-rose-600 dark:text-rose-400"
@@ -213,7 +213,7 @@ export function InventoryAdjustmentRequestsSheet({
                   </div>
 
                   {/* Timeline info */}
-                  <div className="grid grid-cols-2 gap-2 text-[11px] text-muted-foreground pt-1 border-t border-border/50">
+                  <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground pt-1 border-t border-border/50">
                     <div className="flex items-center gap-1">
                       <User className="h-3 w-3" />
                       <span>Req: {requester?.fullName || req.requestedBy}</span>

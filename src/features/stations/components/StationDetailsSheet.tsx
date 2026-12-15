@@ -79,7 +79,7 @@ export function StationDetailsSheet({
           </div>
 
           <div>
-            <SheetTitle className="text-lg font-bold text-foreground">
+            <SheetTitle className="text-lg font-semibold text-foreground">
               {station.name}
             </SheetTitle>
             <SheetDescription className="text-xs text-muted-foreground flex items-center gap-1.5 mt-1">
@@ -110,7 +110,7 @@ export function StationDetailsSheet({
               <p>
                 {station.city}, {station.state} — {station.postalCode}
               </p>
-              <p className="text-[11px] text-muted-foreground">Country: India</p>
+              <p className="text-xs text-muted-foreground">Country: India</p>
             </div>
           </div>
 
@@ -155,7 +155,7 @@ export function StationDetailsSheet({
               </div>
               <div className="flex items-center justify-between">
                 <span>System Station ID:</span>
-                <span className="font-mono text-[11px] text-muted-foreground">
+                <span className="font-mono text-xs text-muted-foreground">
                   {station.id}
                 </span>
               </div>
@@ -183,12 +183,12 @@ export function StationDetailsSheet({
           {/* Connected Infrastructure */}
           <div className="space-y-2 pt-2 border-t border-border">
             <div className="flex items-center justify-between">
-              <h4 className="font-semibold text-muted-foreground text-[11px] uppercase tracking-wider">
+              <h4 className="font-semibold text-muted-foreground text-xs tracking-normal">
                 Station Infrastructure
               </h4>
               <Link
                 href={`/dealer/stations/${station.id}/dispensers`}
-                className="text-[11px] font-medium text-primary hover:underline inline-flex items-center gap-1"
+                className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1"
                 onClick={() => onOpenChange(false)}
               >
                 <span>Manage Dispensers</span>
@@ -203,10 +203,10 @@ export function StationDetailsSheet({
                 title="Configure Dispensers & Nozzles"
               >
                 <Fuel className="h-4 w-4 text-primary mx-auto mb-1 group-hover:scale-110 transition-transform" />
-                <div className="font-bold text-foreground text-sm font-mono">
+                <div className="font-semibold text-foreground text-sm font-mono">
                   {station.dispenserCount || 0}
                 </div>
-                <div className="text-[10px] text-primary font-medium">Dispensers →</div>
+                <div className="text-xs text-primary font-medium">Dispensers →</div>
               </Link>
               <Link
                 href={`/dealer/stations/${station.id}/tanks`}
@@ -215,10 +215,10 @@ export function StationDetailsSheet({
                 title="Configure Fuel Tanks & Grades"
               >
                 <Database className="h-4 w-4 text-purple-600 dark:text-purple-400 mx-auto mb-1 group-hover:scale-110 transition-transform" />
-                <div className="font-bold text-foreground text-sm font-mono">
+                <div className="font-semibold text-foreground text-sm font-mono">
                   {station.tankCount || 0}
                 </div>
-                <div className="text-[10px] text-purple-600 dark:text-purple-400 font-medium">Fuel Tanks →</div>
+                <div className="text-xs text-purple-600 dark:text-purple-400 font-medium">Fuel Tanks →</div>
               </Link>
               <Link
                 href={`/dealer/stations/${station.id}/dispensers`}
@@ -227,10 +227,10 @@ export function StationDetailsSheet({
                 title="View Connected Nozzles"
               >
                 <Users className="h-4 w-4 text-primary mx-auto mb-1 group-hover:scale-110 transition-transform" />
-                <div className="font-bold text-foreground text-sm font-mono">
+                <div className="font-semibold text-foreground text-sm font-mono">
                   {station.nozzleCount || 0}
                 </div>
-                <div className="text-[10px] text-primary font-medium">Nozzles →</div>
+                <div className="text-xs text-primary font-medium">Nozzles →</div>
               </Link>
             </div>
           </div>

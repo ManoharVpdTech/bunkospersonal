@@ -23,7 +23,7 @@ export function NozzleRow({ nozzle, tankMap, onEdit, onToggleStatus }: NozzleRow
     <div className="flex items-center justify-between p-2.5 sm:p-3 rounded-md border border-border/70 bg-card hover:bg-muted/40 transition-colors gap-3">
       {/* Nozzle ID & Fuel Badge */}
       <div className="flex items-center gap-2.5 min-w-0">
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-muted text-foreground font-mono text-xs font-bold border border-border">
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-muted text-foreground font-mono text-xs font-semibold border border-border">
           {nozzle.nozzleNumber}
         </div>
         <div className="flex items-center gap-2 min-w-0 flex-wrap">
@@ -32,7 +32,7 @@ export function NozzleRow({ nozzle, tankMap, onEdit, onToggleStatus }: NozzleRow
             {nozzle.fuelType.name}
           </span>
           {linkedTank && (
-            <span className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20">
+            <span className="font-mono text-xs font-semibold px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20">
               → {linkedTank.tankNumber}
             </span>
           )}

@@ -107,7 +107,7 @@ export function InventoryToolbar({
               <SlidersHorizontal className="h-4 w-4 mr-1.5" />
               Adjustments
               {pendingAdjustmentsCount > 0 && (
-                <span className="ml-1.5 px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-amber-500 text-amber-950">
+                <span className="ml-1.5 px-1.5 py-0.2 text-xs font-semibold rounded-full bg-amber-500 text-amber-950">
                   {pendingAdjustmentsCount}
                 </span>
               )}

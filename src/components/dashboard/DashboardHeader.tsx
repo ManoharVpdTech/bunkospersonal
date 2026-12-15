@@ -34,18 +34,18 @@ export function DashboardHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 pb-5 border-b border-border/70 sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between",
         className
       )}
     >
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
             {title}
           </h1>
 
           {stationName && (
-            <Badge variant="outline" size="sm" className="gap-1 font-medium bg-card">
+            <Badge variant="outline" size="sm" className="gap-1 font-medium flex-wrap whitespace-normal max-w-full bg-card">
               <Fuel className="h-3 w-3 text-primary" />
               <span>{stationName}</span>
               {stationCode && <span className="font-mono text-muted-foreground">({stationCode})</span>}
@@ -67,9 +67,9 @@ export function DashboardHeader({
         )}
       </div>
 
-      <div className="flex items-center gap-2 self-start sm:self-center">
+      <div className="flex flex-wrap items-center gap-2 self-start lg:self-center">
         {lastRefreshedAt && (
-          <span className="text-[11px] text-muted-foreground hidden md:inline">
+          <span className="text-xs text-muted-foreground hidden md:inline">
             Updated {lastRefreshedAt}
           </span>
         )}
@@ -80,7 +80,7 @@ export function DashboardHeader({
             size="sm"
             onClick={onRefresh}
             disabled={isRefreshing}
-            className="h-8 gap-1.5 text-xs bg-card hover:bg-muted"
+            className="h-10 gap-2 text-sm bg-card hover:bg-muted"
             aria-label="Refresh Dashboard Data"
           >
             <RefreshCw className={cn("h-3.5 w-3.5", isRefreshing && "animate-spin text-primary")} />

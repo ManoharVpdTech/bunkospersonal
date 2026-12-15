@@ -159,7 +159,7 @@ export function ManagerLubricantsView() {
   return (
     <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full select-none">
       <PageHeader
-        title="Lubricants &amp; Additives Management"
+        title="Lubricants and additives"
         description="Monitor attendant opening &amp; closing lubricant stock readings, verify shift sales (ml, packets, bottles, cans, jars &amp; buckets), and inspect station lubricant SKUs."
         actions={
           <div className="flex items-center gap-2 flex-wrap">
@@ -206,13 +206,13 @@ export function ManagerLubricantsView() {
 
       {/* Top KPI Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border-border bg-card shadow-xs">
+        <Card className="border-border bg-card">
           <CardContent className="p-4">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Total Lubricant Revenue</span>
               <IndianRupee className="h-4 w-4 text-emerald-600" />
             </div>
-            <p className="text-2xl font-bold font-mono mt-1">
+            <p className="text-2xl font-semibold font-mono mt-1">
               {formatCurrency(summary?.totalRevenue ?? 0)}
             </p>
             <p className="text-xs text-muted-foreground mt-1">
@@ -221,13 +221,13 @@ export function ManagerLubricantsView() {
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-card shadow-xs">
+        <Card className="border-border bg-card">
           <CardContent className="p-4">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Opening vs Closing Stock</span>
               <Gauge className="h-4 w-4 text-primary" />
             </div>
-            <p className="text-lg font-bold font-mono mt-1">
+            <p className="text-lg font-semibold font-mono mt-1">
               {summary?.totalOpeningQty ?? 0}{" "}
               <span className="text-xs font-normal text-muted-foreground">/</span>{" "}
               {summary?.totalClosingQty ?? 0}
@@ -238,13 +238,13 @@ export function ManagerLubricantsView() {
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-card shadow-xs">
+        <Card className="border-border bg-card">
           <CardContent className="p-4">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Volume, Packets &amp; Grease</span>
               <Package className="h-4 w-4 text-primary" />
             </div>
-            <p className="text-2xl font-bold font-mono mt-1">
+            <p className="text-2xl font-semibold font-mono mt-1">
               {formatLubricantBaseQty(summary?.totalLiquidMl ?? 0, "ml")}
             </p>
             <p className="text-xs text-muted-foreground mt-1 font-mono">
@@ -254,13 +254,13 @@ export function ManagerLubricantsView() {
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-card shadow-xs">
+        <Card className="border-border bg-card">
           <CardContent className="p-4">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Verification Queue</span>
               <Clock className="h-4 w-4 text-amber-600" />
             </div>
-            <p className="text-2xl font-bold font-mono mt-1">{pendingCount}</p>
+            <p className="text-2xl font-semibold font-mono mt-1">{pendingCount}</p>
             <p className="text-xs text-muted-foreground mt-1">
               {summary?.verifiedCount ?? 0} Verified • {summary?.returnedCount ?? 0} Returned
             </p>
@@ -273,15 +273,15 @@ export function ManagerLubricantsView() {
         {LUBRICANT_CATEGORIES.map((cat) => {
           const catStats = summary?.categoryTotals[cat] || { units: 0, revenue: 0 };
           return (
-            <Card key={cat} className="border-border bg-card shadow-xs">
+            <Card key={cat} className="border-border bg-card">
               <CardContent className="p-3.5">
                 <p className="text-xs font-semibold text-foreground truncate" title={cat}>
                   {cat}
                 </p>
-                <p className="text-base font-bold font-mono mt-1">
+                <p className="text-base font-semibold font-mono mt-1">
                   {formatCurrency(catStats.revenue)}
                 </p>
-                <p className="text-[11px] text-muted-foreground font-mono">
+                <p className="text-xs text-muted-foreground font-mono">
                   {catStats.units} unit(s) sold
                 </p>
               </CardContent>
@@ -297,13 +297,13 @@ export function ManagerLubricantsView() {
             Shift Submissions ({shiftGroups.length})
           </TabsTrigger>
           <TabsTrigger value="catalog" className="text-xs">
-            Bunk Lubricant Catalog ({catalog.length} SKUs)
+            Product catalog ({catalog.length} SKUs)
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="submissions" className="space-y-4 mt-4">
           {/* Filters */}
-          <Card className="border-border bg-card shadow-xs">
+          <Card className="border-border bg-card">
             <CardContent className="p-3 flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
                 <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
@@ -372,7 +372,7 @@ export function ManagerLubricantsView() {
           </Card>
 
           {/* Shift-wise & Attendant-wise Table (Click Row to View Oil Breakdown, Verify, Return) */}
-          <Card className="border-border bg-card shadow-xs">
+          <Card className="border-border bg-card">
             <CardContent className="p-0">
               {shiftGroups.length === 0 ? (
                 <div className="p-10 text-center space-y-2">
@@ -406,7 +406,7 @@ export function ManagerLubricantsView() {
                         >
                           <TableCell className="text-xs font-mono">
                             <p className="font-semibold text-foreground">{group.shiftCode}</p>
-                            <p className="text-[10px] text-muted-foreground">{group.saleDate}</p>
+                            <p className="text-xs text-muted-foreground">{group.saleDate}</p>
                           </TableCell>
                           <TableCell className="text-xs font-medium text-foreground">
                             {group.attendantName}
@@ -422,14 +422,14 @@ export function ManagerLubricantsView() {
                           <TableCell className="text-center font-mono text-xs font-semibold">
                             {group.totalSoldQty} units
                           </TableCell>
-                          <TableCell className="text-right font-mono text-xs font-bold">
+                          <TableCell className="text-right font-mono text-xs font-semibold">
                             {formatCurrency(group.totalRevenue)}
                           </TableCell>
                           <TableCell className="text-center">
                             <div className="flex flex-col items-center gap-0.5">
                               <LubricantStatusBadge status={group.overallStatus} size="sm" />
                               {group.submittedCount > 0 && (
-                                <span className="text-[10px] text-amber-600 font-medium">
+                                <span className="text-xs text-amber-600 font-medium">
                                   {group.submittedCount} pending
                                 </span>
                               )}
@@ -440,7 +440,7 @@ export function ManagerLubricantsView() {
                               type="button"
                               variant={group.submittedCount > 0 ? "default" : "outline"}
                               size="sm"
-                              className="h-7 text-[11px] px-2.5 gap-1"
+                              className="h-7 text-xs px-2.5 gap-1"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setSelectedGroupKey(group.key);
@@ -461,12 +461,12 @@ export function ManagerLubricantsView() {
         </TabsContent>
 
         <TabsContent value="catalog" className="space-y-4 mt-4">
-          <Card className="border-border bg-card shadow-xs">
+          <Card className="border-border bg-card">
             <CardContent className="p-3 flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
                 <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
                 <Input
-                  placeholder="Filter station lubricant catalog..."
+                  placeholder="Search the catalog"
                   value={catalogSearch}
                   onChange={(e) => setCatalogSearch(e.target.value)}
                   className="pl-9 h-9 text-xs"
@@ -501,28 +501,28 @@ export function ManagerLubricantsView() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredCatalog.map((item) => (
-              <Card key={item.id} className="border-border bg-card shadow-xs">
+              <Card key={item.id} className="border-border bg-card">
                 <CardHeader className="p-3.5 pb-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <CardTitle className="text-xs font-bold">{item.name}</CardTitle>
-                      <CardDescription className="text-[11px] mt-0.5">
+                      <CardTitle className="text-xs font-semibold">{item.name}</CardTitle>
+                      <CardDescription className="text-xs mt-0.5">
                         {item.category} • {item.subCategory}
                       </CardDescription>
                     </div>
-                    <Badge variant="secondary" className="text-[10px] font-mono shrink-0">
+                    <Badge variant="secondary" className="text-xs font-mono shrink-0">
                       {item.gradeOrVariant}
                     </Badge>
                   </div>
                 </CardHeader>
                 <CardContent className="p-3.5 pt-1 space-y-2">
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Use: {item.vehicleApplication}
                   </p>
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex flex-wrap gap-1">
                       {item.packOptions.map((pk) => (
-                        <Badge key={pk.id} variant="outline" className="text-[10px] font-mono">
+                        <Badge key={pk.id} variant="outline" className="text-xs font-mono">
                           {pk.label} • ₹{pk.defaultRate}
                         </Badge>
                       ))}
@@ -532,7 +532,7 @@ export function ManagerLubricantsView() {
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="h-7 text-[11px] px-2 gap-1"
+                        className="h-7 text-xs px-2 gap-1"
                         onClick={() => handleOpenEditLubricant(item)}
                       >
                         <Pencil className="h-3 w-3" />
@@ -542,7 +542,7 @@ export function ManagerLubricantsView() {
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="h-7 text-[11px] px-2 gap-1 text-destructive hover:text-destructive"
+                        className="h-7 text-xs px-2 gap-1 text-destructive hover:text-destructive"
                         onClick={() => setDeleteTarget(item)}
                       >
                         <Trash2 className="h-3 w-3" />

@@ -190,7 +190,7 @@ export function ShiftTable({
                 <TableCell className="py-3.5">
                   <div className="space-y-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-muted text-foreground border border-border">
+                      <span className="font-mono text-xs font-semibold px-1.5 py-0.5 rounded bg-muted text-foreground border border-border">
                         {shift.shiftCode}
                       </span>
                     </div>
@@ -207,7 +207,7 @@ export function ShiftTable({
                       <Building2 className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                       <span className="truncate">{station?.name || shift.stationId}</span>
                     </div>
-                    <div className="text-[11px] text-muted-foreground font-mono pl-4">
+                    <div className="text-xs text-muted-foreground font-mono pl-4">
                       {station?.code}
                     </div>
                   </div>
@@ -219,7 +219,7 @@ export function ShiftTable({
                     <div className="font-medium text-foreground">
                       {formatDate(shift.shiftDate)}
                     </div>
-                    <div className="flex items-center gap-1 text-[11px] text-muted-foreground font-mono">
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground font-mono">
                       <Clock className="h-3 w-3" />
                       <span>
                         {shift.startTime} – {shift.endTime}
@@ -242,7 +242,7 @@ export function ShiftTable({
                     {attendants.slice(0, 2).map((att) => (
                       <span
                         key={att!.id}
-                        className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-secondary/80 text-secondary-foreground border border-border/50 truncate max-w-[120px]"
+                        className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-secondary/80 text-secondary-foreground border border-border/50 truncate max-w-[120px]"
                       >
                         {att!.name}
                       </span>
@@ -251,12 +251,12 @@ export function ShiftTable({
                       <TooltipProvider delayDuration={150}>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-muted text-muted-foreground cursor-pointer">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-muted text-muted-foreground cursor-pointer">
                               +{attendants.length - 2}
                             </span>
                           </TooltipTrigger>
                           <TooltipContent side="top" className="p-2 space-y-1 text-xs">
-                            <p className="font-semibold text-[11px] text-muted-foreground uppercase">
+                            <p className="font-semibold text-xs text-muted-foreground uppercase">
                               Assigned Attendants
                             </p>
                             {attendants.slice(2).map((att) => (

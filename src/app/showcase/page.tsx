@@ -291,7 +291,7 @@ function ShowcaseContent() {
           <CardContent className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-primary">
+                <span className="text-xs font-semibold tracking-normal text-primary">
                   Interactive Role & Plane Simulator
                 </span>
                 <Badge variant="default" size="sm">
@@ -347,7 +347,7 @@ function ShowcaseContent() {
         {/* 1. KEY OPERATIONAL METRICS */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+            <h2 className="text-sm font-semibold tracking-normal text-muted-foreground">
               {currentStation ? `${currentStation.name} Telemetry` : "Global Fleet Telemetry"}
             </h2>
             <span className="text-xs text-muted-foreground">
@@ -396,7 +396,7 @@ function ShowcaseContent() {
         {/* 2. SEMANTIC STATUS SYSTEM */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+            <h2 className="text-sm font-semibold tracking-normal text-muted-foreground">
               Semantic Status System (11 PRD States)
             </h2>
             <span className="text-xs text-muted-foreground">
@@ -457,7 +457,7 @@ function ShowcaseContent() {
         {/* 3. DENSE OPERATIONAL TABLE (Dispenser Readings) */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+            <h2 className="text-sm font-semibold tracking-normal text-muted-foreground">
               Operational Data Table (Nozzle Meter Readings)
             </h2>
             <div className="flex items-center gap-2">
@@ -510,7 +510,7 @@ function ShowcaseContent() {
                   <TableCell className="text-right font-mono text-xs tabular-nums font-semibold text-foreground">
                     {formatVolume(row.salesVolume)}
                   </TableCell>
-                  <TableCell className="text-right font-mono text-xs tabular-nums font-bold text-foreground">
+                  <TableCell className="text-right font-mono text-xs tabular-nums font-semibold text-foreground">
                     {formatCurrency(row.totalAmount)}
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
@@ -551,7 +551,7 @@ function ShowcaseContent() {
         {/* 4. FOUNDATIONAL INTERACTIVE PRIMITIVES (TABS VIEW) */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+            <h2 className="text-sm font-semibold tracking-normal text-muted-foreground">
               Foundational UI Primitives & Form Controls
             </h2>
             <span className="text-xs text-muted-foreground">
@@ -627,7 +627,7 @@ function ShowcaseContent() {
                         error
                         defaultValue="Invalid Meter Reading (Must exceed opening reading)"
                       />
-                      <span className="text-[11px] text-destructive">
+                      <span className="text-xs text-destructive">
                         Closing meter reading cannot be lower than opening reading.
                       </span>
                     </div>
@@ -647,7 +647,7 @@ function ShowcaseContent() {
                         <Label htmlFor="auto-recon" className="text-xs cursor-pointer">
                           Automatic Shift Reconciliation
                         </Label>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-xs text-muted-foreground">
                           Auto-lock nozzle meters upon shift handover submission.
                         </p>
                       </div>
@@ -845,7 +845,7 @@ function ShowcaseContent() {
                     </PopoverTrigger>
                     <PopoverContent className="w-64">
                       <div className="space-y-2">
-                        <h4 className="font-semibold text-xs text-foreground uppercase tracking-wider">
+                        <h4 className="font-semibold text-xs text-foreground tracking-normal">
                           Tank #1 (MS Petrol)
                         </h4>
                         <p className="text-xs text-muted-foreground">

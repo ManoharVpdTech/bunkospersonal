@@ -74,7 +74,7 @@ export function UserMobileCardList({
                         {user.name}
                       </h4>
                       {isSelf && (
-                        <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-primary/15 text-primary border border-primary/30">
+                        <span className="text-xs font-semibold px-1.5 py-0.2 rounded-full bg-primary/15 text-primary border border-primary/30">
                           You
                         </span>
                       )}
@@ -151,7 +151,7 @@ export function UserMobileCardList({
 
               {/* Station Assignment */}
               <div className="pt-2 border-t border-border/50 text-xs">
-                <span className="text-muted-foreground block text-[11px] mb-1 font-medium">
+                <span className="text-muted-foreground block text-xs mb-1 font-medium">
                   Station Access:
                 </span>
                 <StationAssignmentDisplay

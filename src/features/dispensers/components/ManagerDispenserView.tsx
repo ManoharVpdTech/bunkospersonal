@@ -156,21 +156,21 @@ export function ManagerDispenserView() {
           </div>
         ) : (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card className="border-border shadow-xs bg-card">
+            <Card className="border-border bg-card">
               <CardHeader className="p-4 pb-1">
                 <CardTitle className="text-xs text-muted-foreground uppercase font-semibold">
                   Total Dispensers
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4 pt-0">
-                <div className="text-2xl font-bold font-mono text-foreground">
+                <div className="text-2xl font-semibold font-mono text-foreground">
                   {summary?.totalDispensers ?? 0}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-0.5">Assigned multi-product units</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Assigned multi-product units</p>
               </CardContent>
             </Card>
 
-            <Card className="border-border shadow-xs bg-card">
+            <Card className="border-border bg-card">
               <CardHeader className="p-4 pb-1">
                 <CardTitle className="text-xs text-emerald-700 dark:text-emerald-400 uppercase font-semibold flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5" />
@@ -178,14 +178,14 @@ export function ManagerDispenserView() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4 pt-0">
-                <div className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                <div className="text-2xl font-semibold font-mono text-emerald-600 dark:text-emerald-400">
                   {summary?.activeDispensers ?? 0}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-0.5">Online & dispensing</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Online & dispensing</p>
               </CardContent>
             </Card>
 
-            <Card className="border-border shadow-xs bg-card">
+            <Card className="border-border bg-card">
               <CardHeader className="p-4 pb-1">
                 <CardTitle className="text-xs text-primary uppercase font-semibold flex items-center gap-1.5">
                   <Gauge className="h-3.5 w-3.5" />
@@ -193,16 +193,16 @@ export function ManagerDispenserView() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4 pt-0">
-                <div className="text-2xl font-bold font-mono text-foreground">
+                <div className="text-2xl font-semibold font-mono text-foreground">
                   {summary?.activeNozzles ?? 0}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   Across {summary?.totalNozzles ?? 0} total nozzles
                 </p>
               </CardContent>
             </Card>
 
-            <Card className="border-border shadow-xs bg-card">
+            <Card className="border-border bg-card">
               <CardHeader className="p-4 pb-1">
                 <CardTitle className="text-xs text-amber-700 dark:text-amber-400 uppercase font-semibold flex items-center gap-1.5">
                   <XCircle className="h-3.5 w-3.5" />
@@ -210,17 +210,17 @@ export function ManagerDispenserView() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4 pt-0">
-                <div className="text-2xl font-bold font-mono text-amber-600 dark:text-amber-400">
+                <div className="text-2xl font-semibold font-mono text-amber-600 dark:text-amber-400">
                   {summary?.inactiveNozzles ?? 0}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-0.5">Maintenance or locked</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Maintenance or locked</p>
               </CardContent>
             </Card>
           </div>
         )}
 
         {/* 2. Search & Filter Bar */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-card p-3 rounded-lg border border-border shadow-xs">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-card p-3 rounded-lg border border-border">
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -269,7 +269,7 @@ export function ManagerDispenserView() {
         ) : (
           <>
             {/* Desktop Table View */}
-            <div className="hidden md:block rounded-lg border border-border bg-card shadow-xs overflow-hidden">
+            <div className="hidden md:block rounded-lg border border-border bg-card overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -289,7 +289,7 @@ export function ManagerDispenserView() {
                       className="cursor-pointer hover:bg-muted/40 transition-colors"
                       onClick={() => handleInspect(d)}
                     >
-                      <TableCell className="font-mono font-bold text-xs">
+                      <TableCell className="font-mono font-semibold text-xs">
                         {d.dispenserNumber}
                       </TableCell>
                       <TableCell className="font-medium text-xs text-foreground">
@@ -308,7 +308,7 @@ export function ManagerDispenserView() {
                               : "neutral"
                           }
                           size="sm"
-                          className="text-[10px]"
+                          className="text-xs"
                         >
                           {d.operatingStatus}
                         </Badge>
@@ -352,13 +352,13 @@ export function ManagerDispenserView() {
               {filteredDispensers.map((d) => (
                 <Card
                   key={d.id}
-                  className="border-border shadow-xs hover:border-primary/40 transition-colors cursor-pointer"
+                  className="border-border hover:border-primary/40 transition-colors cursor-pointer"
                   onClick={() => handleInspect(d)}
                 >
                   <CardHeader className="p-4 pb-2">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-xs bg-muted px-2 py-0.5 rounded border border-border">
+                        <span className="font-mono font-semibold text-xs bg-muted px-2 py-0.5 rounded border border-border">
                           {d.dispenserNumber}
                         </span>
                         <h4 className="text-sm font-semibold text-foreground truncate">{d.name}</h4>
@@ -369,13 +369,13 @@ export function ManagerDispenserView() {
                   <CardContent className="p-4 pt-1 space-y-2">
                     <div className="text-xs text-muted-foreground flex items-center justify-between">
                       <span>Model: {d.makeModel || "Standard MPD"}</span>
-                      <Badge variant="outline" size="sm" className="text-[10px]">
+                      <Badge variant="outline" size="sm" className="text-xs">
                         {d.operatingStatus}
                       </Badge>
                     </div>
 
                     <div className="pt-2 border-t border-border/50">
-                      <span className="text-[10px] uppercase font-semibold text-muted-foreground block mb-1">
+                      <span className="text-xs uppercase font-semibold text-muted-foreground block mb-1">
                         Nozzles ({d.nozzles.length})
                       </span>
                       <div className="flex flex-wrap gap-1.5">
@@ -403,12 +403,12 @@ export function ManagerDispenserView() {
             <div className="space-y-6">
               <SheetHeader className="text-left">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono font-bold text-xs bg-muted px-2 py-0.5 rounded border">
+                  <span className="font-mono font-semibold text-xs bg-muted px-2 py-0.5 rounded border">
                     {selectedDispenser.dispenserNumber}
                   </span>
                   <StatusBadge status={selectedDispenser.status} size="sm" />
                 </div>
-                <SheetTitle className="text-lg font-bold">{selectedDispenser.name}</SheetTitle>
+                <SheetTitle className="text-lg font-semibold">{selectedDispenser.name}</SheetTitle>
                 <SheetDescription className="text-xs">
                   Operational details and physical nozzle telemetry for this unit.
                 </SheetDescription>
@@ -431,7 +431,7 @@ export function ManagerDispenserView() {
                 </div>
                 <div className="flex justify-between py-1 border-b border-border/50">
                   <span className="text-muted-foreground">Operating State</span>
-                  <Badge variant="outline" size="sm" className="text-[10px]">
+                  <Badge variant="outline" size="sm" className="text-xs">
                     {selectedDispenser.operatingStatus}
                   </Badge>
                 </div>
@@ -446,7 +446,7 @@ export function ManagerDispenserView() {
               {/* Nozzle Telemetry List */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <h4 className="text-xs font-semibold tracking-normal text-muted-foreground flex items-center gap-1.5">
                     <Layers className="h-3.5 w-3.5 text-primary" />
                     Nozzle Configuration
                   </h4>
@@ -478,15 +478,15 @@ export function ManagerDispenserView() {
                             size="default"
                           />
                           <div>
-                            <p className="text-xs font-bold text-foreground">
+                            <p className="text-xs font-semibold text-foreground">
                               {nz.fuelType.name} ({nz.fuelType.code})
                             </p>
                             <div className="flex items-center gap-1.5 mt-0.5">
-                              <span className="text-[10px] text-muted-foreground font-mono">
+                              <span className="text-xs text-muted-foreground font-mono">
                                 Nozzle #{nz.nozzleNumber}
                               </span>
                               {linkedTank && (
-                                <span className="font-mono text-[10px] font-semibold px-1.5 py-0.2 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20">
+                                <span className="font-mono text-xs font-semibold px-1.5 py-0.2 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20">
                                   → {linkedTank.tankNumber}
                                 </span>
                               )}

@@ -812,11 +812,11 @@ export function AttendantLubricantsView({
               <div className="flex items-center justify-between px-1">
                 <div className="flex items-center gap-2">
                   <Droplets className="h-4 w-4 text-primary" />
-                  <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+                  <h2 className="text-sm font-semibold tracking-normal text-foreground">
                     {category}
                   </h2>
                 </div>
-                <Badge variant="outline" className="text-[10px] font-mono">
+                <Badge variant="outline" className="text-xs font-mono">
                   {products.length} items
                 </Badge>
               </div>
@@ -827,18 +827,18 @@ export function AttendantLubricantsView({
                   const canAddMorePacks = lineKeys.length < product.packOptions.length;
 
                   return (
-                    <Card key={product.id} className="border-border bg-card shadow-xs">
+                    <Card key={product.id} className="border-border bg-card">
                       <CardHeader className="p-3.5 pb-2">
                         <div className="flex items-start justify-between gap-2">
                           <div className="space-y-1">
-                            <CardTitle className="text-xs sm:text-sm font-bold text-foreground leading-snug">
+                            <CardTitle className="text-xs sm:text-sm font-semibold text-foreground leading-snug">
                               {product.name}
                             </CardTitle>
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <Badge variant="secondary" className="text-[10px] px-1.5 py-0 font-mono">
+                              <Badge variant="secondary" className="text-xs px-1.5 py-0 font-mono">
                                 {product.gradeOrVariant}
                               </Badge>
-                              <span className="text-[10px] text-muted-foreground">
+                              <span className="text-xs text-muted-foreground">
                                 {product.vehicleApplication}
                               </span>
                             </div>
@@ -850,7 +850,7 @@ export function AttendantLubricantsView({
                               variant="ghost"
                               size="sm"
                               onClick={() => handleAddExtraPack(product)}
-                              className="h-7 px-2 text-[11px] text-primary shrink-0"
+                              className="h-7 px-2 text-xs text-primary shrink-0"
                               title="Log an additional pack size / ml unit"
                             >
                               <Plus className="h-3 w-3 mr-1" />
@@ -932,7 +932,7 @@ export function AttendantLubricantsView({
                                     </Select>
                                   ) : (
                                     <div className="flex items-center justify-between">
-                                      <Badge variant="outline" className="text-[11px]">
+                                      <Badge variant="outline" className="text-xs">
                                         {pack.label}
                                       </Badge>
                                       {!persisted && (
@@ -961,7 +961,7 @@ export function AttendantLubricantsView({
                               </div>
 
                               {persisted?.status === "Returned" && persisted.managerNotes && (
-                                <div className="text-[11px] text-rose-700 dark:text-rose-300 bg-rose-100/60 dark:bg-rose-950/50 px-2 py-1 rounded flex items-center gap-1.5">
+                                <div className="text-xs text-rose-700 dark:text-rose-300 bg-rose-100/60 dark:bg-rose-950/50 px-2 py-1 rounded flex items-center gap-1.5">
                                   <RotateCcw className="h-3 w-3 shrink-0" />
                                   <span>Manager note: {persisted.managerNotes}</span>
                                 </div>
@@ -970,7 +970,7 @@ export function AttendantLubricantsView({
                               {mode === "opening" ? (
                                 /* Step 1: Opening Stock focus */
                                 <div className="space-y-1.5">
-                                  <Label className="text-[11px] text-muted-foreground">
+                                  <Label className="text-xs text-muted-foreground">
                                     Opening Stock ({pack.unitLabel})
                                   </Label>
                                   <div className="flex items-center gap-1.5">
@@ -1007,7 +1007,7 @@ export function AttendantLubricantsView({
                                       <Plus className="h-3 w-3" />
                                     </Button>
                                     <div className="text-right pl-2 shrink-0">
-                                      <p className="text-[10px] text-muted-foreground">MRP Rate</p>
+                                      <p className="text-xs text-muted-foreground">MRP Rate</p>
                                       <p className="text-xs font-mono font-semibold">₹{rate}</p>
                                     </div>
                                   </div>
@@ -1017,7 +1017,7 @@ export function AttendantLubricantsView({
                                 <>
                                   <div className="grid grid-cols-2 gap-2.5">
                                     <div className="space-y-1">
-                                      <Label className="text-[10px] text-muted-foreground">
+                                      <Label className="text-xs text-muted-foreground">
                                         Opening ({pack.unitLabel})
                                       </Label>
                                       <div className="h-8 px-2.5 border rounded-md bg-muted/40 font-mono text-xs text-muted-foreground flex items-center justify-center">
@@ -1026,7 +1026,7 @@ export function AttendantLubricantsView({
                                     </div>
 
                                     <div className="space-y-1">
-                                      <Label className="text-[10px] text-muted-foreground">
+                                      <Label className="text-xs text-muted-foreground">
                                         Closing ({pack.unitLabel})
                                       </Label>
                                       <div className="flex items-center gap-1">
@@ -1076,7 +1076,7 @@ export function AttendantLubricantsView({
                                   </div>
 
                                   {isClosingGreater && (
-                                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-destructive bg-destructive/10 px-2 py-1 rounded">
+                                    <div className="flex items-center gap-1.5 text-xs font-medium text-destructive bg-destructive/10 px-2 py-1 rounded">
                                       <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                                       <span>
                                         Closing ({closeVal}) cannot exceed Opening ({openVal}).
@@ -1084,7 +1084,7 @@ export function AttendantLubricantsView({
                                     </div>
                                   )}
                                   {isNegative && (
-                                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-destructive bg-destructive/10 px-2 py-1 rounded">
+                                    <div className="flex items-center gap-1.5 text-xs font-medium text-destructive bg-destructive/10 px-2 py-1 rounded">
                                       <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                                       <span>Opening and Closing counts cannot be negative.</span>
                                     </div>
@@ -1092,7 +1092,7 @@ export function AttendantLubricantsView({
 
                                   <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/60 text-xs">
                                     <div className="flex items-center gap-1.5">
-                                      <span className="text-[10px] text-muted-foreground">Rate ₹:</span>
+                                      <span className="text-xs text-muted-foreground">Rate ₹:</span>
                                       <Input
                                         type="number"
                                         min="0"
@@ -1102,25 +1102,25 @@ export function AttendantLubricantsView({
                                           updateLineField(product, pack.id, "unitRate", e.target.value)
                                         }
                                         disabled={isMutating || lineLocked || !hasOpen}
-                                        className="h-7 w-20 font-mono text-[11px] px-1.5 bg-background"
+                                        className="h-7 w-20 font-mono text-xs px-1.5 bg-background"
                                       />
                                     </div>
 
                                     <div className="text-right">
                                       {hasError ? (
-                                        <span className="text-[10px] font-semibold text-destructive">
+                                        <span className="text-xs font-semibold text-destructive">
                                           Fix reading
                                         </span>
                                       ) : hasOpen && !hasClose ? (
-                                        <span className="text-[10px] text-amber-600 dark:text-amber-400 font-medium">
+                                        <span className="text-xs text-amber-600 dark:text-amber-400 font-medium">
                                           Enter Closing
                                         </span>
                                       ) : soldQty > 0 ? (
                                         <>
-                                          <span className="font-mono font-bold text-foreground block">
+                                          <span className="font-mono font-semibold text-foreground block">
                                             {formatCurrency(lineAmount)}
                                           </span>
-                                          <span className="text-[10px] font-mono text-muted-foreground">
+                                          <span className="text-xs font-mono text-muted-foreground">
                                             Sold:{" "}
                                             {pack.unitKind === "ml"
                                               ? formatLubricantBaseQty(lineBaseTotal, "ml")
@@ -1131,7 +1131,7 @@ export function AttendantLubricantsView({
                                           </span>
                                         </>
                                       ) : (
-                                        <span className="text-[10px] text-muted-foreground">
+                                        <span className="text-xs text-muted-foreground">
                                           Sold: 0 (Open − Close)
                                         </span>
                                       )}
@@ -1189,10 +1189,10 @@ export function AttendantLubricantsView({
             </Button>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
                   Lubricants Shift Work
                 </h1>
-                <Badge variant="outline" className="font-mono text-[10px]">
+                <Badge variant="outline" className="font-mono text-xs">
                   {shiftCode}
                 </Badge>
               </div>
@@ -1228,7 +1228,7 @@ export function AttendantLubricantsView({
           <AlertTitle className="text-xs font-semibold">
             Fuel Shift Submitted — Lubricants Pending
           </AlertTitle>
-          <AlertDescription className="text-[11px] text-sky-800 dark:text-sky-200/90 mt-0.5">
+          <AlertDescription className="text-xs text-sky-800 dark:text-sky-200/90 mt-0.5">
             Fuel meters for {currentShift?.name} ({shiftCode}) are submitted. You can still record Opening/Closing Lubricant stock, log collections, and submit Lubricants for this shift before Manager verification.
           </AlertDescription>
         </Alert>
@@ -1296,7 +1296,7 @@ export function AttendantLubricantsView({
           {renderStockCards("opening")}
 
           {!isReadOnly && (
-            <div className="fixed bottom-0 left-0 right-0 p-3 sm:p-4 bg-background/95 backdrop-blur-md border-t shadow-[0_-4px_12px_rgba(0,0,0,0.06)] z-20 md:left-64">
+            <div className="fixed bottom-0 left-0 right-0 p-3 sm:p-4 bg-card border-t shadow-[0_-4px_12px_rgba(0,0,0,0.06)] z-20 md:left-64">
               <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
                 <div className="text-xs text-muted-foreground">
                   <span className="font-semibold text-foreground">{liveTotals.activeLines}</span> pack line(s) with opening count
@@ -1334,7 +1334,7 @@ export function AttendantLubricantsView({
           {renderStockCards("closing")}
 
           {shiftEntries.length > 0 && (
-            <Card className="border-border bg-card shadow-xs">
+            <Card className="border-border bg-card">
               <CardHeader className="p-4 pb-2">
                 <CardTitle className="text-sm font-semibold">
                   Recorded Lubricant Readings ({shiftCode} • {saleDate})
@@ -1353,18 +1353,18 @@ export function AttendantLubricantsView({
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-xs font-semibold text-foreground">{entry.productName}</span>
-                          <Badge variant="outline" className="text-[10px]">
+                          <Badge variant="outline" className="text-xs">
                             {entry.packLabel}
                           </Badge>
                           <LubricantStatusBadge status={entry.status} size="sm" />
                         </div>
-                        <p className="text-[11px] text-muted-foreground font-mono mt-0.5">
+                        <p className="text-xs text-muted-foreground font-mono mt-0.5">
                           Opening: {entry.openingQty} • Closing: {entry.closingQty} • Sold:{" "}
                           {formatLubricantEntryQty(entry)}
                         </p>
                       </div>
                       <div className="flex items-center justify-between sm:justify-end gap-3">
-                        <span className="font-mono text-xs font-bold text-foreground">
+                        <span className="font-mono text-xs font-semibold text-foreground">
                           {formatCurrency(entry.totalAmount)}
                         </span>
                         {entry.status === "Draft" && !isReadOnly && (
@@ -1388,18 +1388,18 @@ export function AttendantLubricantsView({
           )}
 
           {!isReadOnly && (
-            <div className="fixed bottom-0 left-0 right-0 p-3 sm:p-4 bg-background/95 backdrop-blur-md border-t shadow-[0_-4px_12px_rgba(0,0,0,0.06)] z-20 md:left-64">
+            <div className="fixed bottom-0 left-0 right-0 p-3 sm:p-4 bg-card border-t shadow-[0_-4px_12px_rgba(0,0,0,0.06)] z-20 md:left-64">
               <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
                 <div className="flex items-center gap-3 text-xs w-full sm:w-auto justify-between sm:justify-start">
                   <div>
                     <span className="text-muted-foreground">Lub Sales (Open − Close): </span>
-                    <span className="font-mono font-bold text-foreground">
+                    <span className="font-mono font-semibold text-foreground">
                       {formatCurrency(liveTotals.totalRevenue)}
                     </span>
                   </div>
                   <Badge
                     variant={liveTotals.invalidCount > 0 ? "destructive" : "outline"}
-                    className="font-mono text-[10px]"
+                    className="font-mono text-xs"
                   >
                     {liveTotals.invalidCount > 0
                       ? `${liveTotals.invalidCount} invalid`
@@ -1455,13 +1455,13 @@ export function AttendantLubricantsView({
             <CardContent className="p-4 pt-1 space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Lubricant Sales Expected (Open − Close)</span>
-                <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">
                   {formatCurrency(lubExpected)}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Total Collected Entered</span>
-                <span className="font-mono font-bold">{formatCurrency(totalCashEntered)}</span>
+                <span className="font-mono font-semibold">{formatCurrency(totalCashEntered)}</span>
               </div>
               {lubExpected > 0 && (
                 <div

@@ -102,7 +102,7 @@ function InnerForm({
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <Truck className="h-4 w-4 text-blue-500" />
-              <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <span className="text-xs font-semibold tracking-normal text-muted-foreground">
                 Delivery Details
               </span>
             </div>
@@ -122,7 +122,7 @@ function InnerForm({
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <Fuel className="h-4 w-4 text-cyan-500" />
-              <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <span className="text-xs font-semibold tracking-normal text-muted-foreground">
                 Station & Tank
               </span>
             </div>
@@ -144,28 +144,28 @@ function InnerForm({
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <Package className="h-4 w-4 text-amber-500" />
-              <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <span className="text-xs font-semibold tracking-normal text-muted-foreground">
                 Quantity
               </span>
             </div>
             <div className="grid grid-cols-3 gap-3 bg-muted/30 rounded-xl p-4">
               <div className="text-center">
                 <p className="text-xs text-muted-foreground mb-1">Expected</p>
-                <p className="text-lg font-bold tabular-nums">
+                <p className="text-lg font-semibold tabular-nums">
                   {receipt.expectedQuantity.toLocaleString("en-IN")}
                 </p>
                 <p className="text-xs text-muted-foreground">Litres</p>
               </div>
               <div className="text-center border-x border-border">
                 <p className="text-xs text-muted-foreground mb-1">Received</p>
-                <p className="text-lg font-bold tabular-nums">
+                <p className="text-lg font-semibold tabular-nums">
                   {receipt.receivedQuantity.toLocaleString("en-IN")}
                 </p>
                 <p className="text-xs text-muted-foreground">Litres</p>
               </div>
               <div className="text-center">
                 <p className="text-xs text-muted-foreground mb-1">Variance</p>
-                <p className={`text-lg font-bold tabular-nums ${varianceColor}`}>
+                <p className={`text-lg font-semibold tabular-nums ${varianceColor}`}>
                   {varianceSign}{receipt.variance.toLocaleString("en-IN")}
                 </p>
                 <p className="text-xs text-muted-foreground">Litres</p>

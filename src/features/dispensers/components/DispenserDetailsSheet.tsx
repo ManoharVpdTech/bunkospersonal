@@ -77,7 +77,7 @@ export function DispenserDetailsSheet({
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
                 <Fuel className="h-5 w-5" />
               </div>
-              <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-muted text-foreground border border-border">
+              <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-muted text-foreground border border-border">
                 {dispenser.dispenserNumber}
               </span>
             </div>
@@ -85,7 +85,7 @@ export function DispenserDetailsSheet({
           </div>
 
           <div>
-            <SheetTitle className="text-lg font-bold text-foreground">
+            <SheetTitle className="text-lg font-semibold text-foreground">
               {dispenser.name}
             </SheetTitle>
             <SheetDescription className="text-xs text-muted-foreground flex items-center gap-1.5 mt-1">
@@ -113,7 +113,7 @@ export function DispenserDetailsSheet({
             </h4>
             <div className="space-y-1 text-muted-foreground pl-5">
               <p className="text-foreground font-medium">{stationName}</p>
-              <p className="font-mono text-[11px] text-muted-foreground">
+              <p className="font-mono text-xs text-muted-foreground">
                 Station ID: {dispenser.stationId}
               </p>
             </div>
@@ -134,13 +134,13 @@ export function DispenserDetailsSheet({
               </div>
               <div className="flex items-center justify-between">
                 <span>Dispenser ID:</span>
-                <span className="font-mono text-[11px] text-muted-foreground">
+                <span className="font-mono text-xs text-muted-foreground">
                   {dispenser.id}
                 </span>
               </div>
               <div className="flex items-center justify-between">
                 <span>Configured Nozzles:</span>
-                <span className="font-bold text-foreground font-mono">
+                <span className="font-semibold text-foreground font-mono">
                   {dispenser.nozzles.length} Units
                 </span>
               </div>

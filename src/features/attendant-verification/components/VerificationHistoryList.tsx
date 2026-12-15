@@ -29,10 +29,10 @@ export function VerificationHistoryList({
   }
 
   return (
-    <Card className={cn("border-border shadow-xs", className)}>
+    <Card className={cn("border-border", className)}>
       <CardHeader className="p-4 pb-3 border-b border-border/60">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-bold flex items-center gap-2">
+          <CardTitle className="text-sm font-semibold flex items-center gap-2">
             <History className="h-4 w-4 text-primary" />
             Recent Verification Records
           </CardTitle>
@@ -59,12 +59,12 @@ export function VerificationHistoryList({
             >
               <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-bold text-foreground truncate">{shift.name}</span>
-                  <span className="text-[11px] font-mono text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
+                  <span className="text-xs font-semibold text-foreground truncate">{shift.name}</span>
+                  <span className="text-xs font-mono text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
                     {shift.shiftCode}
                   </span>
                   {isSelected && (
-                    <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-primary bg-primary/10 px-1.5 py-0.5 rounded">
+                    <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-primary bg-primary/10 px-1.5 py-0.5 rounded">
                       <Check className="h-2.5 w-2.5" />
                       Active View
                     </span>
@@ -87,11 +87,11 @@ export function VerificationHistoryList({
                 <div className="text-right">
                   <ShiftStatusBadge status={shift.status} size="sm" />
                   {shift.verifiedAt ? (
-                    <p className="text-[10px] text-muted-foreground font-mono mt-0.5">
+                    <p className="text-xs text-muted-foreground font-mono mt-0.5">
                       Verified {format(new Date(shift.verifiedAt), "dd/MM HH:mm")}
                     </p>
                   ) : shift.submittedAt ? (
-                    <p className="text-[10px] text-muted-foreground font-mono mt-0.5">
+                    <p className="text-xs text-muted-foreground font-mono mt-0.5">
                       Submitted {format(new Date(shift.submittedAt), "dd/MM HH:mm")}
                     </p>
                   ) : null}

@@ -127,7 +127,7 @@ export function LubricantShiftDetailDialog({
                 <DialogTitle className="flex items-center gap-2 flex-wrap text-base">
                   <Droplets className="h-4 w-4 text-primary" />
                   <span>{group.attendantName}</span>
-                  <Badge variant="outline" className="font-mono text-[11px]">
+                  <Badge variant="outline" className="font-mono text-xs">
                     {group.shiftCode}
                   </Badge>
                   <LubricantStatusBadge status={group.overallStatus} size="sm" />
@@ -159,35 +159,35 @@ export function LubricantShiftDetailDialog({
           {/* Shift Summary Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
             <div className="rounded-md border bg-muted/20 p-2.5">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs tracking-normal text-muted-foreground">
                 Total Lub Sales
               </p>
-              <p className="text-sm font-bold font-mono text-emerald-700 dark:text-emerald-400">
+              <p className="text-sm font-semibold font-mono text-emerald-700 dark:text-emerald-400">
                 {formatCurrency(group.totalRevenue)}
               </p>
             </div>
             <div className="rounded-md border bg-muted/20 p-2.5">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs tracking-normal text-muted-foreground">
                 Open / Close
               </p>
-              <p className="text-sm font-bold font-mono">
+              <p className="text-sm font-semibold font-mono">
                 {group.totalOpeningQty} / {group.totalClosingQty}
               </p>
             </div>
             <div className="rounded-md border bg-muted/20 p-2.5">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs tracking-normal text-muted-foreground">
                 Units Sold
               </p>
-              <p className="text-sm font-bold font-mono">{group.totalSoldQty}</p>
+              <p className="text-sm font-semibold font-mono">{group.totalSoldQty}</p>
             </div>
             <div className="rounded-md border bg-muted/20 p-2.5">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs tracking-normal text-muted-foreground">
                 Volume / Packs
               </p>
-              <p className="text-xs font-bold font-mono">
+              <p className="text-xs font-semibold font-mono">
                 {formatLubricantBaseQty(group.totalLiquidMl, "ml")}
               </p>
-              <p className="text-[10px] text-muted-foreground font-mono">
+              <p className="text-xs text-muted-foreground font-mono">
                 {group.totalPacketsSold} Pkts • {formatLubricantBaseQty(group.totalGreaseGrams, "g")}
               </p>
             </div>
@@ -200,11 +200,11 @@ export function LubricantShiftDetailDialog({
                 <div className="flex items-center gap-2 flex-wrap">
                   <IndianRupee className="h-3.5 w-3.5 text-primary" />
                   <span className="font-semibold">Lubricant Payment Collection</span>
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="text-xs">
                     {lubRecon.status}
                   </Badge>
                 </div>
-                <div className="flex flex-wrap gap-3 font-mono text-[11px] text-muted-foreground">
+                <div className="flex flex-wrap gap-3 font-mono text-xs text-muted-foreground">
                   {lubRecon.paymentBreakdown.map((b) => (
                     <span key={b.method}>
                       {b.method}: <strong className="text-foreground">{formatCurrency(b.amount)}</strong>
@@ -266,11 +266,11 @@ export function LubricantShiftDetailDialog({
                   <TableRow key={entry.id}>
                     <TableCell className="text-xs">
                       <p className="font-semibold text-foreground">{entry.productName}</p>
-                      <p className="text-[10px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         {entry.category} • {entry.packLabel}
                       </p>
                       {entry.managerNotes && (
-                        <p className="text-[10px] text-rose-600 mt-0.5">
+                        <p className="text-xs text-rose-600 mt-0.5">
                           Note: {entry.managerNotes}
                         </p>
                       )}
@@ -286,7 +286,7 @@ export function LubricantShiftDetailDialog({
                     <TableCell className="text-right font-mono text-xs text-muted-foreground">
                       ₹{entry.unitRate}
                     </TableCell>
-                    <TableCell className="text-right font-mono text-xs font-bold">
+                    <TableCell className="text-right font-mono text-xs font-semibold">
                       {formatCurrency(entry.totalAmount)}
                     </TableCell>
                     <TableCell className="text-center">
@@ -298,7 +298,7 @@ export function LubricantShiftDetailDialog({
                           <Button
                             variant="default"
                             size="sm"
-                            className="h-7 text-[11px] px-2 gap-1"
+                            className="h-7 text-xs px-2 gap-1"
                             disabled={isMutating || verifyingBatch}
                             onClick={() => onVerifyEntry(entry.id, managerName)}
                           >
@@ -309,7 +309,7 @@ export function LubricantShiftDetailDialog({
                             <Button
                               variant="outline"
                               size="sm"
-                              className="h-7 text-[11px] px-2 gap-1 text-rose-600"
+                              className="h-7 text-xs px-2 gap-1 text-rose-600"
                               disabled={isMutating || verifyingBatch}
                               onClick={() => {
                                 setReturnTarget(entry);
@@ -322,7 +322,7 @@ export function LubricantShiftDetailDialog({
                           )}
                         </div>
                       ) : (
-                        <span className="text-[11px] text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                           {entry.verifiedBy ? `By ${entry.verifiedBy}` : "—"}
                         </span>
                       )}

@@ -158,11 +158,11 @@ export function ControlOrganizationsView() {
       {/* 1. Page Header */}
       <PageHeader
         title="Customer Organizations"
-        description="Multi-tenant customer directory, business provisioning, subscription tiers, and tenant lifecycle."
+        description="Manage customer organizations, account status and plans"
         actions={
           <Button
             size="sm"
-            className="gap-1.5 font-medium shadow-xs"
+            className="gap-1.5 font-medium"
             onClick={() => {
               setFormErrors({});
               setIsCreateOpen(true);
@@ -206,7 +206,7 @@ export function ControlOrganizationsView() {
       </div>
 
       {/* 3. Toolbar & Filters */}
-      <div className="rounded-lg border border-border bg-card p-4 shadow-xs">
+      <div className="rounded-lg border border-border bg-card p-4">
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -269,7 +269,7 @@ export function ControlOrganizationsView() {
       ) : (
         <>
           {/* Desktop Table View */}
-          <div className="hidden md:block rounded-lg border border-border bg-card shadow-xs overflow-hidden">
+          <div className="hidden md:block rounded-lg border border-border bg-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -293,26 +293,26 @@ export function ControlOrganizationsView() {
                     <TableCell className="font-medium text-xs">
                       <div>
                         <p className="font-semibold text-foreground leading-tight">{org.name}</p>
-                        <p className="text-[10px] text-muted-foreground font-mono">
+                        <p className="text-xs text-muted-foreground font-mono">
                           {org.id} • {org.legalName}
                         </p>
                       </div>
                     </TableCell>
                     <TableCell className="text-xs">
                       <p className="font-medium text-foreground">{org.contactPerson}</p>
-                      <p className="text-[10px] text-muted-foreground font-mono">{org.email}</p>
+                      <p className="text-xs text-muted-foreground font-mono">{org.email}</p>
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
                       {org.city}, {org.state}
                     </TableCell>
-                    <TableCell className="text-center font-mono text-xs font-bold text-foreground">
+                    <TableCell className="text-center font-mono text-xs font-semibold text-foreground">
                       {org.stationCount}
                     </TableCell>
                     <TableCell className="text-center font-mono text-xs text-muted-foreground">
                       {org.userCount}
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" size="sm" className="font-mono text-[10px]">
+                      <Badge variant="outline" size="sm" className="font-mono text-xs">
                         {org.subscriptionPlan}
                       </Badge>
                     </TableCell>
@@ -344,14 +344,14 @@ export function ControlOrganizationsView() {
             {organizations.map((org) => (
               <Card
                 key={org.id}
-                className="border-border shadow-xs hover:border-primary/40 transition-colors cursor-pointer"
+                className="border-border hover:border-primary/40 transition-colors cursor-pointer"
                 onClick={() => handleOpenDetails(org)}
               >
                 <CardHeader className="p-4 pb-2">
                   <div className="flex items-start justify-between">
                     <div>
                       <h4 className="text-sm font-semibold text-foreground">{org.name}</h4>
-                      <p className="text-[10px] text-muted-foreground font-mono">{org.legalName}</p>
+                      <p className="text-xs text-muted-foreground font-mono">{org.legalName}</p>
                     </div>
                     <ControlStatusBadge status={org.status} size="sm" />
                   </div>
@@ -363,18 +363,18 @@ export function ControlOrganizationsView() {
                   </div>
                   <div className="flex items-center justify-between text-muted-foreground">
                     <span>Subscription Plan:</span>
-                    <Badge variant="outline" size="sm" className="font-mono text-[10px]">
+                    <Badge variant="outline" size="sm" className="font-mono text-xs">
                       {org.subscriptionPlan}
                     </Badge>
                   </div>
                   <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border/50 text-center font-mono text-xs">
                     <div>
-                      <span className="text-[10px] uppercase text-muted-foreground block">Stations</span>
-                      <span className="font-bold text-foreground">{org.stationCount}</span>
+                      <span className="text-xs uppercase text-muted-foreground block">Stations</span>
+                      <span className="font-semibold text-foreground">{org.stationCount}</span>
                     </div>
                     <div>
-                      <span className="text-[10px] uppercase text-muted-foreground block">Users</span>
-                      <span className="font-bold text-foreground">{org.userCount}</span>
+                      <span className="text-xs uppercase text-muted-foreground block">Users</span>
+                      <span className="font-semibold text-foreground">{org.userCount}</span>
                     </div>
                   </div>
                 </CardContent>
@@ -404,7 +404,7 @@ export function ControlOrganizationsView() {
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className="h-8 text-xs"
                 />
-                {formErrors.name && <p className="text-[10px] text-rose-500">{formErrors.name}</p>}
+                {formErrors.name && <p className="text-xs text-rose-500">{formErrors.name}</p>}
               </div>
 
               <div className="space-y-1">
@@ -427,7 +427,7 @@ export function ControlOrganizationsView() {
                   onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
                   className="h-8 text-xs"
                 />
-                {formErrors.contactPerson && <p className="text-[10px] text-rose-500">{formErrors.contactPerson}</p>}
+                {formErrors.contactPerson && <p className="text-xs text-rose-500">{formErrors.contactPerson}</p>}
               </div>
 
               <div className="space-y-1">
@@ -439,7 +439,7 @@ export function ControlOrganizationsView() {
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   className="h-8 text-xs"
                 />
-                {formErrors.email && <p className="text-[10px] text-rose-500">{formErrors.email}</p>}
+                {formErrors.email && <p className="text-xs text-rose-500">{formErrors.email}</p>}
               </div>
 
               <div className="space-y-1">
@@ -450,7 +450,7 @@ export function ControlOrganizationsView() {
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   className="h-8 text-xs"
                 />
-                {formErrors.phone && <p className="text-[10px] text-rose-500">{formErrors.phone}</p>}
+                {formErrors.phone && <p className="text-xs text-rose-500">{formErrors.phone}</p>}
               </div>
             </div>
 
@@ -473,7 +473,7 @@ export function ControlOrganizationsView() {
                   onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                   className="h-8 text-xs"
                 />
-                {formErrors.city && <p className="text-[10px] text-rose-500">{formErrors.city}</p>}
+                {formErrors.city && <p className="text-xs text-rose-500">{formErrors.city}</p>}
               </div>
 
               <div className="space-y-1">
@@ -484,7 +484,7 @@ export function ControlOrganizationsView() {
                   onChange={(e) => setFormData({ ...formData, state: e.target.value })}
                   className="h-8 text-xs"
                 />
-                {formErrors.state && <p className="text-[10px] text-rose-500">{formErrors.state}</p>}
+                {formErrors.state && <p className="text-xs text-rose-500">{formErrors.state}</p>}
               </div>
 
               <div className="space-y-1">
@@ -543,12 +543,12 @@ export function ControlOrganizationsView() {
             <div className="space-y-6">
               <SheetHeader className="pb-3 border-b border-border">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs bg-muted px-2 py-0.5 rounded font-bold">
+                  <span className="font-mono text-xs bg-muted px-2 py-0.5 rounded font-semibold">
                     {selectedOrg.id}
                   </span>
                   <ControlStatusBadge status={selectedOrg.status} size="sm" />
                 </div>
-                <SheetTitle className="text-lg font-bold text-foreground pt-1">
+                <SheetTitle className="text-lg font-semibold text-foreground pt-1">
                   {selectedOrg.name}
                 </SheetTitle>
                 <SheetDescription className="text-xs font-mono text-muted-foreground">
@@ -560,7 +560,7 @@ export function ControlOrganizationsView() {
               <div className="rounded-lg border border-border p-3 bg-muted/30 flex items-center justify-between">
                 <div>
                   <span className="text-xs text-muted-foreground block">Tenant Status:</span>
-                  <span className="text-sm font-bold text-foreground">{selectedOrg.status}</span>
+                  <span className="text-sm font-semibold text-foreground">{selectedOrg.status}</span>
                 </div>
                 <Button
                   variant={selectedOrg.status === "Active" ? "outline" : "default"}
@@ -575,7 +575,7 @@ export function ControlOrganizationsView() {
 
               {/* Contact Information */}
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h4 className="text-xs font-semibold tracking-normal text-muted-foreground">
                   Primary Contact & Headquarters
                 </h4>
                 <div className="rounded-lg border border-border p-3.5 space-y-2 bg-card text-xs">
@@ -604,13 +604,13 @@ export function ControlOrganizationsView() {
 
               {/* Subscription & Entitlements */}
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h4 className="text-xs font-semibold tracking-normal text-muted-foreground">
                   Subscription & Plan
                 </h4>
                 <div className="rounded-lg border border-border p-3.5 space-y-2 bg-card text-xs">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Plan Tier:</span>
-                    <Badge variant="outline" size="sm" className="font-mono font-bold">
+                    <Badge variant="outline" size="sm" className="font-mono font-semibold">
                       {selectedOrg.subscriptionPlan}
                     </Badge>
                   </div>
@@ -627,24 +627,24 @@ export function ControlOrganizationsView() {
 
               {/* Business Footprint */}
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h4 className="text-xs font-semibold tracking-normal text-muted-foreground">
                   Tenant Scale
                 </h4>
                 <div className="grid grid-cols-2 gap-3 text-center">
                   <div className="rounded-lg border border-border p-3 bg-card font-mono">
-                    <span className="text-[10px] uppercase text-muted-foreground block">Connected Stations</span>
-                    <span className="text-xl font-bold text-foreground">{selectedOrg.stationCount}</span>
+                    <span className="text-xs uppercase text-muted-foreground block">Connected Stations</span>
+                    <span className="text-xl font-semibold text-foreground">{selectedOrg.stationCount}</span>
                   </div>
                   <div className="rounded-lg border border-border p-3 bg-card font-mono">
-                    <span className="text-[10px] uppercase text-muted-foreground block">Platform Users</span>
-                    <span className="text-xl font-bold text-foreground">{selectedOrg.userCount}</span>
+                    <span className="text-xs uppercase text-muted-foreground block">Platform Users</span>
+                    <span className="text-xl font-semibold text-foreground">{selectedOrg.userCount}</span>
                   </div>
                 </div>
               </div>
 
               {/* Quick Navigation to Scoped Resources */}
               <div className="space-y-2 pt-2 border-t border-border">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h4 className="text-xs font-semibold tracking-normal text-muted-foreground">
                   Manage Tenant Resources
                 </h4>
                 <div className="grid grid-cols-2 gap-2">

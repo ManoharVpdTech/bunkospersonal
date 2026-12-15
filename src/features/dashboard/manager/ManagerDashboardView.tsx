@@ -91,8 +91,8 @@ export function ManagerDashboardView() {
     <div className="space-y-6 select-none">
       {/* 1. Header with Active Shift Banner */}
       <DashboardHeader
-        title="Station Manager Operations Terminal"
-        description="Shift coordination, physical dip measurements, meter variance audit, and attendant verification."
+        title="Station overview"
+        description="Review shifts, check fuel levels and follow up on differences in readings"
         stationName={data.stationName}
         lastRefreshedAt={data.lastRefreshedAt}
         isRefreshing={isRefreshing}
@@ -112,17 +112,17 @@ export function ManagerDashboardView() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           {/* Payment Collections Breakdown (Cash, UPI, Card, Other) */}
-          <Card className="border-border bg-card shadow-xs">
+          <Card className="border-border bg-card">
             <CardHeader className="p-4 pb-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <IndianRupee className="h-4 w-4 text-primary" />
                   <div>
                     <CardTitle className="text-sm font-semibold text-foreground">
-                      Payment Collections Breakdown (Cash, UPI, Card &amp; Other)
+                      Payments by method
                     </CardTitle>
                     <CardDescription className="text-xs text-muted-foreground">
-                      Attendant-wise handover channels recorded during shifts.
+                      Review each attendant’s payments for the shift
                     </CardDescription>
                   </div>
                 </div>
@@ -155,14 +155,14 @@ export function ManagerDashboardView() {
                       const Icon = ch.icon;
                       return (
                         <div key={ch.label} className="rounded-lg border border-border bg-muted/20 p-3">
-                          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                          <div className="flex items-center justify-between text-xs text-muted-foreground">
                             <span className="flex items-center gap-1 font-medium">
                               <Icon className={`h-3.5 w-3.5 ${ch.color}`} />
                               {ch.label}
                             </span>
-                            <span className="font-mono text-[10px]">{ch.share}</span>
+                            <span className="font-mono text-xs">{ch.share}</span>
                           </div>
-                          <p className="text-sm font-bold font-mono mt-1 text-foreground">
+                          <p className="text-sm font-semibold font-mono mt-1 text-foreground">
                             {formatCurrency(ch.amount)}
                           </p>
                         </div>
@@ -195,11 +195,11 @@ export function ManagerDashboardView() {
                           <TableCell className="text-xs">
                             <div className="flex items-center gap-1.5">
                               <span className="font-semibold font-mono text-foreground">{pc.shiftCode}</span>
-                              <Badge variant="outline" className="text-[10px]">
+                              <Badge variant="outline" className="text-xs">
                                 {pc.scope}
                               </Badge>
                             </div>
-                            <p className="text-[10px] text-muted-foreground font-mono">{pc.saleDate}</p>
+                            <p className="text-xs text-muted-foreground font-mono">{pc.saleDate}</p>
                           </TableCell>
                           <TableCell className="text-xs font-medium text-foreground">
                             {pc.attendantName}
@@ -216,10 +216,10 @@ export function ManagerDashboardView() {
                           <TableCell className="text-right font-mono text-xs text-muted-foreground">
                             {formatCurrency(pc.otherAmount)}
                           </TableCell>
-                          <TableCell className="text-right font-mono text-xs font-bold">
+                          <TableCell className="text-right font-mono text-xs font-semibold">
                             <div>{formatCurrency(pc.recordedAmount)}</div>
                             {pc.expectedAmount > 0 && Math.abs(pc.variance) > 0.01 && (
-                              <span className={`text-[10px] ${pc.variance < 0 ? "text-rose-600" : "text-amber-600"}`}>
+                              <span className={`text-xs ${pc.variance < 0 ? "text-rose-600" : "text-amber-600"}`}>
                                 Var: {pc.variance >= 0 ? "+" : ""}{formatCurrency(pc.variance)}
                               </span>
                             )}
@@ -232,14 +232,14 @@ export function ManagerDashboardView() {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="h-7 text-[11px] px-2"
+                                className="h-7 text-xs px-2"
                                 disabled={reconcilingShiftId === (pc.id || pc.shiftId)}
                                 onClick={() => handleVerifyPayment(pc.shiftId, pc.id)}
                               >
                                 {reconcilingShiftId === (pc.id || pc.shiftId) ? "Verifying..." : "Verify"}
                               </Button>
                             ) : (
-                              <Button variant="ghost" size="sm" asChild className="h-7 text-[11px] px-2">
+                              <Button variant="ghost" size="sm" asChild className="h-7 text-xs px-2">
                                 <Link href={ROUTES.MANAGER.SALES}>Details</Link>
                               </Button>
                             )}
@@ -264,7 +264,7 @@ export function ManagerDashboardView() {
           />
 
           {/* Attendant Shift Roster Table */}
-          <Card className="border-border bg-card shadow-xs">
+          <Card className="border-border bg-card">
             <CardHeader className="p-4 pb-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -274,10 +274,10 @@ export function ManagerDashboardView() {
                   </CardTitle>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline" size="sm" className="font-mono text-[10px]">
+                  <Badge variant="outline" size="sm" className="font-mono text-xs">
                     {data.attendantRoster.length} Operators Assigned
                   </Badge>
-                  <Button variant="ghost" size="sm" asChild className="h-6 px-1.5 text-[11px] gap-1">
+                  <Button variant="ghost" size="sm" asChild className="h-6 px-1.5 text-xs gap-1">
                     <Link href={ROUTES.MANAGER.ATTENDANTS}>
                       <span>Roster</span>
                       <ChevronRight className="h-3 w-3" />
@@ -307,7 +307,7 @@ export function ManagerDashboardView() {
                       <TableCell className="font-medium text-xs">
                         <div>
                           <p className="font-semibold text-foreground">{op.operatorName}</p>
-                          <p className="text-[10px] text-muted-foreground font-mono">{op.bay}</p>
+                          <p className="text-xs text-muted-foreground font-mono">{op.bay}</p>
                         </div>
                       </TableCell>
                       <TableCell className="text-xs font-mono text-muted-foreground">
@@ -315,26 +315,26 @@ export function ManagerDashboardView() {
                       </TableCell>
                       <TableCell className="text-center">
                         {op.openingSubmitted ? (
-                          <Badge variant="success" size="sm" className="text-[10px]">
+                          <Badge variant="success" size="sm" className="text-xs">
                             <CheckCircle2 className="h-3 w-3 mr-0.5" /> Logged
                           </Badge>
                         ) : (
-                          <Badge variant="warning" size="sm" className="text-[10px]">Pending</Badge>
+                          <Badge variant="warning" size="sm" className="text-xs">Pending</Badge>
                         )}
                       </TableCell>
                       <TableCell className="text-center">
                         {op.closingSubmitted ? (
-                          <Badge variant="success" size="sm" className="text-[10px]">Submitted</Badge>
+                          <Badge variant="success" size="sm" className="text-xs">Submitted</Badge>
                         ) : (
-                          <Badge variant="neutral" size="sm" className="text-[10px]">In Progress</Badge>
+                          <Badge variant="neutral" size="sm" className="text-xs">In Progress</Badge>
                         )}
                       </TableCell>
                       <TableCell className="text-right font-mono text-xs tabular-nums">
-                        <div className="font-bold text-foreground">
+                        <div className="font-semibold text-foreground">
                           {formatCurrency(op.cashCollected)}
                         </div>
                         {(op.cashCollected > 0 || (op.upiAmount ?? 0) > 0 || (op.cardAmount ?? 0) > 0) && (
-                          <div className="text-[10px] text-muted-foreground space-x-1.5">
+                          <div className="text-xs text-muted-foreground space-x-1.5">
                             <span>Cash {formatCurrency(op.cashAmount ?? op.cashCollected)}</span>
                             {(op.upiAmount ?? 0) > 0 && <span>• UPI {formatCurrency(op.upiAmount ?? 0)}</span>}
                             {(op.cardAmount ?? 0) > 0 && <span>• Card {formatCurrency(op.cardAmount ?? 0)}</span>}
@@ -358,8 +358,8 @@ export function ManagerDashboardView() {
           <TankStatusCard tanks={data.tanks} />
 
           <DashboardAlertList
-            title="Shift Operational Alerts"
-            description="Immediate action items for current station shift."
+            title="Shift alerts"
+            description="Items to review during this shift"
             alerts={data.alerts}
           />
         </div>

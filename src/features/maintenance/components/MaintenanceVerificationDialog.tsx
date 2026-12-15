@@ -95,7 +95,7 @@ export function MaintenanceVerificationDialog({
             </div>
             
             <div className="border-t border-border pt-3">
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Completion Notes</span>
+              <span className="text-xs font-semibold text-muted-foreground tracking-normal">Completion Notes</span>
               <p className="mt-1 text-foreground whitespace-pre-wrap">{record.completionNotes || "No notes provided."}</p>
             </div>
           </div>

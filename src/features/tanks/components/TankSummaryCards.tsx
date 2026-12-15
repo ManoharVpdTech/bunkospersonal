@@ -68,7 +68,7 @@ export function TankSummaryCards({
         title="Total Capacity"
         value={formatVolume(summary.totalCapacity)}
         secondaryValue="Nominal Volume"
-        icon={<Droplets className="text-sky-600" />}
+        icon={<Droplets className="text-primary" />}
         footer={
           <span className="text-xs text-muted-foreground">
             Combined safe filling capacity
@@ -79,7 +79,7 @@ export function TankSummaryCards({
         title="Fuel Grades Stored"
         value={summary.fuelTypesConfiguredCount}
         secondaryValue="Distinct Grades"
-        icon={<Layers className="text-purple-600" />}
+        icon={<Layers className="text-primary" />}
         badge={{
           text: "Configured",
           variant: "neutral",

@@ -58,7 +58,7 @@ export function ComplianceSummaryCards({ summary, loading }: ComplianceSummaryCa
       <MetricCard
         title="Pending Renewal"
         value={summary.pendingRenewal}
-        icon={<Clock className="h-4 w-4 text-blue-500" />}
+        icon={<Clock className="h-4 w-4 text-primary" />}
         badge={
           summary.pendingRenewal > 0
             ? { text: "In Progress", variant: "info" }

@@ -16,7 +16,7 @@ export function ReconciliationCategoryBadge({
     return (
       <Badge
         variant="outline"
-        className={`border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300 gap-1 font-medium text-[10px] px-1.5 py-0 ${className}`}
+        className={`border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300 gap-1 font-medium text-xs px-1.5 py-0 ${className}`}
       >
         <Droplets className="h-3 w-3" />
         Lubricants
@@ -26,7 +26,7 @@ export function ReconciliationCategoryBadge({
   return (
     <Badge
       variant="outline"
-      className={`border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300 gap-1 font-medium text-[10px] px-1.5 py-0 ${className}`}
+      className={`border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300 gap-1 font-medium text-xs px-1.5 py-0 ${className}`}
     >
       <Fuel className="h-3 w-3" />
       {category === "Fuel" ? "Fuel" : "Fuel & Shift"}
@@ -54,7 +54,7 @@ export function ShiftStreamPills({
       {fuelRec && (
         <Badge
           variant="outline"
-          className={`gap-1 font-medium text-[10px] px-1.5 py-0 ${STREAM_TONE[fuelRec.status]}`}
+          className={`gap-1 font-medium text-xs px-1.5 py-0 ${STREAM_TONE[fuelRec.status]}`}
         >
           <Fuel className="h-2.5 w-2.5" />
           Fuel: {fuelRec.status === "Under Reconciliation" ? "In Review" : fuelRec.status}
@@ -63,7 +63,7 @@ export function ShiftStreamPills({
       {lubricantsRec && (
         <Badge
           variant="outline"
-          className={`gap-1 font-medium text-[10px] px-1.5 py-0 ${STREAM_TONE[lubricantsRec.status]}`}
+          className={`gap-1 font-medium text-xs px-1.5 py-0 ${STREAM_TONE[lubricantsRec.status]}`}
         >
           <Droplets className="h-2.5 w-2.5" />
           Lubs: {lubricantsRec.status === "Under Reconciliation" ? "In Review" : lubricantsRec.status}

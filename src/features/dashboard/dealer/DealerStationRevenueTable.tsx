@@ -37,12 +37,12 @@ export function DealerStationRevenueTable({
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <Building2 className="h-4 w-4 text-primary" />
-              <CardTitle className="text-base font-semibold text-foreground">
-                Revenue by Station
+              <CardTitle className="text-lg font-semibold text-foreground">
+                Station performance
               </CardTitle>
             </div>
             <CardDescription className="text-xs text-muted-foreground">
-              Station-level financial revenue contributions and volume breakdown.
+              Select a station to focus the overview on its sales
             </CardDescription>
           </div>
 
@@ -50,7 +50,7 @@ export function DealerStationRevenueTable({
             <Button
               variant="outline"
               size="sm"
-              className="h-8 text-xs gap-1 font-mono"
+              className="gap-2"
               onClick={() => setSortAsc(!sortAsc)}
             >
               <ArrowUpDown className="h-3 w-3" />
@@ -68,17 +68,17 @@ export function DealerStationRevenueTable({
         ) : (
           <>
             {/* Desktop Table View */}
-            <div className="hidden md:block rounded-lg border border-border bg-card shadow-xs overflow-hidden">
+            <div className="hidden md:block rounded-lg border border-border bg-card overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-[240px]">Station</TableHead>
-                    <TableHead className="text-right">Gross Revenue</TableHead>
-                    <TableHead className="text-center w-[160px]">Revenue Share</TableHead>
-                    <TableHead className="text-right">Fuel Volume</TableHead>
+                    <TableHead className="text-right">Revenue</TableHead>
+                    <TableHead className="text-center w-[160px]">Share</TableHead>
+                    <TableHead className="text-right">Volume</TableHead>
                     <TableHead className="text-right">Transactions</TableHead>
                     <TableHead className="text-center">Trend</TableHead>
-                    <TableHead className="text-right">Action</TableHead>
+                    <TableHead className="text-right">Details</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -94,32 +94,32 @@ export function DealerStationRevenueTable({
                       >
                         <TableCell className="font-medium text-xs">
                           <div>
-                            <p className="font-semibold text-foreground leading-tight">{stn.name}</p>
-                            <p className="text-[10px] text-muted-foreground font-mono">
+                            <button type="button" aria-pressed={isSelected} className="text-left text-sm font-semibold hover:text-primary">{stn.name}</button>
+                            <p className="text-xs text-muted-foreground font-mono">
                               {stn.code} • {stn.location}
                             </p>
                           </div>
                         </TableCell>
-                        <TableCell className="text-right font-mono text-xs tabular-nums font-bold text-foreground">
+                        <TableCell className="text-right text-sm tabular-nums font-semibold text-foreground">
                           {formatCurrency(stn.revenue)}
                         </TableCell>
                         <TableCell className="text-center">
                           <div className="space-y-1">
-                            <div className="flex justify-between text-[10px] font-mono text-muted-foreground">
+                            <div className="flex justify-between text-xs font-mono text-muted-foreground">
                               <span>{stn.revenueSharePercent.toFixed(1)}%</span>
                             </div>
                             <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
                               <div
-                                className="h-full bg-primary rounded-full transition-all"
+                                className="h-full bg-primary rounded-full transition-colors"
                                 style={{ width: `${Math.min(stn.revenueSharePercent, 100)}%` }}
                               />
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell className="text-right font-mono text-xs tabular-nums text-muted-foreground">
+                        <TableCell className="text-right text-sm tabular-nums text-muted-foreground">
                           {formatVolume(stn.volumeLitres)}
                         </TableCell>
-                        <TableCell className="text-right font-mono text-xs tabular-nums text-muted-foreground">
+                        <TableCell className="text-right text-sm tabular-nums text-muted-foreground">
                           {stn.transactionCount.toLocaleString("en-IN")}
                         </TableCell>
                         <TableCell className="text-center">
@@ -164,17 +164,17 @@ export function DealerStationRevenueTable({
               {sortedRankings.map((stn) => (
                 <div
                   key={stn.id}
-                  className="rounded-lg border border-border p-4 space-y-3 bg-card shadow-xs"
+                  className="rounded-lg border border-border p-4 space-y-3 bg-card"
                   onClick={() => onSelectStation?.(stn.id)}
                 >
-                  <div className="flex items-start justify-between">
+                  <div className="flex flex-wrap gap-2 items-start justify-between">
                     <div>
-                      <h4 className="text-sm font-semibold text-foreground">{stn.name}</h4>
-                      <p className="text-[10px] text-muted-foreground font-mono">
+                      <button type="button" className="text-left text-sm font-semibold text-foreground" aria-pressed={selectedStationId === stn.id}>{stn.name}</button>
+                      <p className="text-xs text-muted-foreground font-mono">
                         {stn.code} • {stn.location}
                       </p>
                     </div>
-                    <span className="font-mono text-sm font-bold text-foreground">
+                    <span className="font-mono text-sm font-semibold text-foreground">
                       {formatCurrency(stn.revenue)}
                     </span>
                   </div>
@@ -186,23 +186,23 @@ export function DealerStationRevenueTable({
                     </div>
                     <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
                       <div
-                        className="h-full bg-primary rounded-full transition-all"
+                        className="h-full bg-primary rounded-full transition-colors"
                         style={{ width: `${Math.min(stn.revenueSharePercent, 100)}%` }}
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border/50 text-center font-mono text-xs">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-border/50 text-center font-mono text-xs">
                     <div>
-                      <span className="text-[10px] uppercase text-muted-foreground block">Volume</span>
+                      <span className="text-xs text-muted-foreground block">Volume</span>
                       <span className="font-semibold">{formatVolume(stn.volumeLitres)}</span>
                     </div>
                     <div>
-                      <span className="text-[10px] uppercase text-muted-foreground block">Sales Tx</span>
+                      <span className="text-xs text-muted-foreground block">Transactions</span>
                       <span className="font-semibold">{stn.transactionCount}</span>
                     </div>
                     <div>
-                      <span className="text-[10px] uppercase text-muted-foreground block">Growth</span>
+                      <span className="text-xs text-muted-foreground block">Trend</span>
                       <span className="font-semibold text-emerald-600">{stn.growthTrend}</span>
                     </div>
                   </div>

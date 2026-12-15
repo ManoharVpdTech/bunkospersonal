@@ -188,7 +188,7 @@ export function AttendantOpeningReadingsView() {
           </Link>
         </Button>
         <div className="flex-1">
-          <h1 className="text-xl font-bold tracking-tight text-foreground">Opening Meter Readings</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">Opening Meter Readings</h1>
           <p className="text-xs text-muted-foreground">{currentShift.name} ({currentShift.shiftCode})</p>
         </div>
       </div>
@@ -249,7 +249,7 @@ export function AttendantOpeningReadingsView() {
           </div>
           <div className="w-16 h-2 bg-muted rounded-full overflow-hidden">
             <div 
-              className="h-full bg-primary transition-all" 
+              className="h-full bg-primary transition-colors"
               style={{ width: `${totalNozzles > 0 ? (filledNozzles / totalNozzles) * 100 : 0}%` }} 
             />
           </div>
@@ -274,8 +274,8 @@ export function AttendantOpeningReadingsView() {
                     <div className="flex justify-between items-start mb-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-bold">Nozzle {nozzle.nozzleNumber}</span>
-                          <Badge variant="outline" className="text-[10px] uppercase">{nozzle.fuelType.name}</Badge>
+                          <span className="font-semibold">Nozzle {nozzle.nozzleNumber}</span>
+                          <Badge variant="outline" className="text-xs uppercase">{nozzle.fuelType.name}</Badge>
                         </div>
                         {existingRecord && (
                           <div className="mt-1">
@@ -320,12 +320,12 @@ export function AttendantOpeningReadingsView() {
             <Lock className="h-4 w-4 text-muted-foreground shrink-0" />
             <span>Opening readings for shift <strong>{currentShift.shiftCode}</strong> are verified and archived.</span>
           </div>
-          <Badge variant="outline" size="sm" className="font-mono text-[10px]">
+          <Badge variant="outline" size="sm" className="font-mono text-xs">
             ARCHIVED
           </Badge>
         </div>
       ) : !isReadOnly ? (
-        <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-md border-t shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10 flex gap-3 sm:relative sm:bg-transparent sm:border-0 sm:shadow-none sm:p-0">
+        <div className="fixed bottom-0 left-0 right-0 p-4 bg-card border-t shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10 flex gap-3 sm:relative sm:bg-transparent sm:border-0 sm:shadow-none sm:p-0">
           <Button 
             variant="outline" 
             className="flex-1"

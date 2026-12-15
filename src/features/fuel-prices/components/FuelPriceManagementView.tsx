@@ -87,7 +87,7 @@ export function FuelPriceManagementView() {
   return (
     <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full">
       <PageHeader
-        title="Daily Fuel Price Updates"
+        title="Fuel prices"
         description={`Manage active retail selling prices and view rate revision history for ${stationName}.`}
         actions={
           <div className="flex items-center gap-2">
@@ -141,7 +141,7 @@ export function FuelPriceManagementView() {
       {/* Active Fuel Rate Cards */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">
+          <h2 className="text-sm font-semibold text-foreground tracking-normal">
             Current Effective Forecourt Rates
           </h2>
           <span className="text-xs text-muted-foreground">
@@ -162,7 +162,7 @@ export function FuelPriceManagementView() {
               return (
                 <Card
                   key={p.id}
-                  className="border-border bg-card shadow-xs flex flex-col justify-between"
+                  className="border-border bg-card flex flex-col justify-between"
                 >
                   <CardHeader className="p-4 pb-2">
                     <div className="flex items-start justify-between gap-2">
@@ -170,7 +170,7 @@ export function FuelPriceManagementView() {
                         <Badge variant="secondary" size="sm">
                           {p.fuelType.code}
                         </Badge>
-                        <CardTitle className="text-base font-bold mt-2">
+                        <CardTitle className="text-base font-semibold mt-2">
                           {p.fuelType.name}
                         </CardTitle>
                       </div>
@@ -209,7 +209,7 @@ export function FuelPriceManagementView() {
                   <CardContent className="p-4 pt-2 space-y-3">
                     <div>
                       <div className="flex items-baseline gap-1">
-                        <span className="text-3xl font-bold font-mono tracking-tight text-foreground tabular-nums">
+                        <span className="text-3xl font-semibold font-mono tracking-tight text-foreground tabular-nums">
                           {formatCurrency(p.currentPrice)}
                         </span>
                         <span className="text-xs text-muted-foreground font-mono">
@@ -222,7 +222,7 @@ export function FuelPriceManagementView() {
                       </p>
                     </div>
 
-                    <div className="pt-2 border-t border-border/60 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                    <div className="pt-2 border-t border-border/60 flex items-center justify-between gap-2 text-xs text-muted-foreground">
                       <span className="inline-flex items-center gap-1 truncate">
                         <Clock className="h-3 w-3 shrink-0" />
                         Effective{" "}
@@ -247,7 +247,7 @@ export function FuelPriceManagementView() {
       </div>
 
       {/* Price Revision Audit History */}
-      <Card className="border-border bg-card shadow-xs">
+      <Card className="border-border bg-card">
         <CardHeader className="p-4 pb-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -285,7 +285,7 @@ export function FuelPriceManagementView() {
             <EmptyState
               icon={IndianRupee}
               title="No price revisions logged"
-              description="Publish a daily price update to begin tracking rate revisions for this station."
+              description="Publish the first fuel price for this station to start its price history."
             />
           ) : (
             <FuelPriceHistoryTable revisions={revisions} />

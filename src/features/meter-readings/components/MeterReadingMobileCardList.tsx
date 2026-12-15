@@ -115,7 +115,7 @@ export function MeterReadingMobileCardList({
                       <h4 className="font-semibold text-sm text-foreground">
                         {shift?.shiftCode || group.shiftId}
                       </h4>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         {station?.name || group.stationId} • {group.nozzles.length} Nozzles
                       </p>
                     </div>
@@ -127,7 +127,7 @@ export function MeterReadingMobileCardList({
                   <span className="text-muted-foreground">
                     Net Sold{group.totalPumpTesting > 0 ? ` (Test -${formatReadingValue(group.totalPumpTesting)} L)` : ""}
                   </span>
-                  <span className="font-mono font-bold text-sm">
+                  <span className="font-mono font-semibold text-sm">
                     {group.pairedCount > 0 ? `${formatReadingValue(group.totalActualSales)} L` : "Pending"}
                   </span>
                 </div>
@@ -147,17 +147,17 @@ export function MeterReadingMobileCardList({
                             <span className="font-semibold">
                               {info.dispenserName} • Nozzle {info.nozzleNumber}
                             </span>
-                            <Badge variant="outline" className="text-[10px] font-mono">
+                            <Badge variant="outline" className="text-xs font-mono">
                               {info.fuelCode}
                             </Badge>
                           </div>
-                          <div className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
+                          <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
                             <span>Open: {pair.opening ? formatReadingValue(pair.opening.readingValue) : "—"}</span>
                             <span>Close: {pair.closing ? formatReadingValue(pair.closing.readingValue) : "Pending"}</span>
                             {pair.pumpTestingLitres > 0 && (
                               <span className="text-amber-700 dark:text-amber-400">Test: -{formatReadingValue(pair.pumpTestingLitres)}</span>
                             )}
-                            <span className="font-bold text-foreground">
+                            <span className="font-semibold text-foreground">
                               {pair.actualSalesLitres !== null ? `${formatReadingValue(pair.actualSalesLitres)} L` : "—"}
                             </span>
                           </div>
@@ -167,7 +167,7 @@ export function MeterReadingMobileCardList({
                   </div>
                 )}
 
-                <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1 border-t">
+                <div className="flex items-center justify-between text-xs text-muted-foreground pt-1 border-t">
                   <span className="truncate">{recorders.join(", ")}</span>
                   <span>{formatTimestamp(group.latestRecordedAt)}</span>
                 </div>
@@ -221,7 +221,7 @@ export function MeterReadingMobileCardList({
         return (
           <Card
             key={reading.id}
-            className="overflow-hidden border shadow-sm transition-all hover:border-primary/50"
+            className="overflow-hidden border shadow-sm transition-colors hover:border-primary/50"
             onClick={() => onViewDetails(reading)}
           >
             <CardContent className="p-4 space-y-3">
@@ -236,11 +236,11 @@ export function MeterReadingMobileCardList({
                       {nozzleInfo.dispenserName} • Nozzle {nozzleInfo.nozzleNumber}
                     </h4>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium font-mono text-muted-foreground">
+                      <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-medium font-mono text-muted-foreground">
                         {nozzleInfo.fuelType}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold tracking-normal ${
                           isOpening
                             ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
                             : "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400"
@@ -260,10 +260,10 @@ export function MeterReadingMobileCardList({
                   Recorded Reading
                 </span>
                 <div className="text-right">
-                  <div className="font-mono font-bold text-lg text-foreground tracking-tight">
+                  <div className="font-mono font-semibold text-lg text-foreground tracking-tight">
                     {formatReadingValue(reading.readingValue)}
                   </div>
-                  <div className="text-[10px] text-muted-foreground">Units / Litres</div>
+                  <div className="text-xs text-muted-foreground">Units / Litres</div>
                 </div>
               </div>
 
@@ -272,7 +272,7 @@ export function MeterReadingMobileCardList({
                 <div className="flex items-start gap-2 rounded-md bg-destructive/10 p-2.5 text-xs text-destructive">
                   <AlertCircle className="h-4 w-4 shrink-0" />
                   <div className="space-y-0.5">
-                    <p className="font-semibold text-[11px]">Returned for Revision:</p>
+                    <p className="font-semibold text-xs">Returned for Revision:</p>
                     <p className="text-destructive/90">{reading.returnReason}</p>
                   </div>
                 </div>
@@ -285,7 +285,7 @@ export function MeterReadingMobileCardList({
                   <span className="truncate">{station?.name || reading.stationId}</span>
                 </div>
                 <div className="flex items-center gap-1.5 truncate">
-                  <span className="font-mono text-[11px] font-semibold text-primary">
+                  <span className="font-mono text-xs font-semibold text-primary">
                     {shift?.shiftCode || reading.shiftId}
                   </span>
                   {shift?.name && <span className="truncate">({shift.name})</span>}

@@ -286,7 +286,7 @@ export function InventoryMovementTable({
                             <Fuel className="h-3.5 w-3.5 text-primary" />
                             {tank?.tankNumber || mov.tankId}
                           </span>
-                          <span className="text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
+                          <span className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
                             <Building2 className="h-3 w-3" />
                             {station?.name || mov.stationId}
                           </span>
@@ -301,7 +301,7 @@ export function InventoryMovementTable({
 
                       <TableCell>{getMovementBadge(mov.movementType)}</TableCell>
 
-                      <TableCell className="text-right font-mono font-bold text-xs">
+                      <TableCell className="text-right font-mono font-semibold text-xs">
                         <span
                           className={
                             mov.quantity > 0
@@ -322,7 +322,7 @@ export function InventoryMovementTable({
                             {mov.reason || "Physical stock movement"}
                           </span>
                           {mov.referenceId && (
-                            <span className="text-[11px] text-muted-foreground font-mono mt-0.5">
+                            <span className="text-xs text-muted-foreground font-mono mt-0.5">
                               Ref: {mov.referenceId}
                             </span>
                           )}
@@ -336,7 +336,7 @@ export function InventoryMovementTable({
                       <TableCell>
                         <Badge
                           variant="outline"
-                          className="text-[10px] uppercase font-mono px-1.5 py-0"
+                          className="text-xs uppercase font-mono px-1.5 py-0"
                         >
                           {mov.status}
                         </Badge>

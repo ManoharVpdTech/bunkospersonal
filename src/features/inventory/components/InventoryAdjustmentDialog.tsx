@@ -180,7 +180,7 @@ function InnerAdjustmentForm({
         <div className="p-3 bg-muted/40 rounded-lg border border-border/60 grid grid-cols-3 gap-2 text-xs">
           <div>
             <span className="text-muted-foreground">Current Stock:</span>
-            <p className="font-mono font-bold text-foreground">
+            <p className="font-mono font-semibold text-foreground">
               {currentInventory.closingStock.toLocaleString()} L
             </p>
           </div>
@@ -214,7 +214,7 @@ function InnerAdjustmentForm({
           className="h-9 font-mono text-sm"
           required
         />
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           Enter positive number for gain (e.g. thermal expansion) or negative for loss (e.g. density/calibration test).
         </span>
       </div>
@@ -225,11 +225,11 @@ function InnerAdjustmentForm({
           <span className="text-muted-foreground">Calculated Stock Preview:</span>
           <div className="flex items-center gap-1.5">
             <span>{currentClosing.toLocaleString()} L</span>
-            <span className={parsedQty > 0 ? "text-emerald-500 font-bold" : "text-rose-500 font-bold"}>
+            <span className={parsedQty > 0 ? "text-emerald-500 font-semibold" : "text-rose-500 font-semibold"}>
               {parsedQty > 0 ? `+${parsedQty}` : parsedQty} L
             </span>
             <span>=</span>
-            <span className="font-bold text-foreground">{previewClosing.toLocaleString()} L</span>
+            <span className="font-semibold text-foreground">{previewClosing.toLocaleString()} L</span>
           </div>
         </div>
       )}
@@ -272,7 +272,7 @@ function InnerAdjustmentForm({
         />
       </div>
 
-      <div className="flex items-start gap-1.5 p-2 bg-muted/30 rounded text-[11px] text-muted-foreground">
+      <div className="flex items-start gap-1.5 p-2 bg-muted/30 rounded text-xs text-muted-foreground">
         <Info className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
         <span>
           Adjustments are recorded as Pending and will be applied to the closing stock position upon Dealer/Manager review.

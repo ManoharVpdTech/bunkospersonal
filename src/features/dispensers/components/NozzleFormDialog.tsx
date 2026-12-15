@@ -137,7 +137,7 @@ function NozzleFormFields({
             className="h-9 text-sm font-mono uppercase"
           />
           {errors.nozzleNumber && (
-            <p className="text-[11px] text-destructive">{errors.nozzleNumber}</p>
+            <p className="text-xs text-destructive">{errors.nozzleNumber}</p>
           )}
         </div>
 
@@ -179,7 +179,7 @@ function NozzleFormFields({
             </SelectContent>
           </Select>
           {errors.fuelTypeId && (
-            <p className="text-[11px] text-destructive">{errors.fuelTypeId}</p>
+            <p className="text-xs text-destructive">{errors.fuelTypeId}</p>
           )}
         </div>
 
@@ -209,7 +209,7 @@ function NozzleFormFields({
               ))}
             </SelectContent>
           </Select>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {matchingTanks.length === 0
               ? "No tanks found for this fuel grade at this station yet."
               : "Verified sales from this nozzle will auto-deduct from the selected tank."}

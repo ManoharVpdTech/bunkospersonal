@@ -98,7 +98,7 @@ function InnerReviewContent({
               {station?.name || record.stationId}
             </span>
           </div>
-          <span className="font-mono font-bold text-primary">
+          <span className="font-mono font-semibold text-primary">
             {shift?.shiftCode || record.shiftId}
           </span>
         </div>
@@ -116,7 +116,7 @@ function InnerReviewContent({
 
         <div className="rounded bg-background p-2.5 flex items-center justify-between border">
           <span className="text-muted-foreground font-medium">Total Shift Dispensed Volume</span>
-          <span className="font-mono font-bold text-base text-foreground">
+          <span className="font-mono font-semibold text-base text-foreground">
             {totalShiftVolume.toLocaleString("en-IN", {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,
@@ -128,7 +128,7 @@ function InnerReviewContent({
 
       {/* Nozzle-by-Nozzle Breakdown List */}
       <div className="space-y-2 max-h-[30vh] overflow-y-auto pr-1">
-        <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+        <div className="text-xs font-semibold text-muted-foreground tracking-normal">
           Shift Nozzle Records ({recordsForShift.length})
         </div>
         {recordsForShift.map((r) => (
@@ -142,12 +142,12 @@ function InnerReviewContent({
                 <span className="font-semibold text-foreground">
                   Dispenser {r.dispenserId} • Nozzle {r.nozzleId}
                 </span>
-                <span className="ml-2 rounded bg-muted px-1.5 py-0.2 font-mono text-[10px] text-muted-foreground">
+                <span className="ml-2 rounded bg-muted px-1.5 py-0.2 font-mono text-xs text-muted-foreground">
                   {r.fuelType.name}
                 </span>
               </div>
             </div>
-            <div className="font-mono font-bold text-foreground">
+            <div className="font-mono font-semibold text-foreground">
               {r.dispensedQuantity !== undefined
                 ? `${r.dispensedQuantity.toLocaleString("en-IN", { minimumFractionDigits: 2 })} ${r.unit}`
                 : "—"}
@@ -223,7 +223,7 @@ export function FuelDispensingReviewDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-base font-bold">
+          <DialogTitle className="flex items-center gap-2 text-base font-semibold">
             <Droplets className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
             Review Shift Fuel Dispensing
           </DialogTitle>

@@ -302,7 +302,7 @@ export function AttendantSalesView() {
           </Link>
         </Button>
         <div className="flex-1">
-          <h1 className="text-xl font-bold tracking-tight">Sales & Payment</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Sales & Payment</h1>
           <p className="text-xs text-muted-foreground">
             {currentShift.name} ({currentShift.shiftCode}) • {currentShift.shiftDate}
           </p>
@@ -371,16 +371,16 @@ export function AttendantSalesView() {
                   <div className="grid grid-cols-3 gap-2 text-xs">
                     <div>
                       <p className="text-muted-foreground">Expected</p>
-                      <p className="font-mono font-bold">{formatCurrency(item.rec.expectedAmount)}</p>
+                      <p className="font-mono font-semibold">{formatCurrency(item.rec.expectedAmount)}</p>
                     </div>
                     <div>
                       <p className="text-muted-foreground">Collected</p>
-                      <p className="font-mono font-bold">{formatCurrency(item.rec.recordedAmount)}</p>
+                      <p className="font-mono font-semibold">{formatCurrency(item.rec.recordedAmount)}</p>
                     </div>
                     <div>
                       <p className="text-muted-foreground">Variance</p>
                       <p
-                        className={`font-mono font-bold ${
+                        className={`font-mono font-semibold ${
                           Math.abs(item.rec.variance) > 0.01
                             ? item.rec.variance < 0
                               ? "text-rose-600"
@@ -412,11 +412,11 @@ export function AttendantSalesView() {
                     <Icon className={`h-3.5 w-3.5 ${methodDef?.color || ""}`} />
                     {methodDef?.label || item.method}
                   </span>
-                  <span className="font-mono font-bold">{formatCurrency(item.amount)}</span>
+                  <span className="font-mono font-semibold">{formatCurrency(item.amount)}</span>
                   {item.notes && (
                     <div className="mt-1 text-xs">
                       <span className="font-medium">Notes:</span>
-                      <span className="font-mono text-[10px]">{item.notes}</span>
+                      <span className="font-mono text-xs">{item.notes}</span>
                     </div>
                   )}
                 </div>
@@ -546,7 +546,7 @@ export function AttendantSalesView() {
               <div className="rounded-md bg-muted/40 p-3 space-y-2 border text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Fuel Collection Recorded:</span>
-                  <span className="font-mono font-bold text-foreground">{formatCurrency(totalRecorded)}</span>
+                  <span className="font-mono font-semibold text-foreground">{formatCurrency(totalRecorded)}</span>
                 </div>
                 {lubCollectedSeparate > 0 && (
                   <div className="flex items-center justify-between text-muted-foreground">
@@ -581,7 +581,7 @@ export function AttendantSalesView() {
                     <div className="flex items-center justify-between pt-1 border-t font-semibold">
                       <span>Variance:</span>
                       <span
-                        className={`font-mono font-bold ${
+                        className={`font-mono font-semibold ${
                           Math.abs(variance) > 0.01
                             ? variance < 0
                               ? "text-rose-600 dark:text-rose-400"
@@ -620,7 +620,7 @@ export function AttendantSalesView() {
 
       {/* Actions Fixed Bottom */}
       {!isReadOnly && (
-        <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/95 backdrop-blur-md border-t shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10 flex flex-col gap-2 sm:relative sm:bg-transparent sm:border-0 sm:shadow-none sm:p-0">
+        <div className="fixed bottom-0 left-0 right-0 p-4 bg-card border-t shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10 flex flex-col gap-2 sm:relative sm:bg-transparent sm:border-0 sm:shadow-none sm:p-0">
           <div className="flex gap-3">
             <Button
               variant="outline"

@@ -15,7 +15,7 @@ export default function ManagerMaintenancePage() {
       <AuthGuard requiredRole="STATION_MANAGER">
         <ManagerTabbedWorkspace
           title="Equipment & Compliance"
-          description="Pump maintenance tickets, dispenser/nozzle configuration, and station statutory compliance."
+          description="Track repairs, check nozzles and review safety documents"
           basePath="/manager/maintenance"
           defaultTab="maintenance"
           tabs={[

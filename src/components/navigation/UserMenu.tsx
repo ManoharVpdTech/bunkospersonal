@@ -75,14 +75,14 @@ export function UserMenu({ className }: { className?: string }) {
           )}
           aria-label={`User Account Menu for ${user.fullName} (${roleInfo.label})`}
         >
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-xs shadow-2xs">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground font-semibold text-xs shadow-2xs">
             {user.fullName.charAt(0) || "U"}
           </div>
           <div className="hidden md:flex flex-col text-left max-w-[130px]">
             <span className="text-xs font-semibold text-foreground leading-tight truncate">
               {user.fullName}
             </span>
-            <span className="text-[10px] text-muted-foreground truncate">
+            <span className="text-xs text-muted-foreground truncate">
               {roleInfo.label}
             </span>
           </div>
@@ -93,7 +93,7 @@ export function UserMenu({ className }: { className?: string }) {
         <DropdownMenuLabel className="font-normal p-3 bg-muted/20">
           <div className="flex flex-col space-y-1.5">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-bold text-foreground leading-none truncate">
+              <p className="text-xs font-semibold text-foreground leading-none truncate">
                 {user.fullName}
               </p>
               <Badge
@@ -104,17 +104,17 @@ export function UserMenu({ className }: { className?: string }) {
               </Badge>
             </div>
 
-            <p className="text-[11px] text-muted-foreground leading-none truncate">
+            <p className="text-xs text-muted-foreground leading-none truncate">
               {user.email || "No email registered"}
             </p>
 
             <div className="pt-1 flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0" />
-              <span className="text-[11px] font-medium text-foreground">
+              <span className="text-xs font-medium text-foreground">
                 {roleInfo.label}
               </span>
             </div>
-            <p className="text-[10px] text-muted-foreground leading-tight pt-0.5">
+            <p className="text-xs text-muted-foreground leading-tight pt-0.5">
               Focus: {roleInfo.focus}
             </p>
           </div>
@@ -139,10 +139,10 @@ export function UserMenu({ className }: { className?: string }) {
                   className="flex items-center justify-between cursor-pointer text-xs py-2"
                 >
                   <div className="flex flex-col">
-                    <span className={cn("font-medium", isCurrent && "font-bold text-primary")}>
+                    <span className={cn("font-medium", isCurrent && "font-semibold text-primary")}>
                       {rMeta.label}
                     </span>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {rMeta.plane} Plane
                     </span>
                   </div>

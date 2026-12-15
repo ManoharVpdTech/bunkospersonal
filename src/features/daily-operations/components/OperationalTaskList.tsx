@@ -32,7 +32,7 @@ export function OperationalTaskList({ tasks }: OperationalTaskListProps) {
       <CardHeader>
         <CardTitle className="text-lg flex items-center justify-between">
           <span>Requires Attention</span>
-          <span className="bg-primary text-primary-foreground text-xs px-2 py-0.5 rounded-full font-bold">
+          <span className="bg-primary text-primary-foreground text-xs px-2 py-0.5 rounded-full font-semibold">
             {tasks.length}
           </span>
         </CardTitle>
@@ -49,7 +49,7 @@ export function OperationalTaskList({ tasks }: OperationalTaskListProps) {
               <div className="flex-1 min-w-0">
                 <div className="flex justify-between items-start mb-1">
                   <h4 className="text-sm font-semibold text-foreground truncate pr-2">{task.title}</h4>
-                  <span className="text-[10px] text-muted-foreground whitespace-nowrap">
+                  <span className="text-xs text-muted-foreground whitespace-nowrap">
                     {format(new Date(task.createdAt), "HH:mm")}
                   </span>
                 </div>
@@ -57,7 +57,7 @@ export function OperationalTaskList({ tasks }: OperationalTaskListProps) {
                   {task.description}
                 </p>
                 <div className="flex items-center justify-between mt-auto">
-                  <span className="text-[10px] font-mono bg-muted px-1.5 py-0.5 rounded text-muted-foreground">
+                  <span className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded text-muted-foreground">
                     {task.category}
                   </span>
                   <Button asChild variant="ghost" size="sm" className="h-7 text-xs -mr-2">

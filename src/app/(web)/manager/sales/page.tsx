@@ -16,7 +16,7 @@ function ManagerSalesContent() {
   return (
     <ManagerTabbedWorkspace
       title="Sales & Shift Reconciliation"
-      description="Payment collections, cash/UPI/card matching, shift-wise meter comparisons, and discrepancy review."
+      description="Reconcile each shift by matching sales with cash, UPI and card payments"
       basePath="/manager/sales"
       defaultTab="collections"
       tabs={[

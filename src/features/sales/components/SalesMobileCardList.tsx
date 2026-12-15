@@ -81,7 +81,7 @@ export function SalesMobileCardList({
         return (
           <Card
             key={group.shiftId}
-            className="overflow-hidden border shadow-sm transition-all hover:border-primary/50"
+            className="overflow-hidden border shadow-sm transition-colors hover:border-primary/50"
             onClick={() => onViewDetails(group)}
           >
             <CardContent className="p-4 space-y-3">
@@ -98,7 +98,7 @@ export function SalesMobileCardList({
                       </h4>
                     </div>
                     <ShiftStreamPills fuelRec={group.fuelRec} lubricantsRec={group.lubricantsRec} />
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {station?.name || group.stationId}
                     </p>
                   </div>
@@ -110,20 +110,20 @@ export function SalesMobileCardList({
               <div className="rounded-lg bg-muted/40 p-3 space-y-2 border border-border/50">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">Expected Sales:</span>
-                  <span className="font-mono font-bold text-foreground">
+                  <span className="font-mono font-semibold text-foreground">
                     {formatCurrency(group.expectedAmount)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">Recorded Collections:</span>
-                  <span className="font-mono font-bold text-foreground">
+                  <span className="font-mono font-semibold text-foreground">
                     {formatCurrency(group.recordedAmount)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs pt-1.5 border-t border-border/50">
                   <span className="font-semibold text-foreground">Variance:</span>
                   <span
-                    className={`font-mono font-bold px-2 py-0.5 rounded-full text-xs ${
+                    className={`font-mono font-semibold px-2 py-0.5 rounded-full text-xs ${
                       hasVariance
                         ? isShortage
                           ? "bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20"
@@ -141,7 +141,7 @@ export function SalesMobileCardList({
                 <div className="flex items-start gap-2 rounded-md bg-destructive/10 p-2.5 text-xs text-destructive">
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
-                    <p className="font-semibold text-[11px]">Returned for Correction:</p>
+                    <p className="font-semibold text-xs">Returned for Correction:</p>
                     <p className="text-destructive/90">{returnReasons.join(" | ")}</p>
                   </div>
                 </div>

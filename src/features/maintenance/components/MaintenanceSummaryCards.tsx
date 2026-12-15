@@ -39,12 +39,12 @@ export function MaintenanceSummaryCards({ summary, loading }: MaintenanceSummary
       <MetricCard
         title="In Progress"
         value={summary.inProgress}
-        icon={<Wrench className="h-4 w-4 text-blue-500" />}
+        icon={<Wrench className="h-4 w-4 text-primary" />}
       />
       <MetricCard
         title="Pending Verification"
         value={summary.pendingVerification}
-        icon={<CheckCircle2 className="h-4 w-4 text-indigo-500" />}
+        icon={<CheckCircle2 className="h-4 w-4 text-primary" />}
         badge={
           summary.pendingVerification > 0
             ? { text: "Action Needed", variant: "info" }

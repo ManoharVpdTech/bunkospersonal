@@ -194,7 +194,7 @@ export function UserTable({
                           {user.name}
                         </span>
                         {isSelf && (
-                          <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-primary/15 text-primary border border-primary/30">
+                          <span className="text-xs font-semibold px-1.5 py-0.2 rounded-full bg-primary/15 text-primary border border-primary/30">
                             You
                           </span>
                         )}

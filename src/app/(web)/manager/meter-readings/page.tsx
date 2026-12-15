@@ -14,7 +14,7 @@ export default function ManagerMeterReadingsPage() {
       <AuthGuard requiredRole="STATION_MANAGER">
         <ManagerTabbedWorkspace
           title="Meter Readings & Fuel Dispensing"
-          description="Verify shift opening/closing nozzle meters alongside live fuel dispensing records."
+          description="Compare opening and closing meter readings with fuel dispensed during the shift"
           basePath="/manager/meter-readings"
           defaultTab="meters"
           tabs={[

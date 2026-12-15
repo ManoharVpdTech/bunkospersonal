@@ -55,7 +55,7 @@ export function DailyWorkSummaryCards({
       {/* Header + Selected-Date Filter */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-card border border-border rounded-lg px-4 py-2.5">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="text-xs font-semibold tracking-normal text-muted-foreground">
             Operational &amp; Financial Summary
           </span>
           <Badge variant="outline" size="sm" className="font-mono">
@@ -116,7 +116,7 @@ export function DailyWorkSummaryCards({
           title="Lubricant Sales"
           value={formatCurrency(financialSummary.totalLubricantRevenue)}
           secondaryValue={`${lubricantQty.toLocaleString("en-IN")} units sold`}
-          icon={<Package className="text-sky-600" />}
+          icon={<Package className="text-primary" />}
           badge={{ text: "Lubes & DEF", variant: "neutral" }}
         />
 

@@ -190,7 +190,7 @@ export function SalesManagementView({ forcedRole }: SalesManagementViewProps) {
             <EmptyState
               icon={SearchX}
               title="No reconciliation records match filters"
-              description="Try adjusting or clearing your search queries and filter options."
+              description="Try a different search or clear the filters."
               actionLabel="Clear All Filters"
               onAction={() => {
                 setSearchQuery("");

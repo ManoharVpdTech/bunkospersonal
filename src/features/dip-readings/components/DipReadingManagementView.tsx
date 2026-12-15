@@ -101,8 +101,8 @@ export function DipReadingManagementView() {
   return (
     <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full">
       <PageHeader
-        title="Daily Dip Meter Readings"
-        description={`Physical dip rod measurements, water-finder checks, and tank stock reconciliation for ${stationName}.`}
+        title="Tank dip readings"
+        description={`Use a dip rod to measure the fuel level, check for water and compare with recorded stock at ${stationName}.`}
         actions={
           <div className="flex items-center gap-2">
             <Button
@@ -151,7 +151,7 @@ export function DipReadingManagementView() {
       <DipReadingSummaryCards summary={summary} loading={loading} />
 
       {/* Today's Station Tanks Quick Dip Status */}
-      <Card className="border-border bg-card shadow-xs">
+      <Card className="border-border bg-card">
         <CardHeader className="p-4 pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -195,14 +195,14 @@ export function DipReadingManagementView() {
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-xs font-bold text-foreground">
+                          <span className="font-mono text-xs font-semibold text-foreground">
                             {tank.tankNumber}
                           </span>
                           <Badge variant="secondary" size="sm">
                             {tank.fuelType.code}
                           </Badge>
                         </div>
-                        <p className="text-[11px] text-muted-foreground truncate mt-0.5">
+                        <p className="text-xs text-muted-foreground truncate mt-0.5">
                           {tank.name}
                         </p>
                       </div>
@@ -215,7 +215,7 @@ export function DipReadingManagementView() {
                     </div>
 
                     {todayDip ? (
-                      <div className="text-[11px] font-mono space-y-0.5 bg-background/60 rounded p-2 border border-border/50">
+                      <div className="text-xs font-mono space-y-0.5 bg-background/60 rounded p-2 border border-border/50">
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">Dip:</span>
                           <span className="font-semibold">
@@ -232,7 +232,7 @@ export function DipReadingManagementView() {
                         </div>
                       </div>
                     ) : (
-                      <div className="text-[11px] text-muted-foreground bg-background/40 rounded p-2 border border-dashed border-border">
+                      <div className="text-xs text-muted-foreground bg-background/40 rounded p-2 border border-dashed border-border">
                         System Stock:{" "}
                         <span className="font-mono font-semibold text-foreground">
                           {(inv?.closingStock ?? 0).toLocaleString("en-IN")} L
@@ -373,7 +373,7 @@ export function DipReadingManagementView() {
         <EmptyState
           icon={SearchX}
           title="No dip readings found"
-          description="No dip meter readings match the current filters. Log a new daily dip reading to get started."
+          description="Change the filters or record a dip reading for this tank."
         />
       ) : (
         <DipReadingTable

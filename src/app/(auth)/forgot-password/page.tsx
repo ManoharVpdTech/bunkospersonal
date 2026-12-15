@@ -47,10 +47,10 @@ export default function ForgotPasswordPage() {
             <Fuel className="h-6 w-6" />
           </div>
           <div className="space-y-0.5">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              Bunk<span className="text-primary font-black">OS</span>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+              Bunk<span className="text-primary font-semibold">OS</span>
             </h1>
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+            <p className="text-xs font-medium text-muted-foreground tracking-normal">
               Password Recovery
             </p>
           </div>
@@ -58,7 +58,7 @@ export default function ForgotPasswordPage() {
 
         <Card className="border-border shadow-md">
           <CardHeader className="space-y-1 pb-4">
-            <CardTitle className="text-lg font-bold text-foreground">
+            <CardTitle className="text-lg font-semibold text-foreground">
               Account Recovery
             </CardTitle>
             <CardDescription className="text-xs">
@@ -140,7 +140,7 @@ export default function ForgotPasswordPage() {
           </CardContent>
         </Card>
 
-        <p className="text-center text-[11px] text-muted-foreground">
+        <p className="text-center text-xs text-muted-foreground">
           BunkOS Security • Encrypted Recovery Link Validation
         </p>
       </div>

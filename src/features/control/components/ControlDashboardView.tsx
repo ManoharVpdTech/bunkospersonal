@@ -44,7 +44,7 @@ export function ControlDashboardView() {
       {/* 1. Header with Platform Badge */}
       <DashboardHeader
         title="Platform Overview"
-        description="Global multi-tenant governance, customer organizations, station connectivity, and SaaS subscriptions."
+        description="Review organizations, connected stations, subscriptions and support requests"
         lastRefreshedAt={data.lastRefreshedAt}
         isRefreshing={isRefreshing}
         onRefresh={refresh}
@@ -60,13 +60,13 @@ export function ControlDashboardView() {
 
       {/* 2. Top-Level Platform KPIs (6 Columns) */}
       <div className="space-y-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <h2 className="text-xs font-semibold tracking-normal text-muted-foreground">
           Platform Scale & Connectivity
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
           {/* Organizations */}
           <MetricCard
-            title="Total Tenants"
+            title="Organizations"
             value={metrics.totalOrganizations}
             secondaryValue={`${metrics.activeOrganizations} Active`}
             badge={{ text: "Multi-Tenant", variant: "info" }}
@@ -75,7 +75,7 @@ export function ControlDashboardView() {
 
           {/* Active Organizations */}
           <MetricCard
-            title="Active Orgs"
+            title="Active organizations"
             value={metrics.activeOrganizations}
             secondaryValue={`${metrics.trialOrganizations} in Trial`}
             badge={{ text: "Healthy", variant: "success" }}
@@ -124,15 +124,15 @@ export function ControlDashboardView() {
         <div className="lg:col-span-2 space-y-6">
           {/* Network Growth Chart */}
           <DashboardChartCard
-            title="Connected Station Network Trajectory"
-            description="Active fuel stations provisioned onto BunkOS SaaS platform across regional clusters."
+            title="Connected stations"
+            description="Active stations by region"
             data={data.growthTrend}
             type="area"
             valueSuffix=" Stations"
           />
 
           {/* Provisioned Organizations Table */}
-          <Card className="border-border bg-card shadow-xs">
+          <Card className="border-border bg-card">
             <CardHeader className="p-4 pb-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -171,7 +171,7 @@ export function ControlDashboardView() {
                         <TableCell className="font-medium text-xs">
                           <div>
                             <p className="font-semibold text-foreground">{org.name}</p>
-                            <p className="text-[10px] text-muted-foreground font-mono">
+                            <p className="text-xs text-muted-foreground font-mono">
                               {org.id} • {org.city}, {org.state}
                             </p>
                           </div>
@@ -179,14 +179,14 @@ export function ControlDashboardView() {
                         <TableCell className="text-xs text-muted-foreground">
                           <div>
                             <p className="text-foreground font-medium">{org.contactPerson}</p>
-                            <p className="text-[10px] font-mono">{org.email}</p>
+                            <p className="text-xs font-mono">{org.email}</p>
                           </div>
                         </TableCell>
-                        <TableCell className="text-center font-mono text-xs font-bold">
+                        <TableCell className="text-center font-mono text-xs font-semibold">
                           {org.stationCount}
                         </TableCell>
                         <TableCell>
-                          <Badge variant="outline" size="sm" className="font-mono text-[10px]">
+                          <Badge variant="outline" size="sm" className="font-mono text-xs">
                             {org.subscriptionPlan}
                           </Badge>
                         </TableCell>
@@ -194,7 +194,7 @@ export function ControlDashboardView() {
                           <ControlStatusBadge status={org.status} size="sm" />
                         </TableCell>
                         <TableCell className="text-right">
-                          <Button asChild variant="outline" size="sm" className="h-6 px-2 text-[10px] gap-1">
+                          <Button asChild variant="outline" size="sm" className="h-6 px-2 text-xs gap-1">
                             <Link href={`/control/organizations?id=${org.id}`}>
                               Manage
                               <ExternalLink className="h-2.5 w-2.5" />
@@ -223,7 +223,7 @@ export function ControlDashboardView() {
           />
 
           {/* Attention Required / Active Issues */}
-          <Card className="border-border bg-card shadow-xs">
+          <Card className="border-border bg-card">
             <CardHeader className="p-4 pb-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -247,19 +247,19 @@ export function ControlDashboardView() {
                   className="rounded-lg border border-border p-3 bg-card space-y-1 hover:border-primary/40 transition-colors"
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="font-mono font-bold text-[10px] bg-muted px-1.5 py-0.5 rounded border border-border">
+                    <span className="font-mono font-semibold text-xs bg-muted px-1.5 py-0.5 rounded border border-border">
                       {issue.id}
                     </span>
                     <Badge
                       variant={issue.priority === "CRITICAL" ? "destructive" : "warning"}
                       size="sm"
-                      className="text-[9px] py-0 px-1"
+                      className="text-xs py-0 px-1"
                     >
                       {issue.priority}
                     </Badge>
                   </div>
                   <h4 className="text-xs font-semibold text-foreground truncate">{issue.subject}</h4>
-                  <p className="text-[10px] text-muted-foreground font-mono truncate">
+                  <p className="text-xs text-muted-foreground font-mono truncate">
                     {issue.organizationName} • {issue.category}
                   </p>
                 </div>
@@ -268,7 +268,7 @@ export function ControlDashboardView() {
           </Card>
 
           {/* Global Audit Events */}
-          <Card className="border-border bg-card shadow-xs">
+          <Card className="border-border bg-card">
             <CardHeader className="p-4 pb-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -288,12 +288,12 @@ export function ControlDashboardView() {
             <CardContent className="p-4 pt-1 space-y-3">
               {data.recentAuditLogs.map((log) => (
                 <div key={log.id} className="text-xs border-b border-border/50 pb-2 last:border-0 last:pb-0">
-                  <div className="flex items-center justify-between text-[10px] text-muted-foreground font-mono">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
                     <span>{log.actor}</span>
                     <span>{new Date(log.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                   </div>
                   <p className="font-semibold text-foreground text-xs mt-0.5">{log.action}</p>
-                  <p className="text-[11px] text-muted-foreground truncate">{log.details}</p>
+                  <p className="text-xs text-muted-foreground truncate">{log.details}</p>
                 </div>
               ))}
             </CardContent>

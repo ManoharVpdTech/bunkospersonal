@@ -66,7 +66,7 @@ export function ControlAuditLogsView() {
       />
 
       {/* 2. Toolbar & Filters */}
-      <div className="rounded-lg border border-border bg-card p-4 shadow-xs">
+      <div className="rounded-lg border border-border bg-card p-4">
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -128,7 +128,7 @@ export function ControlAuditLogsView() {
           }}
         />
       ) : (
-        <div className="rounded-lg border border-border bg-card shadow-xs overflow-hidden">
+        <div className="rounded-lg border border-border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -153,14 +153,14 @@ export function ControlAuditLogsView() {
                       <p className="font-semibold text-foreground">
                         {new Date(log.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                       </p>
-                      <p className="text-[10px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         {new Date(log.timestamp).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })}
                       </p>
                     </div>
                   </TableCell>
                   <TableCell className="text-xs">
                     <p className="font-medium text-foreground">{log.actor}</p>
-                    <p className="text-[10px] text-muted-foreground font-mono">{log.actorRole}</p>
+                    <p className="text-xs text-muted-foreground font-mono">{log.actorRole}</p>
                   </TableCell>
                   <TableCell className="font-mono text-xs font-semibold text-foreground">
                     <span className="bg-muted px-2 py-0.5 rounded border border-border">
@@ -177,7 +177,7 @@ export function ControlAuditLogsView() {
                     <Badge
                       variant={log.result === "SUCCESS" ? "success" : "destructive"}
                       size="sm"
-                      className="font-mono text-[10px]"
+                      className="font-mono text-xs"
                     >
                       {log.result}
                     </Badge>
@@ -210,14 +210,14 @@ export function ControlAuditLogsView() {
             <div className="space-y-6">
               <SheetHeader className="pb-3 border-b border-border">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs bg-muted px-2 py-0.5 rounded font-bold">
+                  <span className="font-mono text-xs bg-muted px-2 py-0.5 rounded font-semibold">
                     {selectedLog.id}
                   </span>
                   <Badge variant={selectedLog.result === "SUCCESS" ? "success" : "destructive"} size="sm">
                     {selectedLog.result}
                   </Badge>
                 </div>
-                <SheetTitle className="text-base font-bold text-foreground pt-1">
+                <SheetTitle className="text-base font-semibold text-foreground pt-1">
                   {selectedLog.action}
                 </SheetTitle>
                 <SheetDescription className="text-xs font-mono text-muted-foreground">
@@ -226,7 +226,7 @@ export function ControlAuditLogsView() {
               </SheetHeader>
 
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h4 className="text-xs font-semibold tracking-normal text-muted-foreground">
                   Security Event Context
                 </h4>
                 <div className="rounded-lg border border-border p-3.5 space-y-2 bg-card text-xs">
@@ -260,7 +260,7 @@ export function ControlAuditLogsView() {
               </div>
 
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h4 className="text-xs font-semibold tracking-normal text-muted-foreground">
                   Audit Details & Payload
                 </h4>
                 <div className="rounded-lg border border-border p-3.5 bg-muted/20 text-xs leading-relaxed text-foreground font-mono">

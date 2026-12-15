@@ -94,8 +94,8 @@ export function AttendantDashboardView() {
     <div className="space-y-6 select-none max-w-5xl mx-auto">
       {/* 1. Header with Duty Status */}
       <DashboardHeader
-        title="Pump Attendant Duty Terminal"
-        description="Active duty session, nozzle meters, digital slips, and shift handover."
+        title="My shift"
+        description="Check your readings and payments before handover"
         stationName={data.stationName}
         stationCode={data.stationCode}
         lastRefreshedAt={data.lastRefreshedAt}
@@ -113,19 +113,16 @@ export function AttendantDashboardView() {
         }
       />
 
-      {/* 2. Top Metric KPI Grid (4 Cards) */}
-      <DashboardMetricGrid metrics={kpis} columns={4} />
-
       {/* 3. Primary Action-Oriented Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
         {/* Card 1: Assigned Nozzles & Meter Status */}
-        <Card className="border-border bg-card shadow-xs">
+        <Card className="border-border bg-card">
           <CardHeader className="p-4 pb-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Gauge className="h-4 w-4 text-primary" />
                 <CardTitle className="text-sm font-semibold text-foreground">
-                  Assigned Bay &amp; Nozzles
+                  Your nozzles
                 </CardTitle>
               </div>
               <Badge variant="outline" size="sm" className="font-mono">
@@ -133,7 +130,7 @@ export function AttendantDashboardView() {
               </Badge>
             </div>
             <CardDescription className="text-xs text-muted-foreground">
-              Verify your opening totalizers and record closing meter readings before shift close.
+              Check the starting and closing totals before handover
             </CardDescription>
           </CardHeader>
 
@@ -152,35 +149,35 @@ export function AttendantDashboardView() {
               >
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-xs font-bold text-foreground">
+                    <span className="text-sm font-semibold text-foreground">
                       {nozzle.nozzleName}
                     </span>
-                    <span className="text-[10px] text-muted-foreground font-mono ml-2">
+                    <span className="text-xs text-muted-foreground font-mono ml-2">
                       {nozzle.fuelGrade}
                     </span>
                   </div>
                   <StatusBadge status="Active" size="sm" />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-xs font-mono pt-1">
-                  <div className="bg-card p-2 rounded border border-border">
-                    <span className="text-[10px] text-muted-foreground block uppercase">Opening Reading</span>
-                    <span className="font-bold text-foreground tabular-nums">
+                <div className="grid grid-cols-2 gap-3 text-sm tabular-nums pt-1">
+                  <div className="min-w-0 [overflow-wrap:anywhere]">
+                    <span className="text-xs text-muted-foreground block">Opening (L)</span>
+                    <span className="font-semibold text-foreground tabular-nums">
                       {formatMeterReading(nozzle.openingMeterReading)}
                     </span>
                   </div>
-                  <div className="bg-card p-2 rounded border border-border">
-                    <span className="text-[10px] text-muted-foreground block uppercase">Closing Reading</span>
-                    <span className="font-bold text-primary tabular-nums">
+                  <div className="min-w-0 [overflow-wrap:anywhere]">
+                    <span className="text-xs text-muted-foreground block">Closing (L)</span>
+                    <span className="font-semibold text-primary tabular-nums">
                       {nozzle.closingMeterReading ? formatMeterReading(nozzle.closingMeterReading) : "Pending"}
                     </span>
                   </div>
                 </div>
 
                 {nozzle.salesVolumeLitres && (
-                  <div className="flex justify-between items-center text-[11px] text-muted-foreground pt-1">
-                    <span>Shift Volume Sold:</span>
-                    <span className="font-bold text-foreground font-mono">
+                  <div className="flex justify-between items-center text-xs text-muted-foreground pt-1">
+                    <span>Fuel sold</span>
+                    <span className="font-semibold text-foreground font-mono">
                       {formatVolume(nozzle.salesVolumeLitres)}
                     </span>
                   </div>
@@ -188,17 +185,17 @@ export function AttendantDashboardView() {
               </div>
             )))}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
-              <Button className="w-full text-xs font-semibold gap-1.5" asChild>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2">
+              <Button className="w-full text-sm font-medium gap-2 h-auto min-h-11 whitespace-normal" asChild>
                 <Link href={`${ROUTES.ATTENDANT.METER_READINGS}?tab=Closing`}>
                   <Gauge className="h-4 w-4" />
-                  <span>Fuel Meter Readings</span>
+                  <span>Review meter readings</span>
                 </Link>
               </Button>
-              <Button variant="outline" className="w-full text-xs font-semibold gap-1.5" asChild>
+              <Button variant="outline" className="w-full text-sm font-medium gap-2 h-auto min-h-11 whitespace-normal" asChild>
                 <Link href={`${ROUTES.ATTENDANT.METER_READINGS}?work=lubricants`}>
                   <Package className="h-4 w-4" />
-                  <span>Lubricant Stock Work</span>
+                  <span>Check lubricant stock</span>
                 </Link>
               </Button>
             </div>
@@ -206,7 +203,7 @@ export function AttendantDashboardView() {
         </Card>
 
         {/* Card 2: Shift Collection Handover — real data */}
-        <Card className="border-border bg-card shadow-xs">
+        <Card className="border-border bg-card">
           <CardHeader className="p-4 pb-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -238,11 +235,11 @@ export function AttendantDashboardView() {
                         <Coins className="h-4 w-4" />
                       </div>
                       <div>
-                        <p className="text-xs font-semibold text-foreground">Physical Cash</p>
-                        <p className="text-[10px] text-muted-foreground">Notes and coins</p>
+                        <p className="text-xs font-semibold text-foreground">Cash</p>
+                        <p className="text-xs text-muted-foreground">Notes and coins</p>
                       </div>
                     </div>
-                    <span className="font-mono text-sm font-bold text-foreground">{formatCurrency(cashAmt)}</span>
+                    <span className="font-mono text-sm font-semibold text-foreground">{formatCurrency(cashAmt)}</span>
                   </div>
                   <div className="flex items-center justify-between pt-2 border-t border-border/60">
                     <div className="flex items-center gap-2">
@@ -251,10 +248,10 @@ export function AttendantDashboardView() {
                       </div>
                       <div>
                         <p className="text-xs font-semibold text-foreground">UPI / QR</p>
-                        <p className="text-[10px] text-muted-foreground">Digital slips</p>
+                        <p className="text-xs text-muted-foreground">Digital slips</p>
                       </div>
                     </div>
-                    <span className="font-mono text-sm font-bold text-foreground">{formatCurrency(upiAmt)}</span>
+                    <span className="font-mono text-sm font-semibold text-foreground">{formatCurrency(upiAmt)}</span>
                   </div>
                   <div className="flex items-center justify-between pt-2 border-t border-border/60">
                     <div className="flex items-center gap-2">
@@ -263,19 +260,19 @@ export function AttendantDashboardView() {
                       </div>
                       <div>
                         <p className="text-xs font-semibold text-foreground">Card / POS</p>
-                        <p className="text-[10px] text-muted-foreground">Debit &amp; credit swipes</p>
+                        <p className="text-xs text-muted-foreground">Debit &amp; credit swipes</p>
                       </div>
                     </div>
-                    <span className="font-mono text-sm font-bold text-foreground">{formatCurrency(cardAmt)}</span>
+                    <span className="font-mono text-sm font-semibold text-foreground">{formatCurrency(cardAmt)}</span>
                   </div>
                 </div>
                 <div className="p-3 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/60 space-y-1">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">Total Shift Revenue:</span>
-                    <span className="text-base font-bold font-mono text-emerald-800 dark:text-emerald-300">{formatCurrency(totalHandover)}</span>
+                    <span className="text-base font-semibold font-mono text-emerald-800 dark:text-emerald-300">{formatCurrency(totalHandover)}</span>
                   </div>
                   {(lubSummary?.totalRevenue ?? 0) > 0 && (
-                    <div className="flex items-center justify-between text-[11px] text-emerald-800/80 dark:text-emerald-300/80">
+                    <div className="flex items-center justify-between text-xs text-emerald-800/80 dark:text-emerald-300/80">
                       <span>Includes Lubricant Sales ({lubSummary?.totalEntries ?? 0} entries):</span>
                       <span className="font-mono font-semibold">{formatCurrency(lubSummary?.totalRevenue ?? 0)}</span>
                     </div>
@@ -294,15 +291,17 @@ export function AttendantDashboardView() {
             <Button variant="default" className="w-full text-xs font-semibold gap-2" asChild>
               <Link href={`${ROUTES.ATTENDANT.METER_READINGS}?tab=Submit`}>
                 <Send className="h-4 w-4" />
-                <span>Submit Shift Handover to Manager</span>
+                <span>Review shift handover</span>
               </Link>
             </Button>
           </CardContent>
         </Card>
       </div>
 
-      {/* 3.5 Lubricants Sales Quick Module */}
-      <Card className="border-border bg-card shadow-xs">
+      <DashboardMetricGrid metrics={kpis} columns={4} />
+
+      {/* Lubricant sales */}
+      <Card className="border-border bg-card">
         <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="h-10 w-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
@@ -313,14 +312,14 @@ export function AttendantDashboardView() {
                 <h3 className="text-sm font-semibold text-foreground">
                   Lubricants &amp; Additives Stock Readings
                 </h3>
-                <Badge variant="outline" size="sm" className="text-[10px] font-mono">
+                <Badge variant="outline" size="sm" className="text-xs font-mono">
                   {lubSummary?.totalEntries ?? 0} Items Logged Today
                 </Badge>
               </div>
               <p className="text-xs text-muted-foreground">
                 Record Opening &amp; Closing stock counts for station lubricants (bottles, packets, jars &amp; cans).
               </p>
-              <div className="flex items-center gap-4 text-[11px] font-mono text-muted-foreground pt-0.5 flex-wrap">
+              <div className="flex items-center gap-4 text-xs font-mono text-muted-foreground pt-0.5 flex-wrap">
                 <span>
                   Today Total: <strong className="text-foreground">{formatCurrency(lubSummary?.totalRevenue ?? 0)}</strong>
                 </span>
@@ -346,7 +345,7 @@ export function AttendantDashboardView() {
       {/* 4. Recent Customer Slips & Shift Alerts */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
         <div className="md:col-span-2">
-          <Card className="border-border bg-card shadow-xs">
+          <Card className="border-border bg-card">
             <CardHeader className="p-4 pb-2">
               <div className="flex items-center gap-2">
                 <FileText className="h-4 w-4 text-primary" />
@@ -361,16 +360,16 @@ export function AttendantDashboardView() {
                   <div key={slip.id} className="py-2.5 first:pt-1 last:pb-0 flex items-center justify-between gap-2">
                     <div className="flex flex-col">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-foreground">{slip.id}</span>
-                        <Badge variant="outline" size="sm" className="text-[10px]">{slip.paymentMode}</Badge>
+                        <span className="font-mono text-sm font-semibold text-foreground">{slip.id}</span>
+                        <Badge variant="outline" size="sm" className="text-xs">{slip.paymentMode}</Badge>
                       </div>
-                      <span className="text-[10px] text-muted-foreground font-mono">
+                      <span className="text-xs text-muted-foreground font-mono">
                         {slip.time} {slip.vehicleNo && `• ${slip.vehicleNo}`}
                       </span>
                     </div>
                     <div className="text-right">
-                      <p className="font-mono text-xs font-bold text-foreground">{formatCurrency(slip.amount)}</p>
-                      <p className="text-[10px] text-muted-foreground font-mono">{formatVolume(slip.volumeLitres)} {slip.fuelGrade}</p>
+                      <p className="font-mono text-sm font-semibold text-foreground">{formatCurrency(slip.amount)}</p>
+                      <p className="text-xs text-muted-foreground font-mono">{formatVolume(slip.volumeLitres)} {slip.fuelGrade}</p>
                     </div>
                   </div>
                 ))}
@@ -380,7 +379,7 @@ export function AttendantDashboardView() {
         </div>
 
         <div>
-          <Card className="border-border bg-card shadow-xs">
+          <Card className="border-border bg-card">
             <CardHeader className="p-4 pb-2">
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-4 w-4 text-amber-600" />
@@ -392,7 +391,7 @@ export function AttendantDashboardView() {
             <CardContent className="p-4 pt-1 space-y-3">
               <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs space-y-1">
                 <p className="font-semibold text-amber-900 dark:text-amber-200">Shift Handover Checklist</p>
-                <p className="text-[11px] text-amber-800/80 dark:text-amber-300/80 leading-relaxed">
+                <p className="text-xs text-amber-800/80 dark:text-amber-300/80 leading-relaxed">
                   1. Double-check digital closing meters.<br />
                   2. Hand over collected cash to Manager.<br />
                   3. Verify QR slip printout vouchers.

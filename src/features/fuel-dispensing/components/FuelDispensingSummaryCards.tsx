@@ -56,7 +56,7 @@ export function FuelDispensingSummaryCards({
         title="Submitted Records"
         value={summary.submitted}
         secondaryValue="Awaiting manager review"
-        icon={<Clock className="h-4 w-4 text-blue-600 dark:text-blue-400" />}
+        icon={<Clock className="h-4 w-4 text-primary dark:text-primary" />}
         badge={{
           text: summary.submitted > 0 ? "Submitted" : "Up to Date",
           variant: summary.submitted > 0 ? "info" : "neutral",
