@@ -110,7 +110,7 @@ export function ManagerDashboardView() {
 
       {/* 3. Core Shift Operations Workspace (Collections, Lubricants, Roster & Tank Alerts) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
+        <div className="min-w-0 lg:col-span-2 space-y-6">
           {/* Payment Collections Breakdown (Cash, UPI, Card, Other) */}
           <Card className="border-border bg-card">
             <CardHeader className="p-4 pb-3">
@@ -174,8 +174,7 @@ export function ManagerDashboardView() {
 
               {/* Attendant Payment Handover Table */}
               {data.paymentCollections && data.paymentCollections.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <Table>
+                  <Table className="min-w-[900px]">
                     <TableHeader>
                       <TableRow>
                         <TableHead>Shift &amp; Type</TableHead>
@@ -248,7 +247,6 @@ export function ManagerDashboardView() {
                       ))}
                     </TableBody>
                   </Table>
-                </div>
               ) : (
                 <div className="text-center py-4 border border-dashed rounded-lg text-xs text-muted-foreground">
                   No payment collections submitted yet for this station.
@@ -354,7 +352,7 @@ export function ManagerDashboardView() {
         </div>
 
         {/* Tank Storage & Operational Alerts */}
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <TankStatusCard tanks={data.tanks} />
 
           <DashboardAlertList
