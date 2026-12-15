@@ -344,7 +344,7 @@ export const BUNKOS_NAVIGATION_ITEMS: NavItem[] = [
   // ==========================================
   {
     id: "attendant-dashboard",
-    label: "My shift",
+    label: "Overview",
     href: ROUTES.ATTENDANT.DASHBOARD,
     icon: LayoutDashboard,
     group: "Shift & account",

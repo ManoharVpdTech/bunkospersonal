@@ -22,22 +22,28 @@ export function TankStatusCard({
   className,
 }: TankStatusCardProps) {
   return (
-    <Card className={cn("border-border bg-card", className)}>
+    <Card className={cn("min-w-0 border-border bg-card", className)}>
       <CardHeader className="p-4 pb-2">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Fuel className="h-4 w-4 text-primary" />
-            <CardTitle className="text-sm font-semibold text-foreground">{title}</CardTitle>
+        <div className="flex min-w-0 items-start justify-between gap-2">
+          <div className="flex min-w-0 items-start gap-2">
+            <Fuel className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+            <CardTitle className="min-w-0 flex-1 text-sm font-semibold leading-5 text-foreground">
+              {title}
+            </CardTitle>
           </div>
-          <span className="text-xs text-muted-foreground font-mono">
+          <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground font-mono">
             {tanks.length} Tanks
           </span>
         </div>
-        {description && <CardDescription className="text-xs text-muted-foreground">{description}</CardDescription>}
+        {description && (
+          <CardDescription className="break-words text-xs leading-5 text-muted-foreground">
+            {description}
+          </CardDescription>
+        )}
       </CardHeader>
 
       <CardContent className="p-4 pt-2">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div className="grid min-w-0 grid-cols-1 gap-3.5">
           {tanks.map((tank) => {
             const isLow = tank.percentageFull < 40;
             const isCritical = tank.percentageFull < 20;
@@ -45,14 +51,14 @@ export function TankStatusCard({
             return (
               <div
                 key={tank.id}
-                className="p-3 rounded-lg border border-border bg-muted/20 space-y-2.5"
+                className="min-w-0 overflow-hidden rounded-lg border border-border bg-muted/20 p-3 space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-1">
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-foreground leading-none truncate">
+                    <p title={tank.tankName} className="line-clamp-2 break-words text-xs font-semibold leading-tight text-foreground">
                       {tank.tankName}
                     </p>
-                    <p className="text-xs font-mono text-muted-foreground pt-1">
+                    <p className="break-words pt-1 text-xs font-mono text-muted-foreground">
                       {tank.fuelGrade}
                     </p>
                   </div>
@@ -73,11 +79,11 @@ export function TankStatusCard({
 
                 {/* Progress Bar for Tank Level */}
                 <div className="space-y-1">
-                  <div className="flex justify-between text-xs font-mono">
-                    <span className="font-semibold text-foreground">
+                  <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-xs font-mono tabular-nums">
+                    <span className="min-w-0 break-words font-semibold text-foreground">
                       {formatVolume(tank.currentVolumeLitres)}
                     </span>
-                    <span className="text-muted-foreground">
+                    <span className="min-w-0 break-words text-muted-foreground">
                       {tank.percentageFull.toFixed(1)}% of {formatVolume(tank.capacityLitres)}
                     </span>
                   </div>
@@ -98,10 +104,10 @@ export function TankStatusCard({
                 </div>
 
                 {/* Dip Rod measurement details */}
-                <div className="flex items-center justify-between text-xs text-muted-foreground pt-1 border-t border-border/40 font-mono">
-                  <span>Dip: {tank.lastDipCm} cm</span>
-                  <span className="flex items-center gap-0.5">
-                    <Droplets className="h-3 w-3 text-sky-600" />
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-border/40 pt-2 text-xs text-muted-foreground font-mono">
+                  <span className="whitespace-nowrap">Dip: {tank.lastDipCm} cm</span>
+                  <span className="flex min-w-0 items-center gap-0.5 whitespace-nowrap">
+                    <Droplets className="h-3 w-3 shrink-0 text-sky-600" />
                     Water: {tank.waterLevelMm} mm
                   </span>
                 </div>
