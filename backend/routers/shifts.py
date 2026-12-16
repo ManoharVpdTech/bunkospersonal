@@ -50,12 +50,11 @@ def get_shifts(
     if attendantId:
         def matches_attendant(s):
             ids = s.get("attendant_ids") or []
-            if attendantId in ids:
-                return True
-            # Handle mock ID mismatch: usr-attendant-01 <-> usr-op-01
-            if "attendant" in attendantId and any("op-01" in i for i in ids):
-                return True
-            return False
+            legacy_aliases = {
+                "usr-attendant-01": "usr-op-01",
+                "usr-op-01": "usr-attendant-01",
+            }
+            return attendantId in ids or legacy_aliases.get(attendantId) in ids
         shifts = [s for s in shifts if matches_attendant(s)]
     if search:
         q = search.lower()

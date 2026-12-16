@@ -4,10 +4,18 @@ import random
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from auth_utils import get_current_user, require_roles, resolve_dealer_id
+from auth_utils import require_roles, resolve_dealer_id
 from database import supabase
 
 router = APIRouter(prefix="/credit", tags=["credit"])
+_CREDIT_ROLES = ("DEALER_OWNER", "STATION_MANAGER", "SUPER_ADMIN")
+
+
+def _customer_query_for_user(customer_id: str, current_user: Dict[str, Any]):
+    query = supabase.table("credit_customers").select("*").eq("id", customer_id)
+    if current_user.get("role") != "SUPER_ADMIN":
+        query = query.eq("dealer_id", resolve_dealer_id(None, current_user))
+    return query
 
 
 def _serialize_customer(row: Dict[str, Any]) -> Dict[str, Any]:
@@ -79,11 +87,10 @@ def get_customers(
     hasOutstanding: Optional[bool] = Query(default=None),
     sortField: Optional[str] = Query(default=None),
     sortDirection: Optional[str] = Query(default="asc"),
-    _user: Dict[str, Any] = Depends(get_current_user),
+    _user: Dict[str, Any] = Depends(require_roles(*_CREDIT_ROLES)),
 ):
     query = supabase.table("credit_customers").select("*")
-    if dealerId:
-        query = query.eq("dealer_id", resolve_dealer_id(dealerId, _user))
+    query = query.eq("dealer_id", resolve_dealer_id(dealerId, _user))
     if status_filter and status_filter != "ALL":
         query = query.eq("status", status_filter)
     if customerType and customerType != "ALL":
@@ -112,11 +119,10 @@ def get_customers(
 @router.get("/summary")
 def get_summary_metrics(
     dealerId: Optional[str] = Query(default=None),
-    _user: Dict[str, Any] = Depends(get_current_user),
+    _user: Dict[str, Any] = Depends(require_roles(*_CREDIT_ROLES)),
 ):
     query = supabase.table("credit_customers").select("*")
-    if dealerId:
-        query = query.eq("dealer_id", resolve_dealer_id(dealerId, _user))
+    query = query.eq("dealer_id", resolve_dealer_id(dealerId, _user))
     rows = query.execute().data or []
 
     total_limit = sum(float(r.get("credit_limit") or 0) for r in rows)
@@ -138,11 +144,10 @@ def get_summary_metrics(
 def get_transactions(
     dealerId: Optional[str] = Query(default=None),
     customerId: Optional[str] = Query(default=None),
-    _user: Dict[str, Any] = Depends(get_current_user),
+    _user: Dict[str, Any] = Depends(require_roles(*_CREDIT_ROLES)),
 ):
     query = supabase.table("credit_transactions").select("*")
-    if dealerId:
-        query = query.eq("dealer_id", resolve_dealer_id(dealerId, _user))
+    query = query.eq("dealer_id", resolve_dealer_id(dealerId, _user))
     if customerId:
         query = query.eq("customer_id", customerId)
     rows = query.order("transaction_date", desc=True).execute().data or []
@@ -153,11 +158,10 @@ def get_transactions(
 def get_payments(
     dealerId: Optional[str] = Query(default=None),
     customerId: Optional[str] = Query(default=None),
-    _user: Dict[str, Any] = Depends(get_current_user),
+    _user: Dict[str, Any] = Depends(require_roles(*_CREDIT_ROLES)),
 ):
     query = supabase.table("credit_payments").select("*")
-    if dealerId:
-        query = query.eq("dealer_id", resolve_dealer_id(dealerId, _user))
+    query = query.eq("dealer_id", resolve_dealer_id(dealerId, _user))
     if customerId:
         query = query.eq("customer_id", customerId)
     rows = query.order("payment_date", desc=True).execute().data or []
@@ -167,9 +171,9 @@ def get_payments(
 @router.get("/customers/{customer_id}")
 def get_customer_by_id(
     customer_id: str,
-    _user: Dict[str, Any] = Depends(get_current_user),
+    _user: Dict[str, Any] = Depends(require_roles(*_CREDIT_ROLES)),
 ):
-    rows = supabase.table("credit_customers").select("*").eq("id", customer_id).limit(1).execute().data or []
+    rows = _customer_query_for_user(customer_id, _user).limit(1).execute().data or []
     if not rows:
         raise HTTPException(status_code=404, detail="Customer not found.")
     return _serialize_customer(rows[0])
@@ -178,9 +182,9 @@ def get_customer_by_id(
 @router.get("/customers/{customer_id}/aging")
 def get_customer_aging(
     customer_id: str,
-    _user: Dict[str, Any] = Depends(get_current_user),
+    _user: Dict[str, Any] = Depends(require_roles(*_CREDIT_ROLES)),
 ):
-    rows = supabase.table("credit_customers").select("current_outstanding").eq("id", customer_id).limit(1).execute().data or []
+    rows = _customer_query_for_user(customer_id, _user).limit(1).execute().data or []
     if not rows or float(rows[0].get("current_outstanding") or 0) <= 0:
         return {"current": 0, "days1To30": 0, "days31To60": 0, "days61To90": 0, "over90": 0}
     out = float(rows[0]["current_outstanding"])
@@ -198,13 +202,21 @@ def create_customer(
     body: Dict[str, Any],
     current_user: Dict[str, Any] = Depends(require_roles("DEALER_OWNER", "STATION_MANAGER", "SUPER_ADMIN")),
 ):
-    dealer_id = body.get("dealerId") or current_user.get("dealer_id") or "dealer-01"
+    dealer_id = resolve_dealer_id(body.get("dealerId"), current_user)
     code = str(body.get("customerCode") or "").strip().upper()
     name = str(body.get("customerName") or "").strip()
     if not code or not name:
         raise HTTPException(status_code=400, detail="Customer name and code are required.")
 
-    existing = supabase.table("credit_customers").select("id").ilike("customer_code", code).execute().data or []
+    existing = (
+        supabase.table("credit_customers")
+        .select("id")
+        .eq("dealer_id", dealer_id)
+        .ilike("customer_code", code)
+        .execute()
+        .data
+        or []
+    )
     if existing:
         raise HTTPException(status_code=409, detail=f"Customer Code {code} already exists.")
 
@@ -241,7 +253,7 @@ def update_customer(
     body: Dict[str, Any],
     _user: Dict[str, Any] = Depends(require_roles("DEALER_OWNER", "STATION_MANAGER", "SUPER_ADMIN")),
 ):
-    rows = supabase.table("credit_customers").select("*").eq("id", customer_id).limit(1).execute().data or []
+    rows = _customer_query_for_user(customer_id, _user).limit(1).execute().data or []
     if not rows:
         raise HTTPException(status_code=404, detail="Customer not found.")
     existing = rows[0]
@@ -250,6 +262,7 @@ def update_customer(
     conflict = (
         supabase.table("credit_customers")
         .select("id")
+        .eq("dealer_id", existing.get("dealer_id"))
         .ilike("customer_code", code)
         .neq("id", customer_id)
         .execute()
@@ -287,7 +300,7 @@ def update_customer_status(
     body: Dict[str, Any],
     _user: Dict[str, Any] = Depends(require_roles("DEALER_OWNER", "STATION_MANAGER", "SUPER_ADMIN")),
 ):
-    rows = supabase.table("credit_customers").select("id").eq("id", customer_id).limit(1).execute().data or []
+    rows = _customer_query_for_user(customer_id, _user).limit(1).execute().data or []
     if not rows:
         raise HTTPException(status_code=404, detail="Customer not found.")
 
@@ -308,7 +321,7 @@ def record_payment(
     current_user: Dict[str, Any] = Depends(require_roles("DEALER_OWNER", "STATION_MANAGER", "SUPER_ADMIN")),
 ):
     customer_id = body.get("customerId")
-    rows = supabase.table("credit_customers").select("*").eq("id", customer_id).limit(1).execute().data or []
+    rows = _customer_query_for_user(customer_id, current_user).limit(1).execute().data or []
     if not rows:
         raise HTTPException(status_code=404, detail="Customer not found.")
     customer = rows[0]
@@ -317,8 +330,8 @@ def record_payment(
     if amount <= 0:
         raise HTTPException(status_code=400, detail="Payment amount must be positive.")
 
-    dealer_id = body.get("dealerId") or customer.get("dealer_id") or "dealer-01"
-    recorded_by = body.get("userId") or body.get("recordedBy") or current_user["id"]
+    dealer_id = customer.get("dealer_id") or resolve_dealer_id(None, current_user)
+    recorded_by = current_user["id"]
     now_iso = datetime.now(timezone.utc).isoformat()
     ts = int(datetime.now(timezone.utc).timestamp() * 1000)
     year = datetime.now(timezone.utc).year
