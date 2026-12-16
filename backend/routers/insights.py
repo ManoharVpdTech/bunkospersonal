@@ -2,9 +2,9 @@ from collections import Counter
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 
-from auth_utils import get_current_user
+from auth_utils import get_current_user, require_roles, require_station_access
 from cache import cache_get, cache_set
 from database import supabase
 from routers.inventory import ensure_station_inventory_initialized
@@ -855,8 +855,9 @@ def get_dealer_dashboard(
 @router.get("/dashboard/manager")
 def get_manager_dashboard(
     stationId: str = Query(default="stn-01"),
-    _user: Dict[str, Any] = Depends(get_current_user),
+    _user: Dict[str, Any] = Depends(require_roles("STATION_MANAGER", "DEALER_OWNER", "SUPER_ADMIN")),
 ):
+    require_station_access(stationId, _user)
     ensure_station_inventory_initialized(stationId)
     st_rows = supabase.table("stations").select("*").eq("id", stationId).limit(1).execute().data or []
     st_name = st_rows[0]["name"] if st_rows else "Highway Super Fuels"
@@ -1170,24 +1171,28 @@ def get_manager_dashboard(
 @router.get("/dashboard/attendant")
 def get_attendant_dashboard(
     operatorId: Optional[str] = Query(default=None),
-    current_user: Dict[str, Any] = Depends(get_current_user),
+    current_user: Dict[str, Any] = Depends(require_roles("PUMP_OPERATOR")),
 ):
-    uid = operatorId or current_user["id"]
-    station_ids = current_user.get("assigned_stations") or current_user.get("station_ids") or ["stn-01"]
-    sid = station_ids[0] if station_ids else "stn-01"
+    uid = current_user["id"]
+    if operatorId and operatorId != uid:
+        raise HTTPException(status_code=403, detail="You can only view your own attendant dashboard.")
+    station_ids = current_user.get("assigned_stations") or current_user.get("station_ids") or []
+    sid = station_ids[0] if station_ids else "__unassigned__"
+    if station_ids:
+        require_station_access(sid, current_user)
     st_rows = supabase.table("stations").select("name, code").eq("id", sid).limit(1).execute().data or []
-    st_name = st_rows[0]["name"] if st_rows else "Highway Super Fuels"
-    st_code = st_rows[0]["code"] if st_rows else "STN-HYD-04"
+    st_name = st_rows[0]["name"] if st_rows else "No station assigned"
+    st_code = st_rows[0]["code"] if st_rows else ""
 
     all_shifts = supabase.table("shifts").select("*").eq("station_id", sid).order("shift_date", desc=True).execute().data or []
 
     def _matches_attendant(s: Dict[str, Any]) -> bool:
         ids = s.get("attendant_ids") or []
-        if uid in ids:
-            return True
-        if "attendant" in uid and any("op-01" in i for i in ids):
-            return True
-        return False
+        legacy_aliases = {
+            "usr-attendant-01": "usr-op-01",
+            "usr-op-01": "usr-attendant-01",
+        }
+        return uid in ids or legacy_aliases.get(uid) in ids
 
     attendant_shifts = [s for s in all_shifts if _matches_attendant(s)]
     if operatorId or current_user.get("role") == "PUMP_OPERATOR":
@@ -1199,25 +1204,50 @@ def get_attendant_dashboard(
 
     dispensers = supabase.table("dispensers").select("*").eq("station_id", sid).order("dispenser_number").execute().data or []
     nozzles = supabase.table("nozzles").select("*").eq("station_id", sid).order("nozzle_number").execute().data or []
-    meters_q = supabase.table("meter_readings").select("*").eq("station_id", sid)
     if active_shift_id:
-        meters_q = meters_q.eq("shift_id", active_shift_id)
-    meters = meters_q.execute().data or []
-
-    disp_q = supabase.table("fuel_dispensing_records").select("*").eq("station_id", sid)
-    if active_shift_id:
-        disp_q = disp_q.eq("shift_id", active_shift_id)
-    disps = disp_q.order("recorded_at", desc=True).execute().data or []
-
-    recons_q = supabase.table("payment_reconciliations").select("*").eq("station_id", sid)
-    if active_shift_id:
-        recons_q = recons_q.eq("shift_id", active_shift_id)
-    recons = recons_q.execute().data or []
-
-    lubs_q = supabase.table("lubricant_sales").select("*").eq("station_id", sid)
-    if active_shift_id:
-        lubs_q = lubs_q.eq("shift_id", active_shift_id)
-    lubs = lubs_q.order("updated_at", desc=True).execute().data or []
+        meters = (
+            supabase.table("meter_readings")
+            .select("*")
+            .eq("station_id", sid)
+            .eq("shift_id", active_shift_id)
+            .execute()
+            .data
+            or []
+        )
+        disps = (
+            supabase.table("fuel_dispensing_records")
+            .select("*")
+            .eq("station_id", sid)
+            .eq("shift_id", active_shift_id)
+            .order("recorded_at", desc=True)
+            .execute()
+            .data
+            or []
+        )
+        recons = (
+            supabase.table("payment_reconciliations")
+            .select("*")
+            .eq("station_id", sid)
+            .eq("shift_id", active_shift_id)
+            .execute()
+            .data
+            or []
+        )
+        lubs = (
+            supabase.table("lubricant_sales")
+            .select("*")
+            .eq("station_id", sid)
+            .eq("shift_id", active_shift_id)
+            .order("updated_at", desc=True)
+            .execute()
+            .data
+            or []
+        )
+    else:
+        meters = []
+        disps = []
+        recons = []
+        lubs = []
 
     primary_disp = dispensers[0] if dispensers else None
     disp_name_map = {d["id"]: d.get("name") or d.get("dispenser_number") for d in dispensers}

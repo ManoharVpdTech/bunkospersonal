@@ -16,6 +16,7 @@ export type AuthStatus =
  */
 export interface AuthUser {
   id: string;
+  dealerId?: string;
   fullName: string;
   email: string;
   phone?: string;

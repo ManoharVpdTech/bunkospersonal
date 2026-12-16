@@ -83,9 +83,55 @@ def get_plane_for_role(role: str) -> str:
 
 
 def resolve_dealer_id(dealer_id: Optional[str], current_user: Dict[str, Any]) -> str:
-    if not dealer_id or dealer_id in {"dealer-1", "org-01"} or dealer_id.startswith("usr-"):
-        return current_user.get("dealer_id") or "dealer-01"
-    return dealer_id
+    requested_id = dealer_id.strip() if isinstance(dealer_id, str) else None
+    if not requested_id or requested_id in {"dealer-1", "org-01"} or requested_id.startswith("usr-"):
+        requested_id = None
+
+    user_dealer_id = current_user.get("dealer_id")
+    if current_user.get("role") == "SUPER_ADMIN":
+        return requested_id or user_dealer_id or "dealer-01"
+
+    if not user_dealer_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your account is not assigned to a dealer.",
+        )
+    if requested_id and requested_id != user_dealer_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have access to this dealer's records.",
+        )
+    return user_dealer_id
+
+
+def get_authorized_station_ids(current_user: Dict[str, Any]) -> Optional[set[str]]:
+    """Return stations the user may access; None means platform-wide access."""
+    role = current_user.get("role")
+    if role == "SUPER_ADMIN":
+        return None
+
+    dealer_id = current_user.get("dealer_id")
+    if not dealer_id:
+        return set()
+
+    query = supabase.table("stations").select("id").eq("dealer_id", dealer_id)
+    if role != "DEALER_OWNER":
+        assigned = current_user.get("assigned_stations") or current_user.get("station_ids") or []
+        if not assigned:
+            return set()
+        query = query.in_("id", assigned)
+
+    rows = query.execute().data or []
+    return {row["id"] for row in rows}
+
+
+def require_station_access(station_id: str, current_user: Dict[str, Any]) -> None:
+    allowed = get_authorized_station_ids(current_user)
+    if allowed is not None and station_id not in allowed:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have access to this station's records.",
+        )
 
 
 def hash_password(password: str, salt: Optional[str] = None) -> str:

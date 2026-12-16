@@ -33,12 +33,10 @@ export function useCredit() {
   const isDealer = user?.role === "DEALER_OWNER";
   const isManager = user?.role === "STATION_MANAGER";
   
-  // Scoping
-  const dealerId = "dealer-01";
+  // The backend also verifies this against the authenticated user's dealer.
+  const dealerId = user?.dealerId ?? "";
 
   const fetchData = React.useCallback(async () => {
-    if (!dealerId) return;
-    
     // Attendants should not use this hook or get credit data unless explicitly allowed.
     // For now, if not dealer or manager, return empty
     if (!isDealer && !isManager) {
@@ -88,7 +86,7 @@ export function useCredit() {
 
   const createCustomer = React.useCallback(
     async (data: CreditCustomerFormData) => {
-      if (!dealerId) return;
+      if (!user || (!isDealer && !isManager)) return;
       setIsMutating(true);
       try {
         await creditService.createCustomer(dealerId, data);
@@ -97,7 +95,7 @@ export function useCredit() {
         setIsMutating(false);
       }
     },
-    [dealerId, fetchData]
+    [dealerId, fetchData, user, isDealer, isManager]
   );
 
   const updateCustomer = React.useCallback(
@@ -128,7 +126,7 @@ export function useCredit() {
 
   const recordPayment = React.useCallback(
     async (data: CreditPaymentFormData) => {
-      if (!dealerId || !user) return;
+      if (!user || (!isDealer && !isManager)) return;
       setIsMutating(true);
       try {
         await creditService.recordPayment(dealerId, user.id, data);
@@ -137,7 +135,7 @@ export function useCredit() {
         setIsMutating(false);
       }
     },
-    [dealerId, user, fetchData]
+    [dealerId, user, fetchData, isDealer, isManager]
   );
 
   const getAging = React.useCallback(async (customerId: string): Promise<CreditAgingBucket> => {

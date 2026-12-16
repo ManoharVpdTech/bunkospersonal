@@ -4,7 +4,7 @@ from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from auth_utils import get_current_user, require_roles
+from auth_utils import get_authorized_station_ids, get_current_user, require_roles, require_station_access, resolve_dealer_id
 from database import supabase
 
 router = APIRouter(prefix="/stations", tags=["stations"])
@@ -69,8 +69,15 @@ def get_stations(
     _user: Dict[str, Any] = Depends(get_current_user),
 ):
     query = supabase.table("stations").select("*")
+    allowed_station_ids = get_authorized_station_ids(_user)
     if dealerId:
-        query = query.eq("dealer_id", dealerId)
+        query = query.eq("dealer_id", resolve_dealer_id(dealerId, _user))
+    elif _user.get("role") != "SUPER_ADMIN":
+        query = query.eq("dealer_id", resolve_dealer_id(None, _user))
+    if allowed_station_ids is not None:
+        if not allowed_station_ids:
+            return []
+        query = query.in_("id", sorted(allowed_station_ids))
     if status_filter and status_filter != "ALL":
         query = query.eq("status", status_filter)
 
@@ -100,8 +107,18 @@ def get_station_summary(
 ):
     query = supabase.table("stations").select("id, status, dispenser_count, tank_count")
     if dealerId:
-        query = query.eq("dealer_id", dealerId)
-    rows = query.execute().data or []
+        query = query.eq("dealer_id", resolve_dealer_id(dealerId, _user))
+    elif _user.get("role") != "SUPER_ADMIN":
+        query = query.eq("dealer_id", resolve_dealer_id(None, _user))
+    allowed_station_ids = get_authorized_station_ids(_user)
+    if allowed_station_ids is not None:
+        if not allowed_station_ids:
+            rows = []
+        else:
+            query = query.in_("id", sorted(allowed_station_ids))
+            rows = query.execute().data or []
+    else:
+        rows = query.execute().data or []
     counts = _compute_equipment_counts()
 
     total_dispensers = sum(counts["dispensers"].get(r["id"], r.get("dispenser_count", 0)) for r in rows)
@@ -121,6 +138,7 @@ def get_station_by_id(
     station_id: str,
     _user: Dict[str, Any] = Depends(get_current_user),
 ):
+    require_station_access(station_id, _user)
     res = supabase.table("stations").select("*").eq("id", station_id).limit(1).execute()
     rows = res.data or []
     if not rows:

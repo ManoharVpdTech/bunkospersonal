@@ -9,10 +9,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Star, MessageSquareWarning, RefreshCw, QrCode } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-
-const STATION_ID = "stn-001"; // In production, derive from auth context
+import { useShell } from "@/components/layout/ShellContext";
 
 export function CustomerFeedbackView() {
+  const { currentStation } = useShell();
+  const stationId = currentStation?.id;
   const [submissions, setSubmissions] = React.useState<CustomerSubmission[]>([]);
   const [filter, setFilter] = React.useState<"all" | "complaint" | "feedback">("all");
   const [showQR, setShowQR] = React.useState(false);
@@ -21,7 +22,15 @@ export function CustomerFeedbackView() {
 
   React.useEffect(() => {
     let active = true;
-    getSubmissions()
+    setIsLoading(true);
+    if (!stationId) {
+      setSubmissions([]);
+      setIsLoading(false);
+      return () => {
+        active = false;
+      };
+    }
+    getSubmissions(stationId)
       .then((data) => {
         if (!active) return;
         setOrigin(window.location.origin);
@@ -33,12 +42,16 @@ export function CustomerFeedbackView() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [stationId]);
 
   async function refresh() {
+    if (!stationId) {
+      setSubmissions([]);
+      return;
+    }
     setIsLoading(true);
     try {
-      const data = await getSubmissions();
+      const data = await getSubmissions(stationId);
       setSubmissions(data);
     } finally {
       setIsLoading(false);
@@ -52,7 +65,7 @@ export function CustomerFeedbackView() {
 
   const filtered = submissions.filter((s) => filter === "all" || s.type === filter);
   const newCount = submissions.filter((s) => s.status === "new").length;
-  const qrUrl = `${origin}/qr/scan`;
+  const qrUrl = stationId ? `${origin}/qr/${encodeURIComponent(stationId)}` : "";
 
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-6">
