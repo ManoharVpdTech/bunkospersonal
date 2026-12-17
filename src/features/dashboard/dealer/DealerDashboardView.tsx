@@ -15,13 +15,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Fuel, RefreshCw, IndianRupee } from "lucide-react";
+import { Building2, ChevronRight, Fuel, IndianRupee, RefreshCw } from "lucide-react";
+import Link from "next/link";
+import { ROUTES } from "@/lib/constants/routes";
 
 import { DealerRevenueSummaryCards } from "./DealerRevenueSummaryCards";
-import { DealerSalesPerformanceCards } from "./DealerSalesPerformanceCards";
 import { DealerRevenueTrendCard } from "./DealerRevenueTrendCard";
-import { DealerStationRevenueTable } from "./DealerStationRevenueTable";
-import { DealerFuelRevenueBreakdown } from "./DealerFuelRevenueBreakdown";
 import { DealerPaymentCollectionSummary } from "./DealerPaymentCollectionSummary";
 import { DealerTopStationsRank } from "./DealerTopStationsRank";
 import { DealerRevenueAlerts } from "./DealerRevenueAlerts";
@@ -40,8 +39,8 @@ export function DealerDashboardView() {
     selectedStationId
   );
 
-  if (isLoading && !data) {
-    return <DashboardLoadingState />;
+  if (isLoading) {
+    return <DashboardLoadingState kpiColumns={4} kpiCount={4} />;
   }
 
   if (error || !data) {
@@ -70,8 +69,8 @@ export function DealerDashboardView() {
     <div className="space-y-5 pb-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <h1>Sales overview</h1>
-          <p className="text-muted-foreground">Compare station revenue and review collections</p>
+          <h1>Executive Overview</h1>
+          <p className="text-muted-foreground">Consolidated revenue trajectory, top station performance, and actionable alerts.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <div className="w-44 max-w-full">
@@ -108,12 +107,11 @@ export function DealerDashboardView() {
         </div>
       </div>
 
-      {/* 2. REVENUE SUMMARY (Top-level KPI Cards) */}
-      <DealerRevenueSummaryCards metrics={data.revenueMetrics} sales={data.salesMetrics} />
+      {/* 2. EXECUTIVE REVENUE SUMMARY (4 Key KPIs) */}
+      <DealerRevenueSummaryCards metrics={data.revenueMetrics} />
 
-      {/* 3. STATION COMPARISON & FUEL VOLUMES */}
+      {/* 3. REVENUE TREND & TOP PERFORMING STATIONS (No duplicate table) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Large Revenue Chart (2 Columns on Desktop) */}
         <div className="lg:col-span-2">
           <DealerRevenueTrendCard
             trendByRange={data.revenueTrendByRange}
@@ -123,57 +121,35 @@ export function DealerDashboardView() {
           />
         </div>
 
-        <section className="rounded-[14px] border bg-card p-5">
-          <h2 className="text-lg font-semibold">Fuel sales</h2>
-          <p className="text-sm text-muted-foreground">Volume by fuel type</p>
-          <dl className="mt-3 max-h-64 divide-y divide-border overflow-y-auto">
-            {data.fuelRevenueBreakdown?.map(item => (
-              <div key={item.code} className="flex flex-wrap justify-between gap-2 py-4 text-sm">
-                <dt>{item.fuelType}</dt>
-                <dd className="font-semibold text-primary">{item.volume.toLocaleString("en-IN", { maximumFractionDigits: 6 })} {item.unit}</dd>
-              </div>
-            ))}
-          </dl>
-          {!data.fuelRevenueBreakdown?.length && (
-            <p className="text-sm text-muted-foreground">No fuel sales to show for this selection</p>
-          )}
-        </section>
+        <div className="flex flex-col gap-2">
+          <DealerTopStationsRank
+            rankings={data.stationRankings}
+            onSelectStation={(id) => setSelectedStationId(id === selectedStationId ? "ALL" : id)}
+            className="border-border bg-card flex-1"
+          />
+          <Button variant="ghost" size="sm" asChild className="h-7 text-xs justify-end gap-1 text-muted-foreground">
+            <Link href={ROUTES.DEALER.STATIONS}>
+              <Building2 className="h-3.5 w-3.5" />
+              <span>View All Stations</span>
+              <ChevronRight className="h-3.5 w-3.5" />
+            </Link>
+          </Button>
+        </div>
       </div>
 
-      <DealerStationRevenueTable
-        rankings={data.stationRankings}
-        selectedStationId={selectedStationId}
-        onSelectStation={(id) => setSelectedStationId(id === selectedStationId ? "ALL" : id)}
-        className="border-border bg-card"
-      />
-
-      <DealerSalesPerformanceCards metrics={data.salesMetrics} revenue={data.revenueMetrics} />
-      <DealerTopStationsRank
-        rankings={data.stationRankings}
-        onSelectStation={(id) => setSelectedStationId(id)}
-      />
-
-      {/* 6. REVENUE BREAKDOWN BY FUEL TYPE & PAYMENT COLLECTION SUMMARY */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-        {/* Revenue by Fuel Type */}
-        <DealerFuelRevenueBreakdown
-          fuelRevenue={data.fuelRevenueBreakdown}
-          className="border-border bg-card"
-        />
-
-        {/* Payment & Collection Summary */}
+      {/* 4. PAYMENT COLLECTIONS SUMMARY & ACTIONABLE REVENUE ALERTS */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <DealerPaymentCollectionSummary
           paymentBreakdown={data.paymentBreakdown}
           reconciliationRate={data.metrics.reconciliationRate.rawNumericValue || 99.8}
           className="border-border bg-card"
         />
-      </div>
 
-      {/* 7. BUSINESS INSIGHTS & REVENUE ALERTS */}
-      <DealerRevenueAlerts
-        alerts={data.revenueAlerts}
-        className="border-border bg-card"
-      />
+        <DealerRevenueAlerts
+          alerts={data.revenueAlerts}
+          className="border-border bg-card"
+        />
+      </div>
     </div>
   );
 }

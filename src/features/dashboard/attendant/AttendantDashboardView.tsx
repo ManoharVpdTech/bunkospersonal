@@ -7,7 +7,6 @@ import { dashboardService } from "@/features/dashboard/services/dashboardService
 import { useLubricants } from "@/features/lubricants/hooks/useLubricants";
 import { useAttendantShiftHistory } from "@/features/shifts/hooks/useAttendantShiftHistory";
 import { useSales } from "@/features/sales/hooks/useSales";
-import { formatLubricantBaseQty } from "@/features/lubricants/services/lubricantService";
 import { getTodayDateString } from "@/mocks/lubricants/lubricantMockData";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { DashboardMetricGrid } from "@/components/dashboard/DashboardMetricGrid";
@@ -25,8 +24,6 @@ import {
   FileText,
   AlertCircle,
   CreditCard,
-  Droplets,
-  ChevronRight,
   Send,
   Package,
 } from "lucide-react";
@@ -40,13 +37,13 @@ export function AttendantDashboardView() {
   );
 
   const { data, isLoading, isRefreshing, error, refresh } = useDashboardData(fetcher);
-  const { activeShift } = useAttendantShiftHistory();
-  const { summary: lubSummary } = useLubricants(
+  const { activeShift, isLoading: isShiftLoading } = useAttendantShiftHistory();
+  const { summary: lubSummary, isLoading: isLubLoading } = useLubricants(
     activeShift
       ? { stationId: activeShift.stationId, shiftId: activeShift.id }
       : { saleDate: getTodayDateString() }
   );
-  const { allReconciliations } = useSales();
+  const { allReconciliations, isLoading: isSalesLoading } = useSales();
 
   const shiftRecons = React.useMemo(() => {
     if (!activeShift) return [];
@@ -73,8 +70,10 @@ export function AttendantDashboardView() {
   const totalHandover = cashAmt + upiAmt + cardAmt;
   const reconStatus = activeRecon?.status ?? null;
 
-  if (isLoading) {
-    return <DashboardLoadingState />;
+  const isCombinedLoading = isLoading || (!data && (isShiftLoading || isLubLoading || isSalesLoading));
+
+  if (isCombinedLoading || isLoading) {
+    return <DashboardLoadingState kpiColumns={4} kpiCount={4} />;
   }
 
   if (error || !data) {
@@ -299,48 +298,6 @@ export function AttendantDashboardView() {
       </div>
 
       <DashboardMetricGrid metrics={kpis} columns={4} />
-
-      {/* Lubricant sales */}
-      <Card className="border-border bg-card">
-        <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div className="h-10 w-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-              <Droplets className="h-5 w-5" />
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm font-semibold text-foreground">
-                  Lubricants &amp; Additives Stock Readings
-                </h3>
-                <Badge variant="outline" size="sm" className="text-xs font-mono">
-                  {lubSummary?.totalEntries ?? 0} Items Logged Today
-                </Badge>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Record Opening &amp; Closing stock counts for station lubricants (bottles, packets, jars &amp; cans).
-              </p>
-              <div className="flex items-center gap-4 text-xs font-mono text-muted-foreground pt-0.5 flex-wrap">
-                <span>
-                  Today Total: <strong className="text-foreground">{formatCurrency(lubSummary?.totalRevenue ?? 0)}</strong>
-                </span>
-                <span>
-                  Liquid: <strong className="text-foreground">{formatLubricantBaseQty(lubSummary?.totalLiquidMl ?? 0, "ml")}</strong>
-                </span>
-                <span>
-                  Packets: <strong className="text-foreground">{lubSummary?.totalPacketsSold ?? 0}</strong>
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <Button asChild size="sm" className="text-xs font-semibold gap-1.5 shrink-0">
-            <Link href={`${ROUTES.ATTENDANT.METER_READINGS}?work=lubricants`}>
-              <span>Open Lubricants Shift Work</span>
-              <ChevronRight className="h-4 w-4" />
-            </Link>
-          </Button>
-        </CardContent>
-      </Card>
 
       {/* 4. Recent Customer Slips & Shift Alerts */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">

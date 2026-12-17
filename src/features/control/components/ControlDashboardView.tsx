@@ -9,7 +9,6 @@ import {
   Layers,
   AlertTriangle,
   Headphones,
-  CheckCircle2,
   ChevronRight,
   ShieldCheck,
   ExternalLink,
@@ -30,7 +29,7 @@ export function ControlDashboardView() {
   const { data, isLoading, isRefreshing, error, refresh } = useControlDashboard();
 
   if (isLoading && !data) {
-    return <DashboardLoadingState />;
+    return <DashboardLoadingState kpiColumns={5} kpiCount={5} />;
   }
 
   if (error || !data) {
@@ -58,29 +57,21 @@ export function ControlDashboardView() {
         }
       />
 
-      {/* 2. Top-Level Platform KPIs (6 Columns) */}
+      {/* 2. Top-Level Platform KPIs (5 Columns — removed redundant Active Orgs card) */}
       <div className="space-y-2">
         <h2 className="text-xs font-semibold tracking-normal text-muted-foreground">
-          Platform Scale & Connectivity
+          Platform Scale &amp; Connectivity
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
           {/* Organizations */}
           <MetricCard
             title="Organizations"
             value={metrics.totalOrganizations}
-            secondaryValue={`${metrics.activeOrganizations} Active`}
+            secondaryValue={`${metrics.activeOrganizations} Active · ${metrics.trialOrganizations} Trial`}
             badge={{ text: "Multi-Tenant", variant: "info" }}
             icon={<Building2 className="h-4 w-4 text-primary" />}
           />
 
-          {/* Active Organizations */}
-          <MetricCard
-            title="Active organizations"
-            value={metrics.activeOrganizations}
-            secondaryValue={`${metrics.trialOrganizations} in Trial`}
-            badge={{ text: "Healthy", variant: "success" }}
-            icon={<CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
-          />
 
           {/* Stations */}
           <MetricCard
@@ -166,7 +157,7 @@ export function ControlDashboardView() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {data.recentOrganizations.map((org) => (
+                    {data.recentOrganizations.slice(0, 5).map((org) => (
                       <TableRow key={org.id} className="hover:bg-muted/40">
                         <TableCell className="font-medium text-xs">
                           <div>
@@ -241,7 +232,7 @@ export function ControlDashboardView() {
               </div>
             </CardHeader>
             <CardContent className="p-4 pt-1 space-y-2.5">
-              {data.recentSupportIssues.map((issue) => (
+              {data.recentSupportIssues.slice(0, 4).map((issue) => (
                 <div
                   key={issue.id}
                   className="rounded-lg border border-border p-3 bg-card space-y-1 hover:border-primary/40 transition-colors"
@@ -286,7 +277,7 @@ export function ControlDashboardView() {
               </div>
             </CardHeader>
             <CardContent className="p-4 pt-1 space-y-3">
-              {data.recentAuditLogs.map((log) => (
+              {data.recentAuditLogs.slice(0, 4).map((log) => (
                 <div key={log.id} className="text-xs border-b border-border/50 pb-2 last:border-0 last:pb-0">
                   <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
                     <span>{log.actor}</span>

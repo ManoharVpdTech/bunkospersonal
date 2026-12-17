@@ -96,12 +96,13 @@ export function useLubricants(initialFilter?: LubricantFilter) {
 
   React.useEffect(() => {
     let active = true;
-    Promise.allSettled([
-      lubricantService.getEntries(filter),
-      lubricantService.getSummary(filter),
-      lubricantService.fetchCatalog(),
-    ])
-      .then(([entriesRes, summaryRes, catalogRes]) => {
+    const run = async () => {
+      try {
+        const [entriesRes, summaryRes, catalogRes] = await Promise.allSettled([
+          lubricantService.getEntries(filter),
+          lubricantService.getSummary(filter),
+          lubricantService.fetchCatalog(),
+        ]);
         if (!active) return;
         if (catalogRes.status === "fulfilled" && catalogRes.value.length > 0) {
           setCatalog(catalogRes.value);
@@ -119,10 +120,11 @@ export function useLubricants(initialFilter?: LubricantFilter) {
         if (summaryRes.status === "fulfilled") {
           setSummary(summaryRes.value);
         }
-      })
-      .finally(() => {
+      } finally {
         if (active) setIsLoading(false);
-      });
+      }
+    };
+    run();
 
     return () => {
       active = false;

@@ -48,51 +48,59 @@ export function ControlFeatureConfigView() {
         description="Check which features are enabled for each plan and organization"
       />
 
-      {/* 2. Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <MetricCard
-          title="Total Features"
-          value={features.length}
-          secondaryValue="BunkOS Domain Capabilities"
-          icon={<Sliders className="h-4 w-4 text-primary" />}
-        />
-        <MetricCard
-          title="Globally Enabled"
-          value={enabledGlobalCount}
-          secondaryValue="Available in Production"
-          badge={{ text: "Active", variant: "success" }}
-          icon={<CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
-        />
-        <MetricCard
-          title="Beta / Early Access"
-          value={betaGlobalCount}
-          secondaryValue="Selective Deployment"
-          badge={{ text: "Beta", variant: "warning" }}
-          icon={<Sparkles className="h-4 w-4 text-amber-600 dark:text-amber-400" />}
-        />
-      </div>
-
-      {/* 3. Global Platform Feature Flags Table */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-sm font-semibold tracking-normal text-muted-foreground">
-              Global Platform Capabilities
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Controls whether a feature module is globally operational on BunkOS.
-            </p>
+      {isLoading ? (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-28 w-full rounded-lg" />
+            ))}
           </div>
-        </div>
-
-        {isLoading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
               <Skeleton key={i} className="h-16 w-full rounded-lg" />
             ))}
           </div>
-        ) : (
-          <div className="rounded-lg border border-border bg-card overflow-hidden">
+        </div>
+      ) : (
+        <>
+          {/* 2. Metrics */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <MetricCard
+              title="Total Features"
+              value={features.length}
+              secondaryValue="BunkOS Domain Capabilities"
+              icon={<Sliders className="h-4 w-4 text-primary" />}
+            />
+            <MetricCard
+              title="Globally Enabled"
+              value={enabledGlobalCount}
+              secondaryValue="Available in Production"
+              badge={{ text: "Active", variant: "success" }}
+              icon={<CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
+            />
+            <MetricCard
+              title="Beta / Early Access"
+              value={betaGlobalCount}
+              secondaryValue="Selective Deployment"
+              badge={{ text: "Beta", variant: "warning" }}
+              icon={<Sparkles className="h-4 w-4 text-amber-600 dark:text-amber-400" />}
+            />
+          </div>
+
+          {/* 3. Global Platform Feature Flags Table */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-sm font-semibold tracking-normal text-muted-foreground">
+                  Global Platform Capabilities
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Controls whether a feature module is globally operational on BunkOS.
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-border bg-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -156,7 +164,6 @@ export function ControlFeatureConfigView() {
               </TableBody>
             </Table>
           </div>
-        )}
       </div>
 
       {/* 4. Organization-Level Feature Overrides Matrix */}
@@ -253,6 +260,8 @@ export function ControlFeatureConfigView() {
           )}
         </CardContent>
       </Card>
+        </>
+      )}
     </div>
   );
 }
