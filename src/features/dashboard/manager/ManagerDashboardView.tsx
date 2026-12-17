@@ -70,8 +70,8 @@ export function ManagerDashboardView() {
     [managerName, refresh]
   );
 
-  if (isLoading) {
-    return <DashboardLoadingState />;
+  if (isLoading && !data) {
+    return <DashboardLoadingState variant="manager" />;
   }
 
   if (error || !data) {

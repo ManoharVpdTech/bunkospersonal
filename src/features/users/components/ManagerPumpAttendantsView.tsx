@@ -1,5 +1,6 @@
 "use client";
 
+import { MetricsSkeleton, ListSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import {
   Users,
@@ -62,7 +63,6 @@ import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/status/StatusBadge";
 import { ShiftStatusBadge } from "@/features/shifts/components/ShiftStatusBadge";
 import { EmptyState } from "@/components/common/EmptyState";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useShell } from "@/components/layout/ShellContext";
@@ -72,7 +72,7 @@ import { format } from "date-fns";
 
 export function ManagerPumpAttendantsView() {
   const { user } = useAuth();
-  const { currentStation } = useShell();
+  const { currentStation, isStationLoading } = useShell();
 
   const stationId = currentStation?.id || user?.stationId || "stn-01";
   const stationName = currentStation?.name || user?.stationName || "Assigned Station";
@@ -261,12 +261,8 @@ export function ManagerPumpAttendantsView() {
         )}
 
         {/* 1. Summary Cards */}
-        {isLoading && !summary ? (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {[1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} className="h-24 w-full rounded-lg" />
-            ))}
-          </div>
+        {isStationLoading || (isLoading && !summary) ? (
+          <MetricsSkeleton grid="grid-cols-2 lg:grid-cols-4 gap-4" />
         ) : (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <Card className="border-border bg-card">
@@ -374,12 +370,8 @@ export function ManagerPumpAttendantsView() {
         </div>
 
         {/* 3. Table / Mobile Cards */}
-        {isLoading && !filteredAttendants.length ? (
-          <div className="space-y-3">
-            {[1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-16 w-full rounded-lg" />
-            ))}
-          </div>
+        {isStationLoading || (isLoading && !filteredAttendants.length) ? (
+          <ListSkeleton />
         ) : filteredAttendants.length === 0 ? (
           <EmptyState
             icon={Users}

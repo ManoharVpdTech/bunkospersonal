@@ -1,5 +1,6 @@
 "use client";
 
+import { ListSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import {
   CheckCircle2,
@@ -67,6 +68,7 @@ export function LubricantShiftDetailDialog({
 
   const shiftId = group?.shiftId;
 
+  const [resolvedShift, setResolvedShift] = React.useState<string>();
   React.useEffect(() => {
     if (!open || !shiftId) return;
     let active = true;
@@ -77,6 +79,9 @@ export function LubricantShiftDetailDialog({
       })
       .catch(() => {
         if (active) setLubRecon(null);
+      })
+      .finally(() => {
+        if (active) setResolvedShift(shiftId);
       });
     return () => {
       active = false;
@@ -194,7 +199,9 @@ export function LubricantShiftDetailDialog({
           </div>
 
           {/* Lubricant Payment Handover Card (if submitted from Step 3) */}
-          {lubRecon && (
+          {open && shiftId && resolvedShift !== shiftId ? (
+            <ListSkeleton rows={2} />
+          ) : lubRecon && (
             <div className="rounded-lg border bg-muted/15 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
               <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">

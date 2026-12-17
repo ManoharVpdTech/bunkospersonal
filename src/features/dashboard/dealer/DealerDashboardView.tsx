@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import * as React from "react";
 import { useShell } from "@/components/layout/ShellContext";
 import { useDashboardData } from "@/features/dashboard/hooks/useDashboardData";
@@ -27,7 +28,7 @@ import { DealerTopStationsRank } from "./DealerTopStationsRank";
 import { DealerRevenueAlerts } from "./DealerRevenueAlerts";
 
 export function DealerDashboardView() {
-  const { stations } = useShell();
+  const { stations, isStationLoading } = useShell();
   const [selectedStationId, setSelectedStationId] = React.useState<string>("ALL");
 
   const fetcher = React.useCallback(
@@ -41,7 +42,7 @@ export function DealerDashboardView() {
   );
 
   if (isLoading && !data) {
-    return <DashboardLoadingState />;
+    return <DashboardLoadingState variant="dealer" />;
   }
 
   if (error || !data) {
@@ -75,20 +76,24 @@ export function DealerDashboardView() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <div className="w-44 max-w-full">
-            <Select value={selectedStationId} onValueChange={setSelectedStationId}>
-              <SelectTrigger aria-label="Filter sales by station" className="h-10 gap-2 bg-card [&>span]:truncate">
-                <Fuel className="size-4 shrink-0" />
-                <SelectValue placeholder="Filter by station" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ALL">All stations</SelectItem>
-                {stations.map((stn) => (
-                  <SelectItem key={stn.id} value={stn.id}>
-                    {stn.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {isStationLoading ? (
+              <Skeleton className="h-10 w-full" />
+            ) : (
+              <Select value={selectedStationId} onValueChange={setSelectedStationId}>
+                <SelectTrigger aria-label="Filter sales by station" className="h-10 gap-2 bg-card [&>span]:truncate">
+                  <Fuel className="size-4 shrink-0" />
+                  <SelectValue placeholder="Filter by station" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">All stations</SelectItem>
+                  {stations.map((stn) => (
+                    <SelectItem key={stn.id} value={stn.id}>
+                      {stn.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           </div>
 
           {data.lastRefreshedAt && (

@@ -1,5 +1,7 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
+import { ListSkeleton, MetricsSkeleton, TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import {
   Sliders,
@@ -15,7 +17,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
   SelectContent,
@@ -49,28 +50,32 @@ export function ControlFeatureConfigView() {
       />
 
       {/* 2. Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <MetricCard
-          title="Total Features"
-          value={features.length}
-          secondaryValue="BunkOS Domain Capabilities"
-          icon={<Sliders className="h-4 w-4 text-primary" />}
-        />
-        <MetricCard
-          title="Globally Enabled"
-          value={enabledGlobalCount}
-          secondaryValue="Available in Production"
-          badge={{ text: "Active", variant: "success" }}
-          icon={<CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
-        />
-        <MetricCard
-          title="Beta / Early Access"
-          value={betaGlobalCount}
-          secondaryValue="Selective Deployment"
-          badge={{ text: "Beta", variant: "warning" }}
-          icon={<Sparkles className="h-4 w-4 text-amber-600 dark:text-amber-400" />}
-        />
-      </div>
+      {isLoading && !features.length ? (
+        <MetricsSkeleton count={3} grid="grid-cols-1 sm:grid-cols-3 gap-4" />
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <MetricCard
+            title="Total Features"
+            value={features.length}
+            secondaryValue="BunkOS Domain Capabilities"
+            icon={<Sliders className="h-4 w-4 text-primary" />}
+          />
+          <MetricCard
+            title="Globally Enabled"
+            value={enabledGlobalCount}
+            secondaryValue="Available in Production"
+            badge={{ text: "Active", variant: "success" }}
+            icon={<CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
+          />
+          <MetricCard
+            title="Beta / Early Access"
+            value={betaGlobalCount}
+            secondaryValue="Selective Deployment"
+            badge={{ text: "Beta", variant: "warning" }}
+            icon={<Sparkles className="h-4 w-4 text-amber-600 dark:text-amber-400" />}
+          />
+        </div>
+      )}
 
       {/* 3. Global Platform Feature Flags Table */}
       <div className="space-y-3">
@@ -86,11 +91,7 @@ export function ControlFeatureConfigView() {
         </div>
 
         {isLoading ? (
-          <div className="space-y-3">
-            {[1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-16 w-full rounded-lg" />
-            ))}
-          </div>
+          <TableSkeleton />
         ) : (
           <div className="rounded-lg border border-border bg-card overflow-hidden">
             <Table>
@@ -177,27 +178,31 @@ export function ControlFeatureConfigView() {
 
             {/* Organization Selector */}
             <div className="w-[240px]">
-              <Select
-                value={currentOrg?.id || ""}
-                onValueChange={(val) => setSelectedOrgId(val)}
-              >
-                <SelectTrigger className="h-8 text-xs bg-background">
-                  <SelectValue placeholder="Select Organization" />
-                </SelectTrigger>
-                <SelectContent>
-                  {organizations.map((org) => (
-                    <SelectItem key={org.id} value={org.id}>
-                      {org.name} ({org.subscriptionPlan})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {isLoading && !organizations.length ? (
+                <Skeleton className="h-8 w-full" />
+              ) : (
+                <Select
+                  value={currentOrg?.id || ""}
+                  onValueChange={(val) => setSelectedOrgId(val)}
+                >
+                  <SelectTrigger className="h-8 text-xs bg-background">
+                    <SelectValue placeholder="Select Organization" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {organizations.map((org) => (
+                      <SelectItem key={org.id} value={org.id}>
+                        {org.name} ({org.subscriptionPlan})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
           </div>
         </CardHeader>
 
         <CardContent className="p-4 pt-1">
-          {currentOrg && (
+          {isLoading && !organizations.length ? <ListSkeleton rows={3} /> : currentOrg && (
             <div className="space-y-3">
               <div className="rounded-lg border border-border p-3 bg-muted/30 flex items-center justify-between text-xs">
                 <div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { getSubmissions, markReviewed, CustomerSubmission } from "@/lib/customerSubmissions";
@@ -12,13 +13,14 @@ import { format } from "date-fns";
 import { useShell } from "@/components/layout/ShellContext";
 
 export function CustomerFeedbackView() {
-  const { currentStation } = useShell();
+  const { currentStation, isStationLoading } = useShell();
   const stationId = currentStation?.id;
   const [submissions, setSubmissions] = React.useState<CustomerSubmission[]>([]);
   const [filter, setFilter] = React.useState<"all" | "complaint" | "feedback">("all");
   const [showQR, setShowQR] = React.useState(false);
   const [origin, setOrigin] = React.useState("");
   const [isLoading, setIsLoading] = React.useState(true);
+  const waiting = isStationLoading || (isLoading && !submissions.length);
 
   React.useEffect(() => {
     let active = true;
@@ -73,7 +75,7 @@ export function CustomerFeedbackView() {
         <div>
           <h1 className="text-xl font-semibold">Customer Feedback & Complaints</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            {newCount > 0 ? `${newCount} new submission${newCount > 1 ? "s" : ""}` : "All caught up"}
+            {waiting ? <InlineSkeleton className="w-32" /> : newCount > 0 ? `${newCount} new submission${newCount > 1 ? "s" : ""}` : "All caught up"}
           </p>
         </div>
         <div className="flex gap-2">
@@ -113,7 +115,7 @@ export function CustomerFeedbackView() {
         ))}
       </div>
 
-      {isLoading ? (
+      {waiting ? (
         <div className="flex flex-col gap-3">
           {[1, 2, 3].map((i) => (
             <div key={i} className="border rounded-xl p-4 bg-card space-y-2">

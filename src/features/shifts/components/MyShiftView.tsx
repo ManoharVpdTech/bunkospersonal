@@ -1,3 +1,4 @@
+import { SectionSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { useAttendantShiftHistory } from "../hooks/useAttendantShiftHistory";
 import { Shift } from "@/types/shift";
@@ -37,10 +38,7 @@ export function MyShiftView() {
 
   if (isLoading) {
     return (
-      <div className="space-y-4 max-w-2xl mx-auto animate-pulse">
-        <div className="h-40 bg-card rounded-lg border border-border"></div>
-        <div className="h-64 bg-card rounded-lg border border-border"></div>
-      </div>
+      <div className="mx-auto max-w-2xl"><SectionSkeleton rows={4} /></div>
     );
   }
 

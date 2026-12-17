@@ -1,5 +1,7 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
+import { MetricsSkeleton, TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import {
   Fuel,
@@ -20,7 +22,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ControlStatusBadge } from "./ControlStatusBadge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/common/EmptyState";
 import {
   Select,
@@ -42,7 +43,7 @@ export function ControlStationsView() {
   const [selectedOrgId, setSelectedOrgId] = React.useState<string>("ALL");
   const [statusFilter, setStatusFilter] = React.useState<string>("ALL");
 
-  const { organizations } = useOrganizations();
+  const { organizations, isLoading: organizationsLoading } = useOrganizations();
   const { stations, isLoading } = usePlatformStations({
     search: searchQuery,
     organizationId: selectedOrgId,
@@ -70,27 +71,31 @@ export function ControlStationsView() {
       />
 
       {/* 2. Metric Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <MetricCard
-          title="Total Stations"
-          value={totalStations}
-          secondaryValue="Across All Tenants"
-          icon={<Fuel className="h-4 w-4 text-primary" />}
-        />
-        <MetricCard
-          title="Active Operational"
-          value={activeStations}
-          secondaryValue={`${Math.round((activeStations / (totalStations || 1)) * 100)}% Online`}
-          badge={{ text: "Healthy", variant: "success" }}
-          icon={<CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
-        />
-        <MetricCard
-          title="Dispensers Deployed"
-          value={totalDispensers}
-          secondaryValue="Pump Hardware Nodes"
-          icon={<Building2 className="h-4 w-4 text-primary" />}
-        />
-      </div>
+      {isLoading && !stations.length ? (
+        <MetricsSkeleton count={3} grid="grid-cols-1 sm:grid-cols-3 gap-4" />
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <MetricCard
+            title="Total Stations"
+            value={totalStations}
+            secondaryValue="Across All Tenants"
+            icon={<Fuel className="h-4 w-4 text-primary" />}
+          />
+          <MetricCard
+            title="Active Operational"
+            value={activeStations}
+            secondaryValue={`${Math.round((activeStations / (totalStations || 1)) * 100)}% Online`}
+            badge={{ text: "Healthy", variant: "success" }}
+            icon={<CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
+          />
+          <MetricCard
+            title="Dispensers Deployed"
+            value={totalDispensers}
+            secondaryValue="Pump Hardware Nodes"
+            icon={<Building2 className="h-4 w-4 text-primary" />}
+          />
+        </div>
+      )}
 
       {/* 3. Filter Bar */}
       <div className="rounded-lg border border-border bg-card p-4">
@@ -107,19 +112,23 @@ export function ControlStationsView() {
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Organization Filter */}
-            <Select value={selectedOrgId} onValueChange={setSelectedOrgId}>
-              <SelectTrigger className="h-9 text-xs w-[180px] bg-background">
-                <SelectValue placeholder="All Organizations" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ALL">All Organizations ({organizations.length})</SelectItem>
-                {organizations.map((org) => (
-                  <SelectItem key={org.id} value={org.id}>
-                    {org.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {organizationsLoading && !organizations.length ? (
+              <Skeleton className="h-9 w-[180px]" />
+            ) : (
+              <Select value={selectedOrgId} onValueChange={setSelectedOrgId}>
+                <SelectTrigger className="h-9 text-xs w-[180px] bg-background">
+                  <SelectValue placeholder="All Organizations" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">All Organizations ({organizations.length})</SelectItem>
+                  {organizations.map((org) => (
+                    <SelectItem key={org.id} value={org.id}>
+                      {org.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
 
             {/* Status Filter */}
             <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -138,11 +147,7 @@ export function ControlStationsView() {
 
       {/* 4. Stations Table / Cards */}
       {isLoading && stations.length === 0 ? (
-        <div className="space-y-3">
-          {[1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-16 w-full rounded-lg" />
-          ))}
-        </div>
+        <TableSkeleton />
       ) : stations.length === 0 ? (
         <EmptyState
           icon={Fuel}

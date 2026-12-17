@@ -1,12 +1,12 @@
 "use client";
 
+import { TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { Plus, Fuel, SearchX, AlertCircle } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { EmptyState } from "@/components/common/EmptyState";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   MeterReading,
   ShiftMeterReadingsFormData,
@@ -186,14 +186,9 @@ export function MeterReadingManagementView({ forcedRole }: MeterReadingManagemen
       />
 
       {/* Main Content Area */}
-      {isLoading ? (
-        <div className="space-y-3">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
-        </div>
-      ) : filteredAndSortedReadings.length === 0 ? (
+      {isLoading && !readings.length ? (
+          <TableSkeleton columns={8} />
+        ) : filteredAndSortedReadings.length === 0 ? (
         <div className="rounded-lg border bg-card p-6">
           {searchQuery ||
           stationFilter !== "ALL" ||

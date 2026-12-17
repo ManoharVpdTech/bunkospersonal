@@ -1,3 +1,4 @@
+import { MetricsSkeleton, ChartSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { useAnalytics } from "../hooks/useAnalytics";
 import { AnalyticsFilterBar } from "./AnalyticsFilterBar";
@@ -39,20 +40,13 @@ export function AnalyticsManagementView() {
         loading={loading}
       />
       
-      {loading || !data ? (
-        <div className="flex flex-col gap-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[1, 2, 3, 4].map(i => <div key={i} className="h-24 bg-muted/50 animate-pulse rounded-xl" />)}
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="h-64 bg-muted/50 animate-pulse rounded-xl" />
-            <div className="h-64 bg-muted/50 animate-pulse rounded-xl" />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[1, 2, 3].map(i => <div key={i} className="h-48 bg-muted/50 animate-pulse rounded-xl" />)}
-          </div>
-        </div>
-      ) : (
+      {!data && loading ? (
+          <>
+          <MetricsSkeleton />
+          <div className="grid gap-6 lg:grid-cols-2"><ChartSkeleton /><ChartSkeleton donut /></div>
+          <MetricsSkeleton count={3} grid="md:grid-cols-3 gap-6" />
+        </>
+        ) : !data ? null : (
         <div className="space-y-6 animate-in fade-in duration-500">
           
           {/* Key Metrics Row */}

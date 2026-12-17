@@ -1,5 +1,7 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
+import { InlineSkeleton, SectionSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import Link from "next/link";
 import {
@@ -117,6 +119,7 @@ export function AttendantLubricantsView({
   } = useAttendantShiftHistory(externalShiftId);
   const {
     allReconciliations,
+    isLoading: salesLoading,
     getShiftExpected,
     saveSalesAndPayment,
     submitShiftReconciliation,
@@ -147,6 +150,7 @@ export function AttendantLubricantsView({
   const [cardDraft, setCardDraft] = React.useState<string | null>(null);
   const [otherDraft, setOtherDraft] = React.useState<string | null>(null);
 
+  const [expectedShift, setExpectedShift] = React.useState<string>();
   const [shiftExpected, setShiftExpected] = React.useState<ShiftExpectedBreakdown | null>(null);
   const [confirmOpen, setConfirmOpen] = React.useState(false);
   const [localSubmitted, setLocalSubmitted] = React.useState(false);
@@ -185,9 +189,14 @@ export function AttendantLubricantsView({
     let cancelled = false;
     getShiftExpected(shiftId, stationId)
       .then((res) => {
-        if (!cancelled) setShiftExpected(res);
+        if (!cancelled) {
+          setShiftExpected(res);
+          setExpectedShift(shiftId);
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) setExpectedShift(shiftId);
+      });
     return () => {
       cancelled = true;
     };
@@ -766,7 +775,7 @@ export function AttendantLubricantsView({
     }
   };
 
-  const isLoading = shiftsLoading || lubsLoading;
+  const isLoading = shiftsLoading || lubsLoading || (salesLoading && !allReconciliations.length);
   const isMutating = lubsMutating || salesMutating;
   const combinedError = lubError || salesError;
   const isManagerRole = role === "STATION_MANAGER" || role === "DEALER_OWNER" || role === "SUPER_ADMIN";
@@ -778,15 +787,6 @@ export function AttendantLubricantsView({
   };
 
   const renderStockCards = (mode: "opening" | "closing") => {
-    if (isLoading && entries.length === 0) {
-      return (
-        <div className="space-y-3 animate-pulse">
-          <div className="h-32 rounded-lg bg-card border border-border" />
-          <div className="h-32 rounded-lg bg-card border border-border" />
-        </div>
-      );
-    }
-
     if (catalog.length === 0) {
       return (
         <Card className="border-dashed">
@@ -1193,7 +1193,7 @@ export function AttendantLubricantsView({
                   Lubricants Shift Work
                 </h1>
                 <Badge variant="outline" className="font-mono text-xs">
-                  {shiftCode}
+                  {shiftsLoading && !currentShift ? <InlineSkeleton /> : shiftCode}
                 </Badge>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -1214,13 +1214,17 @@ export function AttendantLubricantsView({
       )}
 
       {/* Shift Switcher (Active + Finalized) */}
-      <AttendantShiftHistorySelector
-        activeShift={activeShift}
-        historicalShifts={historicalShifts}
-        selectedShiftId={selectedShiftId}
-        onSelectShift={handleSelectShift}
-        isHistorical={isReadOnly}
-      />
+      {shiftsLoading && !currentShift ? (
+        <Skeleton className="h-10 w-full" />
+      ) : (
+        <AttendantShiftHistorySelector
+          activeShift={activeShift}
+          historicalShifts={historicalShifts}
+          selectedShiftId={selectedShiftId}
+          onSelectShift={handleSelectShift}
+          isHistorical={isReadOnly}
+        />
+      )}
 
       {isFuelSubmittedOpenForLubs && !isShiftAlreadySubmitted && (
         <Alert className="border-sky-200 bg-sky-50/70 text-sky-950 dark:border-sky-800 dark:bg-sky-950/30 dark:text-sky-100 py-2.5">
@@ -1234,6 +1238,8 @@ export function AttendantLubricantsView({
         </Alert>
       )}
 
+      {(isLoading && !entries.length) || (shiftsLoading && !currentShift) ? <SectionSkeleton form rows={4} /> : (
+      <>
       {/* 4-Step Wizard Tabs */}
       <div className="flex rounded-lg border border-border overflow-hidden">
         {STEPS.map((s, i) => {
@@ -1456,14 +1462,14 @@ export function AttendantLubricantsView({
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Lubricant Sales Expected (Open − Close)</span>
                 <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">
-                  {formatCurrency(lubExpected)}
+                  {expectedShift !== shiftId ? <InlineSkeleton className="w-20" /> : formatCurrency(lubExpected)}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Total Collected Entered</span>
                 <span className="font-mono font-semibold">{formatCurrency(totalCashEntered)}</span>
               </div>
-              {lubExpected > 0 && (
+              {expectedShift !== shiftId ? <Skeleton className="h-4 w-full" /> : lubExpected > 0 && (
                 <div
                   className={cn(
                     "flex justify-between border-t pt-2 font-semibold",
@@ -1645,6 +1651,9 @@ export function AttendantLubricantsView({
             )}
           </div>
         </div>
+      )}
+
+      </>
       )}
 
       {/* Confirmation Dialog */}

@@ -30,7 +30,7 @@ export function ControlDashboardView() {
   const { data, isLoading, isRefreshing, error, refresh } = useControlDashboard();
 
   if (isLoading && !data) {
-    return <DashboardLoadingState />;
+    return <DashboardLoadingState variant="platform" />;
   }
 
   if (error || !data) {

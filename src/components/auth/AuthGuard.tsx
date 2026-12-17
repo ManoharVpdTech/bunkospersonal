@@ -7,7 +7,6 @@ import { canRoleAccessRoute, isPublicRoute } from "@/lib/auth/guards";
 import { UserRole, AppPlane } from "@/types/common";
 import { ROUTES } from "@/lib/constants/routes";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Fuel } from "lucide-react";
 
 interface AuthGuardProps {
   children: React.ReactNode;
@@ -60,16 +59,11 @@ export function AuthGuard({
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
         <div className="flex flex-col items-center gap-4 max-w-sm w-full text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md animate-pulse">
-            <Fuel className="h-6 w-6" />
-          </div>
+          <Skeleton className="size-12 rounded-xl" />
           <div className="space-y-2 w-full">
             <Skeleton className="h-4 w-1/2 mx-auto" />
             <Skeleton className="h-3 w-3/4 mx-auto" />
           </div>
-          <p className="text-xs text-muted-foreground">
-            Verifying station access & session security...
-          </p>
         </div>
       </div>
     );
@@ -78,16 +72,11 @@ export function AuthGuard({
   const redirectFallback = (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
       <div className="flex flex-col items-center gap-4 max-w-sm w-full text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md animate-pulse">
-          <Fuel className="h-6 w-6" />
-        </div>
+        <Skeleton className="size-12 rounded-xl" />
         <div className="space-y-2 w-full">
           <Skeleton className="h-4 w-1/2 mx-auto" />
           <Skeleton className="h-3 w-3/4 mx-auto" />
         </div>
-        <p className="text-xs text-muted-foreground">
-          Loading workspace...
-        </p>
       </div>
     </div>
   );

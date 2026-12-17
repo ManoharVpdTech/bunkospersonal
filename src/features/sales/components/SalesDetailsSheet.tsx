@@ -1,5 +1,6 @@
 "use client";
 
+import { ListSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import {
   Sheet,
@@ -67,6 +68,7 @@ export function SalesDetailsSheet({
   const recStationId = group?.stationId;
   const recShiftId = group?.shiftId;
 
+  const [resolvedShift, setResolvedShift] = React.useState<string>();
   React.useEffect(() => {
     if (!open || !recStationId || !recShiftId) return;
     let active = true;
@@ -77,6 +79,9 @@ export function SalesDetailsSheet({
       })
       .catch(() => {
         if (active) setLubEntries([]);
+      })
+      .finally(() => {
+        if (active) setResolvedShift(recShiftId);
       });
     return () => {
       active = false;
@@ -326,7 +331,9 @@ export function SalesDetailsSheet({
           />
 
           {/* Itemized Lubricant Sales Breakdown */}
-          {visibleLubEntries.length > 0 && (
+          {open && recStationId && recShiftId && resolvedShift !== recShiftId ? (
+            <ListSkeleton rows={2} />
+          ) : visibleLubEntries.length > 0 && (
             <div className="rounded-lg border bg-card p-3.5 space-y-3">
               <h4 className="font-semibold text-xs text-foreground tracking-normal flex items-center gap-1.5">
                 <Droplets className="h-3.5 w-3.5 text-amber-600" />

@@ -1,5 +1,6 @@
 "use client";
 
+import { TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -52,7 +53,7 @@ function getCurrentMonth() {
 
 export function DailyFuelRegisterView() {
   const { user } = useAuth();
-  const { currentStation } = useShell();
+  const { currentStation, isStationLoading } = useShell();
   const stationId =
     (currentStation?.id && currentStation.id !== "ALL" ? currentStation.id : null) ||
     user?.stationId ||
@@ -77,6 +78,7 @@ export function DailyFuelRegisterView() {
 
   const queryKey = `${stationId}:${month}:${fuelTypeCode}`;
   const loading = entriesState.key !== queryKey;
+  const showSkeleton = loading || isStationLoading;
   const entries = React.useMemo(
     () => (entriesState.key === queryKey ? entriesState.rows : []),
     [entriesState, queryKey]
@@ -357,19 +359,19 @@ export function DailyFuelRegisterView() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="rounded-lg border p-3 bg-muted/20">
               <p className="text-xs text-muted-foreground uppercase font-semibold">Total Receipts ({fuelTypeCode})</p>
-              <p className="text-lg font-semibold font-mono mt-0.5">{loading ? "…" : `${n(totals.receipts)} L`}</p>
+              <p className="text-lg font-semibold font-mono mt-0.5">{showSkeleton ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-5 w-20" /> : `${n(totals.receipts)} L`}</p>
             </div>
             <div className="rounded-lg border p-3 bg-muted/20">
               <p className="text-xs text-muted-foreground uppercase font-semibold">Meter Sales ({fuelTypeCode})</p>
-              <p className="text-lg font-semibold font-mono mt-0.5">{loading ? "…" : `${n(totals.meterSales)} L`}</p>
+              <p className="text-lg font-semibold font-mono mt-0.5">{showSkeleton ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-5 w-20" /> : `${n(totals.meterSales)} L`}</p>
             </div>
             <div className="rounded-lg border p-3 bg-amber-50/60 dark:bg-amber-950/20">
               <p className="text-xs text-amber-700 dark:text-amber-400 uppercase font-semibold">Pump Testing (-)</p>
-              <p className="text-lg font-semibold font-mono mt-0.5 text-amber-700 dark:text-amber-400">{loading ? "…" : `${n(totals.pumpTesting)} L`}</p>
+              <p className="text-lg font-semibold font-mono mt-0.5 text-amber-700 dark:text-amber-400">{showSkeleton ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-5 w-20" /> : `${n(totals.pumpTesting)} L`}</p>
             </div>
             <div className="rounded-lg border p-3 bg-emerald-50/60 dark:bg-emerald-950/20">
               <p className="text-xs text-emerald-700 dark:text-emerald-400 uppercase font-semibold">Actual Sales ({fuelTypeCode})</p>
-              <p className="text-lg font-semibold font-mono mt-0.5 text-emerald-700 dark:text-emerald-400">{loading ? "…" : `${n(totals.actualSales)} L`}</p>
+              <p className="text-lg font-semibold font-mono mt-0.5 text-emerald-700 dark:text-emerald-400">{showSkeleton ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-5 w-20" /> : `${n(totals.actualSales)} L`}</p>
             </div>
           </div>
 
@@ -392,13 +394,9 @@ export function DailyFuelRegisterView() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {loading ? (
-                  <TableRow>
-                    <TableCell colSpan={12} className="text-center py-8 text-xs text-muted-foreground">
-                      Loading live {fuelTypeCode} daily register...
-                    </TableCell>
-                  </TableRow>
-                ) : entries.length === 0 ? (
+                {showSkeleton ? (
+          <TableRow><TableCell colSpan={12} className="p-0"><TableSkeleton columns={12} header={false} /></TableCell></TableRow>
+        ) : entries.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={12} className="text-center py-8 text-xs text-muted-foreground">
                       No daily register entries recorded yet for {fuelTypeCode} in {month}. Click &quot;Sync Today&quot; after logging shifts, tankers, or dip readings.

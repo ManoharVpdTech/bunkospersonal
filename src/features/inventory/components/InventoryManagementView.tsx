@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineSkeleton, TankSkeleton, TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import Link from "next/link";
 import { Plus, SearchX, AlertCircle, RefreshCw, SlidersHorizontal, Fuel, History, Ruler } from "lucide-react";
@@ -9,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { EmptyState } from "@/components/common/EmptyState";
-import { Skeleton } from "@/components/ui/skeleton";
 import { FuelInventory, InventoryAdjustmentFormData } from "@/types/inventory";
 import { UserRole } from "@/types/common";
 import { useInventory } from "../hooks/useInventory";
@@ -206,17 +206,13 @@ export function InventoryManagementView({ forcedRole }: InventoryManagementViewP
               Station Tank Stock Availability
             </h3>
             <span className="text-xs text-muted-foreground">
-              {inventories.length} Storage Tanks
+              {loading && !inventories.length ? <InlineSkeleton /> : inventories.length} Storage Tanks
             </span>
           </div>
 
-          {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {[1, 2, 3, 4].map((i) => (
-                <Skeleton key={i} className="h-36 w-full rounded-lg" />
-              ))}
-            </div>
-          ) : inventories.length === 0 ? (
+          {loading && !inventories.length ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{[1,2,3,4].map(i => <TankSkeleton key={i} />)}</div>
+        ) : inventories.length === 0 ? (
             <EmptyState
               icon={Fuel}
               title="No storage tanks configured"
@@ -242,7 +238,7 @@ export function InventoryManagementView({ forcedRole }: InventoryManagementViewP
             </TabsTrigger>
             <TabsTrigger value="movements" className="flex items-center gap-2 text-xs">
               <History className="h-4 w-4" />
-              Movement Ledger ({movements.length})
+              Movement Ledger ({loading && !movements.length ? <InlineSkeleton /> : movements.length})
             </TabsTrigger>
           </TabsList>
 
@@ -264,12 +260,9 @@ export function InventoryManagementView({ forcedRole }: InventoryManagementViewP
               pendingAdjustmentsCount={summary.pendingAdjustmentsCount}
             />
 
-            {loading ? (
-              <div className="flex flex-col gap-3">
-                <Skeleton className="h-10 w-full rounded-lg" />
-                <Skeleton className="h-64 w-full rounded-lg" />
-              </div>
-            ) : inventories.length === 0 ? (
+            {loading && !inventories.length ? (
+          <TableSkeleton columns={8} />
+        ) : inventories.length === 0 ? (
               <EmptyState
                 icon={SearchX}
                 title="No inventory records found"
@@ -309,7 +302,8 @@ export function InventoryManagementView({ forcedRole }: InventoryManagementViewP
 
           {/* TAB 2: Physical Movement Ledger */}
           <TabsContent value="movements" className="flex flex-col gap-4 mt-4">
-            <InventoryMovementTable
+            {loading && !movements.length ? <TableSkeleton /> : (
+<InventoryMovementTable
               movements={movements}
               filter={movementFilter}
               onFilterChange={setMovementFilter}
@@ -321,6 +315,7 @@ export function InventoryManagementView({ forcedRole }: InventoryManagementViewP
               userMap={userMap}
               isDealer={isDealer}
             />
+        )}
           </TabsContent>
         </Tabs>
       )}

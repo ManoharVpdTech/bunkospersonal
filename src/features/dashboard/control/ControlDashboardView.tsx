@@ -24,8 +24,8 @@ export function ControlDashboardView() {
 
   const { data, isLoading, isRefreshing, error, refresh } = useDashboardData(fetcher);
 
-  if (isLoading) {
-    return <DashboardLoadingState />;
+  if (isLoading && !data) {
+    return <DashboardLoadingState variant="control" />;
   }
 
   if (error || !data) {

@@ -1,6 +1,6 @@
+import { TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { CreditCustomer, CreditAgingBucket } from "@/types/credit";
-import { Loader2 } from "lucide-react";
 import { useCredit } from "../hooks/useCredit";
 
 interface CreditAgingViewProps {
@@ -27,10 +27,7 @@ export function CreditAgingView({ customer }: CreditAgingViewProps) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-8 text-muted-foreground">
-        <Loader2 className="h-6 w-6 animate-spin mr-2" />
-        Calculating Aging...
-      </div>
+      <TableSkeleton />
     );
   }
 

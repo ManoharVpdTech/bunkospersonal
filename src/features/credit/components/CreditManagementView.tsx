@@ -1,5 +1,6 @@
 "use client";
 
+import { MetricsSkeleton, TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -85,19 +86,9 @@ export function CreditManagementView() {
     }
   };
 
-  if (loading) {
+  if (loading && !summary) {
     return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <Skeleton className="h-8 w-64 mb-2" />
-            <Skeleton className="h-4 w-96" />
-          </div>
-          <Skeleton className="h-10 w-32" />
-        </div>
-        <CreditSummaryCards summary={null} loading />
-        <Skeleton className="h-[400px] w-full rounded-xl" />
-      </div>
+      <div className="space-y-6"><Skeleton className="h-7 w-56" /><MetricsSkeleton count={5} grid="gap-4 sm:grid-cols-2 lg:grid-cols-5" /><TableSkeleton /></div>
     );
   }
 

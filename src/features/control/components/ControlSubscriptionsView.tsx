@@ -1,5 +1,7 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
+import { ListSkeleton, MetricsSkeleton, TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import {
   CheckCircle2,
@@ -16,7 +18,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ControlStatusBadge } from "./ControlStatusBadge";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
   DialogContent,
@@ -75,35 +76,39 @@ export function ControlSubscriptionsView() {
       />
 
       {/* 2. Top Metric KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard
-          title="Active Subscriptions"
-          value={activeCount}
-          secondaryValue="Paying Customers"
-          badge={{ text: "Active", variant: "success" }}
-          icon={<CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
-        />
-        <MetricCard
-          title="Active Trial Tenants"
-          value={trialCount}
-          secondaryValue="14-Day Free Evaluation"
-          badge={{ text: "Evaluating", variant: "info" }}
-          icon={<Clock className="h-4 w-4 text-primary" />}
-        />
-        <MetricCard
-          title="Past Due / In Arrears"
-          value={pastDueCount}
-          secondaryValue={pastDueCount > 0 ? "Requires Followup" : "Zero Arrears"}
-          badge={pastDueCount > 0 ? { text: "Action Needed", variant: "warning" } : undefined}
-          icon={<AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400" />}
-        />
-        <MetricCard
-          title="Monthly Recurring Run Rate"
-          value={formatCurrency(totalMrr)}
-          secondaryValue="Contracted SaaS Revenue"
-          icon={<CreditCard className="h-4 w-4 text-primary" />}
-        />
-      </div>
+      {isLoading && !subscriptions.length ? (
+        <MetricsSkeleton count={4} grid="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" />
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <MetricCard
+            title="Active Subscriptions"
+            value={activeCount}
+            secondaryValue="Paying Customers"
+            badge={{ text: "Active", variant: "success" }}
+            icon={<CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
+          />
+          <MetricCard
+            title="Active Trial Tenants"
+            value={trialCount}
+            secondaryValue="14-Day Free Evaluation"
+            badge={{ text: "Evaluating", variant: "info" }}
+            icon={<Clock className="h-4 w-4 text-primary" />}
+          />
+          <MetricCard
+            title="Past Due / In Arrears"
+            value={pastDueCount}
+            secondaryValue={pastDueCount > 0 ? "Requires Followup" : "Zero Arrears"}
+            badge={pastDueCount > 0 ? { text: "Action Needed", variant: "warning" } : undefined}
+            icon={<AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400" />}
+          />
+          <MetricCard
+            title="Monthly Recurring Run Rate"
+            value={formatCurrency(totalMrr)}
+            secondaryValue="Contracted SaaS Revenue"
+            icon={<CreditCard className="h-4 w-4 text-primary" />}
+          />
+        </div>
+      )}
 
       {/* 3. Available SaaS Plans Catalog */}
       <div className="space-y-3">
@@ -111,52 +116,60 @@ export function ControlSubscriptionsView() {
           <h2 className="text-sm font-semibold tracking-normal text-muted-foreground">
             Platform Plan Definitions
           </h2>
-          <span className="text-xs text-muted-foreground font-mono">{plans.length} Tiers Configured</span>
+          {isLoading && !plans.length ? (
+            <Skeleton className="h-3 w-28" />
+          ) : (
+            <span className="text-xs text-muted-foreground font-mono">{plans.length} Tiers Configured</span>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {plans.map((plan) => (
-            <Card key={plan.id} className="border-border bg-card flex flex-col justify-between">
-              <CardHeader className="p-4 pb-2">
-                <div className="flex items-center justify-between">
-                  <Badge variant="outline" size="sm" className="font-mono font-semibold uppercase text-xs">
-                    {plan.code}
-                  </Badge>
-                  <span className="font-mono text-xs font-semibold text-emerald-600">
-                    {plan.subscriberCount} Subscribers
-                  </span>
-                </div>
-                <CardTitle className="text-base font-semibold text-foreground pt-1">{plan.name}</CardTitle>
-                <CardDescription className="text-xs text-muted-foreground line-clamp-2">
-                  {plan.description}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-4 pt-2 space-y-3">
-                <div className="flex items-baseline gap-1 border-y border-border/50 py-2">
-                  <span className="text-2xl font-semibold font-mono text-foreground">
-                    {formatCurrency(plan.pricePerMonth)}
-                  </span>
-                  <span className="text-xs text-muted-foreground font-mono">/ station mo</span>
-                </div>
+        {isLoading && !plans.length ? (
+          <div className="grid gap-4 md:grid-cols-3">{[1, 2, 3].map(i => <ListSkeleton key={i} rows={3} />)}</div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {plans.map((plan) => (
+              <Card key={plan.id} className="border-border bg-card flex flex-col justify-between">
+                <CardHeader className="p-4 pb-2">
+                  <div className="flex items-center justify-between">
+                    <Badge variant="outline" size="sm" className="font-mono font-semibold uppercase text-xs">
+                      {plan.code}
+                    </Badge>
+                    <span className="font-mono text-xs font-semibold text-emerald-600">
+                      {plan.subscriberCount} Subscribers
+                    </span>
+                  </div>
+                  <CardTitle className="text-base font-semibold text-foreground pt-1">{plan.name}</CardTitle>
+                  <CardDescription className="text-xs text-muted-foreground line-clamp-2">
+                    {plan.description}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="p-4 pt-2 space-y-3">
+                  <div className="flex items-baseline gap-1 border-y border-border/50 py-2">
+                    <span className="text-2xl font-semibold font-mono text-foreground">
+                      {formatCurrency(plan.pricePerMonth)}
+                    </span>
+                    <span className="text-xs text-muted-foreground font-mono">/ station mo</span>
+                  </div>
 
-                <div className="space-y-1.5 text-xs text-muted-foreground">
-                  <div className="flex justify-between">
-                    <span>Station Quota:</span>
-                    <span className="font-mono font-medium text-foreground">Up to {plan.maxStations} Stations</span>
+                  <div className="space-y-1.5 text-xs text-muted-foreground">
+                    <div className="flex justify-between">
+                      <span>Station Quota:</span>
+                      <span className="font-mono font-medium text-foreground">Up to {plan.maxStations} Stations</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>User Accounts:</span>
+                      <span className="font-mono font-medium text-foreground">Up to {plan.maxUsers} Users</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Feature Modules:</span>
+                      <span className="font-mono font-medium text-foreground">{plan.features.length} Enabled</span>
+                    </div>
                   </div>
-                  <div className="flex justify-between">
-                    <span>User Accounts:</span>
-                    <span className="font-mono font-medium text-foreground">Up to {plan.maxUsers} Users</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Feature Modules:</span>
-                    <span className="font-mono font-medium text-foreground">{plan.features.length} Enabled</span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* 4. Organization Subscriptions Table */}
@@ -166,11 +179,7 @@ export function ControlSubscriptionsView() {
         </h2>
 
         {isLoading ? (
-          <div className="space-y-3">
-            {[1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-16 w-full rounded-lg" />
-            ))}
-          </div>
+          <TableSkeleton />
         ) : (
           <div className="rounded-lg border border-border bg-card overflow-hidden">
             <Table>
