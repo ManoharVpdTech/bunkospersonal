@@ -43,12 +43,18 @@ export function ShellProvider({
   const [selectedStationId, setSelectedStationId] = React.useState<string | null>("stn-01");
   const [isStationLoading, setIsStationLoading] = React.useState(false);
 
+  const authUserId = auth.user?.id;
+  const authPreferredStationId = auth.user?.stationId;
+  const hasLoadedStationsRef = React.useRef(false);
+
   React.useEffect(() => {
-    if (!auth.isAuthenticated || !auth.user) return;
+    if (!auth.isAuthenticated || !authUserId) return;
     let active = true;
 
     async function loadStations() {
-      setIsStationLoading(true);
+      if (!hasLoadedStationsRef.current) {
+        setIsStationLoading(true);
+      }
       try {
         const fetched = await stationService.getStations();
         if (!active || !fetched.length) return;
@@ -64,10 +70,10 @@ export function ShellProvider({
           nozzleCount: s.nozzleCount ?? 0,
           tankCount: s.tankCount ?? 0,
         }));
+        hasLoadedStationsRef.current = true;
         setStations(summaries);
-        const preferredId = auth.user?.stationId;
-        if (preferredId && summaries.some((s) => s.id === preferredId)) {
-          setSelectedStationId(preferredId);
+        if (authPreferredStationId && summaries.some((s) => s.id === authPreferredStationId)) {
+          setSelectedStationId(authPreferredStationId);
         } else {
           setSelectedStationId((prev) =>
             prev && summaries.some((s) => s.id === prev) ? prev : summaries[0].id
@@ -84,7 +90,7 @@ export function ShellProvider({
     return () => {
       active = false;
     };
-  }, [auth.isAuthenticated, auth.user]);
+  }, [auth.isAuthenticated, authUserId, authPreferredStationId]);
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [notifications, setNotifications] = React.useState<SystemNotification[]>(mockNotifications);

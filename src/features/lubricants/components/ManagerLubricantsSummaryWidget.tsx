@@ -475,6 +475,8 @@ export function ManagerLubricantsSummaryWidget({
               </TableBody>
             </Table>
           </div>
+            )}
+          </>
         )}
       </CardContent>
 

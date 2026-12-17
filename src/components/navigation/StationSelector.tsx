@@ -39,13 +39,13 @@ export function StationSelector({ className, showLocation = true }: StationSelec
     );
   }, [stations, searchQuery]);
 
-  if (isStationLoading) {
+  if (isStationLoading && stations.length === 0) {
     return (
-      <div className="flex items-center gap-2 h-9 px-3 border border-border rounded-md bg-card w-36 sm:w-[220px]">
-        <Skeleton className="h-4 w-4 rounded-full" />
-        <div className="space-y-1 flex-1">
+      <div className="flex items-center gap-2 h-9 px-2.5 border border-border rounded-md bg-card w-[200px] sm:w-[240px]">
+        <Skeleton className="h-5 w-5 rounded shrink-0" />
+        <div className="space-y-1 flex-1 min-w-0">
           <Skeleton className="h-3 w-3/4" />
-          <Skeleton className="h-2 w-1/2" />
+          <Skeleton className="h-2.5 w-1/2" />
         </div>
       </div>
     );

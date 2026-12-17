@@ -239,8 +239,9 @@ export function ControlSubscriptionsView() {
               </TableBody>
             </Table>
           </div>
-        )}
       </div>
+        </>
+      )}
 
       {/* 5. Change Subscription Confirmation Dialog */}
       <Dialog open={isChangeOpen} onOpenChange={setIsChangeOpen}>

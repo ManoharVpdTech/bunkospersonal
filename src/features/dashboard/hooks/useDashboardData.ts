@@ -23,6 +23,8 @@ export function useDashboardData<T>(
     let isSubscribed = true;
 
     const runFetch = async () => {
+      setIsLoading(true);
+      setError(null);
       try {
         const result = await fetcher();
         if (isSubscribed) {

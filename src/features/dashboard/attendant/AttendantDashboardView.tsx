@@ -9,7 +9,6 @@ import { dashboardService } from "@/features/dashboard/services/dashboardService
 import { useLubricants } from "@/features/lubricants/hooks/useLubricants";
 import { useAttendantShiftHistory } from "@/features/shifts/hooks/useAttendantShiftHistory";
 import { useSales } from "@/features/sales/hooks/useSales";
-import { formatLubricantBaseQty } from "@/features/lubricants/services/lubricantService";
 import { getTodayDateString } from "@/mocks/lubricants/lubricantMockData";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { DashboardMetricGrid } from "@/components/dashboard/DashboardMetricGrid";
@@ -27,8 +26,6 @@ import {
   FileText,
   AlertCircle,
   CreditCard,
-  Droplets,
-  ChevronRight,
   Send,
   Package,
 } from "lucide-react";

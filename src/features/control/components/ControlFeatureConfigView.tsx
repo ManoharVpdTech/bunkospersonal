@@ -157,7 +157,6 @@ export function ControlFeatureConfigView() {
               </TableBody>
             </Table>
           </div>
-        )}
       </div>
 
       {/* 4. Organization-Level Feature Overrides Matrix */}
@@ -258,6 +257,8 @@ export function ControlFeatureConfigView() {
           )}
         </CardContent>
       </Card>
+        </>
+      )}
     </div>
   );
 }
