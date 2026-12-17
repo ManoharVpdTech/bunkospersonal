@@ -274,130 +274,139 @@ export function ManagerLubricantsSummaryWidget({
           </Alert>
         )}
 
-        {/* Live KPI Strip (computed directly from real DB entries) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="rounded-lg border border-border bg-muted/20 p-3">
-            <span className="text-xs tracking-normal text-muted-foreground block">
-              {effectiveScope === "today" ? "Today's Lub Revenue" : "Total Lub Revenue"}
-            </span>
-            <span className="text-base font-semibold font-mono text-foreground">
-              {isLoading && entries.length === 0 ? "—" : formatCurrency(liveStats.totalRevenue)}
-            </span>
-            <span className="text-xs text-muted-foreground block mt-0.5">
-              {liveStats.verifiedCount} verified • {liveStats.pendingVerificationCount} pending
-            </span>
-          </div>
-          <div className="rounded-lg border border-border bg-muted/20 p-3">
-            <span className="text-xs tracking-normal text-muted-foreground flex items-center gap-1">
-              <Gauge className="h-3 w-3 text-primary" />
-              Opening / Closing
-            </span>
-            <span className="text-base font-semibold font-mono text-foreground">
-              {liveStats.totalOpeningQty}{" "}
-              <span className="text-xs font-normal text-muted-foreground">/</span>{" "}
-              {liveStats.totalClosingQty}
-            </span>
-            <span className="text-xs text-muted-foreground block mt-0.5">
-              Across {shiftGroups.length} shift group(s)
-            </span>
-          </div>
-          <div className="rounded-lg border border-border bg-muted/20 p-3">
-            <span className="text-xs tracking-normal text-muted-foreground block">
-              Units Sold (Open − Close)
-            </span>
-            <span className="text-base font-semibold font-mono text-foreground">
-              {liveStats.totalSoldQty}
-            </span>
-            <span className="text-xs text-muted-foreground block mt-0.5">
-              {scopedEntries.length} product line(s)
-            </span>
-          </div>
-          <div className="rounded-lg border border-border bg-muted/20 p-3">
-            <span className="text-xs tracking-normal text-muted-foreground flex items-center gap-1">
-              <Package className="h-3 w-3 text-primary" />
-              Volume / Packets
-            </span>
-            <span className="text-sm font-semibold font-mono text-foreground block">
-              {formatLubricantBaseQty(liveStats.totalLiquidMl, "ml")}
-            </span>
-            <span className="text-xs text-muted-foreground font-mono">
-              {liveStats.totalPacketsSold} Packets •{" "}
-              {formatLubricantBaseQty(liveStats.totalGreaseGrams, "g")} Grease
-            </span>
-          </div>
-        </div>
-
-        {/* Bunk Lubricant Catalog Quick List with Edit */}
-        <div className="rounded-lg border border-border bg-muted/15 p-3 space-y-2.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold tracking-normal text-muted-foreground">
-              Product catalog ({catalog.length})
-            </span>
-            <Link
-              href={ROUTES.MANAGER.LUBRICANTS}
-              className="text-xs text-primary hover:underline font-medium"
-            >
-              Manage Catalog →
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-            {catalog.map((item) => {
-              const defPack =
-                item.packOptions.find((p) => p.id === item.defaultPackId) ||
-                item.packOptions[0];
-              return (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between gap-2 rounded-md border border-border bg-card px-2.5 py-2"
-                >
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-foreground truncate">
-                      {item.name}
-                    </p>
-                    <p className="text-xs text-muted-foreground truncate">
-                      {item.category} • {defPack?.label} • ₹{defPack?.defaultRate}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-0.5 shrink-0">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7 text-muted-foreground hover:text-foreground"
-                      title={`Edit ${item.name}`}
-                      onClick={() => {
-                        setEditingProduct(item);
-                        setCatalogDialogOpen(true);
-                      }}
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                      title={`Delete ${item.name}`}
-                      onClick={() => setDeleteTarget(item)}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Shift-wise & Attendant-wise Lubricant Submissions (Click to View Details & Verify) */}
         {isLoading && entries.length === 0 ? (
-          <div className="h-28 bg-muted/30 animate-pulse rounded-lg" />
-        ) : shiftGroups.length === 0 ? (
-          <div className="text-center py-6 border border-dashed rounded-lg text-xs text-muted-foreground">
-            No lubricant readings recorded yet for this station.
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="h-20 bg-muted/40 animate-pulse rounded-lg" />
+              ))}
+            </div>
+            <div className="h-28 bg-muted/30 animate-pulse rounded-lg" />
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            {/* Live KPI Strip (computed directly from real DB entries) */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="rounded-lg border border-border bg-muted/20 p-3">
+                <span className="text-xs tracking-normal text-muted-foreground block">
+                  {effectiveScope === "today" ? "Today's Lub Revenue" : "Total Lub Revenue"}
+                </span>
+                <span className="text-base font-semibold font-mono text-foreground">
+                  {formatCurrency(liveStats.totalRevenue)}
+                </span>
+                <span className="text-xs text-muted-foreground block mt-0.5">
+                  {liveStats.verifiedCount} verified • {liveStats.pendingVerificationCount} pending
+                </span>
+              </div>
+              <div className="rounded-lg border border-border bg-muted/20 p-3">
+                <span className="text-xs tracking-normal text-muted-foreground flex items-center gap-1">
+                  <Gauge className="h-3 w-3 text-primary" />
+                  Opening / Closing
+                </span>
+                <span className="text-base font-semibold font-mono text-foreground">
+                  {liveStats.totalOpeningQty}{" "}
+                  <span className="text-xs font-normal text-muted-foreground">/</span>{" "}
+                  {liveStats.totalClosingQty}
+                </span>
+                <span className="text-xs text-muted-foreground block mt-0.5">
+                  Across {shiftGroups.length} shift group(s)
+                </span>
+              </div>
+              <div className="rounded-lg border border-border bg-muted/20 p-3">
+                <span className="text-xs tracking-normal text-muted-foreground block">
+                  Units Sold (Open − Close)
+                </span>
+                <span className="text-base font-semibold font-mono text-foreground">
+                  {liveStats.totalSoldQty}
+                </span>
+                <span className="text-xs text-muted-foreground block mt-0.5">
+                  {scopedEntries.length} product line(s)
+                </span>
+              </div>
+              <div className="rounded-lg border border-border bg-muted/20 p-3">
+                <span className="text-xs tracking-normal text-muted-foreground flex items-center gap-1">
+                  <Package className="h-3 w-3 text-primary" />
+                  Volume / Packets
+                </span>
+                <span className="text-sm font-semibold font-mono text-foreground block">
+                  {formatLubricantBaseQty(liveStats.totalLiquidMl, "ml")}
+                </span>
+                <span className="text-xs text-muted-foreground font-mono">
+                  {liveStats.totalPacketsSold} Packets •{" "}
+                  {formatLubricantBaseQty(liveStats.totalGreaseGrams, "g")} Grease
+                </span>
+              </div>
+            </div>
+
+            {/* Bunk Lubricant Catalog Quick List with Edit */}
+            <div className="rounded-lg border border-border bg-muted/15 p-3 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold tracking-normal text-muted-foreground">
+                  Product catalog ({catalog.length})
+                </span>
+                <Link
+                  href={ROUTES.MANAGER.LUBRICANTS}
+                  className="text-xs text-primary hover:underline font-medium"
+                >
+                  Manage Catalog →
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                {catalog.map((item) => {
+                  const defPack =
+                    item.packOptions.find((p) => p.id === item.defaultPackId) ||
+                    item.packOptions[0];
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-2 rounded-md border border-border bg-card px-2.5 py-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-foreground truncate">
+                          {item.name}
+                        </p>
+                        <p className="text-xs text-muted-foreground truncate">
+                          {item.category} • {defPack?.label} • ₹{defPack?.defaultRate}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-0.5 shrink-0">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7 text-muted-foreground hover:text-foreground"
+                          title={`Edit ${item.name}`}
+                          onClick={() => {
+                            setEditingProduct(item);
+                            setCatalogDialogOpen(true);
+                          }}
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                          title={`Delete ${item.name}`}
+                          onClick={() => setDeleteTarget(item)}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Shift-wise & Attendant-wise Lubricant Submissions (Click to View Details & Verify) */}
+            {shiftGroups.length === 0 ? (
+              <div className="text-center py-6 border border-dashed rounded-lg text-xs text-muted-foreground">
+                No lubricant readings recorded yet for this station.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -464,6 +473,8 @@ export function ManagerLubricantsSummaryWidget({
               </TableBody>
             </Table>
           </div>
+            )}
+          </>
         )}
       </CardContent>
 
