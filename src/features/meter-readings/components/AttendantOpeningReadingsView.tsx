@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { useMeterReadings } from "../hooks/useMeterReadings";
 import { useAttendantShiftHistory } from "@/features/shifts/hooks/useAttendantShiftHistory";
@@ -70,12 +71,9 @@ export function AttendantOpeningReadingsView() {
     }
   }, [existingReadings, currentShift?.id]);
 
-  if (isLoading && !currentShift) {
+  if (isLoading && (!currentShift || !readings.length)) {
     return (
-      <div className="space-y-4 max-w-lg mx-auto animate-pulse">
-        <div className="h-40 bg-card rounded-lg border border-border"></div>
-        <div className="h-64 bg-card rounded-lg border border-border"></div>
-      </div>
+      <div className="mx-auto max-w-lg"><SectionSkeleton form rows={3} /></div>
     );
   }
 

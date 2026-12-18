@@ -1,5 +1,6 @@
 "use client";
 
+import { ListSkeleton, TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -107,7 +108,8 @@ export function MaintenanceManagementView() {
 
         {/* Desktop View */}
         <div className="hidden md:block">
-          <MaintenanceTable
+          {loading && !records.length ? <TableSkeleton /> : (
+            <MaintenanceTable
             records={records}
             stations={stations}
             users={users}
@@ -123,23 +125,28 @@ export function MaintenanceManagementView() {
             onClose={handleClose}
             isDealer={isDealer}
           />
+        )}
         </div>
 
         {/* Mobile View */}
         <div className="block md:hidden">
-          <MaintenanceMobileCardList
-            records={records}
-            stations={stations}
-            users={users}
-            onView={handleView}
-            onAssign={handleAssign}
-            onStart={handleStart}
-            onComplete={handleComplete}
-            onVerify={handleVerifyDialog}
-            onReturn={(d) => handleVerifyDialog(d)}
-            onClose={handleClose}
-            isDealer={isDealer}
-          />
+          {loading && !records.length ? (
+            <ListSkeleton rows={4} />
+          ) : (
+            <MaintenanceMobileCardList
+              records={records}
+              stations={stations}
+              users={users}
+              onView={handleView}
+              onAssign={handleAssign}
+              onStart={handleStart}
+              onComplete={handleComplete}
+              onVerify={handleVerifyDialog}
+              onReturn={(d) => handleVerifyDialog(d)}
+              onClose={handleClose}
+              isDealer={isDealer}
+            />
+          )}
         </div>
       </div>
 

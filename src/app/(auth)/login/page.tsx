@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -432,7 +433,7 @@ export default function LoginPage() {
     <React.Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-background p-4">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+          <div className="w-full max-w-md"><SectionSkeleton form rows={2} /></div>
         </div>
       }
     >

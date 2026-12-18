@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { useMeterReadings } from "../hooks/useMeterReadings";
 import { useSales } from "@/features/sales/hooks/useSales";
@@ -49,8 +50,8 @@ export function AttendantShiftWorkView() {
   const { activeShift, historicalShifts, selectedShift, selectedShiftId, setSelectedShiftId, isHistorical, isLoading: shiftsLoading } = useAttendantShiftHistory();
   const { submitShift, canSubmitShift, isMutating: shiftSubmitMutating, error: shiftSubmitError } = useShifts();
   const { readings, getDispensersForStation, saveShiftReadings, submitShiftReadings, isMutating: readingsMutating, isLoading: readingsLoading, error: readingsError, currentUserId } = useMeterReadings();
-  const { allReconciliations, saveSalesAndPayment, submitShiftReconciliation, isMutating: salesMutating, error: salesError } = useSales();
-  const { prices } = useFuelPrices();
+  const { allReconciliations, isLoading: salesLoading, saveSalesAndPayment, submitShiftReconciliation, isMutating: salesMutating, error: salesError } = useSales();
+  const { prices, loading: pricesLoading } = useFuelPrices();
 
   const isLoading = shiftsLoading || readingsLoading;
   const isMutating = readingsMutating || salesMutating || shiftSubmitMutating;
@@ -369,12 +370,14 @@ export function AttendantShiftWorkView() {
     );
   }
 
-  if (isLoading && !currentShift) {
+  const waitingForAmounts = step !== "Opening" && (
+    (pricesLoading && !prices.length) || (salesLoading && !allReconciliations.length)
+  );
+  if ((isLoading && (!currentShift || !readings.length)) || (currentShift && waitingForAmounts)) {
     return (
-      <div className="space-y-4 max-w-lg mx-auto animate-pulse">
+      <div className="space-y-6 max-w-lg mx-auto pb-24">
         {shiftWorkHeader}
-        <div className="h-40 bg-card rounded-lg border border-border" />
-        <div className="h-64 bg-card rounded-lg border border-border" />
+        <SectionSkeleton form rows={4} />
       </div>
     );
   }

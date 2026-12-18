@@ -1,3 +1,4 @@
+import { SectionSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { useSettings } from "../hooks/useSettings";
 import { ProfileSettings } from "./ProfileSettings";
@@ -14,7 +15,7 @@ interface SettingsManagementViewProps {
 }
 
 export function SettingsManagementView({ roleMode }: SettingsManagementViewProps) {
-  const { currentStation } = useShell();
+  const { currentStation, isStationLoading } = useShell();
   const { user } = useAuth();
   
   // Managers and attendants work in context of their current/assigned station
@@ -50,10 +51,7 @@ export function SettingsManagementView({ roleMode }: SettingsManagementViewProps
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <div className="h-10 w-64 bg-card animate-pulse rounded-lg border border-border" />
-        <div className="h-[400px] bg-card animate-pulse rounded-lg border border-border" />
-      </div>
+      <SectionSkeleton form rows={6} />
     );
   }
 
@@ -112,7 +110,7 @@ export function SettingsManagementView({ roleMode }: SettingsManagementViewProps
           </TabsList>
           
           <TabsContent value="station" className="mt-0 focus-visible:outline-none">
-            {stationSettings ? (
+            {isStationLoading ? <SectionSkeleton form rows={5} /> : stationSettings ? (
               <StationSettingsSection 
                 settings={stationSettings} 
                 onSave={async (data) => saveStationSettings(stationSettings.stationId, data)} 

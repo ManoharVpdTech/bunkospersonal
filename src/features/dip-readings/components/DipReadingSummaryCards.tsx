@@ -1,5 +1,6 @@
 "use client";
 
+import { MetricsSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { MetricCard } from "@/components/common/MetricCard";
 import { DipReadingSummaryMetrics } from "@/types/dip-reading";
@@ -19,6 +20,8 @@ export function DipReadingSummaryCards({
   summary,
   loading = false,
 }: DipReadingSummaryCardsProps) {
+  if (loading) return <MetricsSkeleton />;
+
   const formatVol = (litres: number) =>
     `${litres.toLocaleString("en-IN", { maximumFractionDigits: 2 })} L`;
 
@@ -56,7 +59,7 @@ export function DipReadingSummaryCards({
 
       <MetricCard
         title="Measured Dip Stock"
-        value={loading ? "..." : formatVol(summary.totalMeasuredVolume)}
+        value={formatVol(summary.totalMeasuredVolume)}
         secondaryValue="Latest physical dip across tanks"
         icon={<Fuel className="h-4 w-4 text-emerald-600" />}
       />
@@ -80,7 +83,7 @@ export function DipReadingSummaryCards({
 
       <MetricCard
         title="Water Contamination"
-        value={loading ? "..." : `${summary.waterAlertCount} Tanks`}
+        value={`${summary.waterAlertCount} Tanks`}
         secondaryValue={
           summary.waterAlertCount > 0
             ? "Water trace detected (> 0 mm)"

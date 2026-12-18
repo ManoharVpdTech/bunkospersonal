@@ -1,7 +1,8 @@
+import { TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { useAudits } from "../hooks/useAudits";
 import { AuditSummaryCards } from "./AuditSummaryCards";
 import { AuditToolbar } from "./AuditToolbar";
@@ -74,11 +75,9 @@ export function AuditManagementView() {
             isDealer={isDealer}
           />
           
-          {loading ? (
-            <div className="flex h-32 items-center justify-center bg-card rounded-lg border border-border">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            </div>
-          ) : (
+          {loading && !auditLogs.length ? (
+          <TableSkeleton />
+        ) : (
             <div className="overflow-x-auto">
               <AuditLogTable
                 records={auditLogs}

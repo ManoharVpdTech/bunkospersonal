@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import * as React from "react";
 import { QRCodeSVG } from "qrcode.react";
 
@@ -17,7 +18,7 @@ export default function QRDisplayPage() {
         <p className="text-muted-foreground text-sm mt-1">Scan to share your experience</p>
       </div>
 
-      {url && (
+      {!url ? <Skeleton className="size-[262px] rounded-2xl" /> : (
         <div className="bg-white p-5 rounded-2xl shadow-lg border border-border">
           <QRCodeSVG value={url} size={220} />
         </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
+import { TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import {
   ShieldCheck,
@@ -14,7 +16,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/common/EmptyState";
 import {
   Select,
@@ -36,7 +37,7 @@ export function ControlAuditLogsView() {
   const [selectedOrgId, setSelectedOrgId] = React.useState<string>("ALL");
   const [resultFilter, setResultFilter] = React.useState<string>("ALL");
 
-  const { organizations } = useOrganizations();
+  const { organizations, isLoading: organizationsLoading } = useOrganizations();
   const { logs, isLoading } = useControlAuditLogs({
     search: searchQuery,
     organizationId: selectedOrgId,
@@ -79,19 +80,23 @@ export function ControlAuditLogsView() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Select value={selectedOrgId} onValueChange={setSelectedOrgId}>
-              <SelectTrigger className="h-9 text-xs w-[170px] bg-background">
-                <SelectValue placeholder="All Organizations" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ALL">All Organizations ({organizations.length})</SelectItem>
-                {organizations.map((org) => (
-                  <SelectItem key={org.id} value={org.id}>
-                    {org.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {organizationsLoading && !organizations.length ? (
+              <Skeleton className="h-9 w-[180px]" />
+            ) : (
+              <Select value={selectedOrgId} onValueChange={setSelectedOrgId}>
+                <SelectTrigger className="h-9 text-xs w-[170px] bg-background">
+                  <SelectValue placeholder="All Organizations" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">All Organizations ({organizations.length})</SelectItem>
+                  {organizations.map((org) => (
+                    <SelectItem key={org.id} value={org.id}>
+                      {org.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
 
             <Select value={resultFilter} onValueChange={setResultFilter}>
               <SelectTrigger className="h-9 text-xs w-[130px] bg-background">
@@ -110,11 +115,7 @@ export function ControlAuditLogsView() {
 
       {/* 3. Audit Logs Table */}
       {isLoading && logs.length === 0 ? (
-        <div className="space-y-3">
-          {[1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-16 w-full rounded-lg" />
-          ))}
-        </div>
+        <TableSkeleton />
       ) : logs.length === 0 ? (
         <EmptyState
           icon={ShieldCheck}

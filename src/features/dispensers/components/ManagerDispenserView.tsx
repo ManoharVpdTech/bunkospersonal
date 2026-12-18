@@ -1,5 +1,6 @@
 "use client";
 
+import { MetricsSkeleton, ListSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import {
   Fuel,
@@ -44,7 +45,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/status/StatusBadge";
 import { EmptyState } from "@/components/common/EmptyState";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useShell } from "@/components/layout/ShellContext";
@@ -58,7 +58,7 @@ import { NozzleFormDialog } from "./NozzleFormDialog";
 
 export function ManagerDispenserView() {
   const { user } = useAuth();
-  const { currentStation } = useShell();
+  const { currentStation, isStationLoading } = useShell();
 
   // Resolve manager station
   const stationId = currentStation?.id || user?.stationId || "stn-01";
@@ -148,12 +148,8 @@ export function ManagerDispenserView() {
         )}
 
         {/* 1. Summary Cards */}
-        {isLoading && !summary ? (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {[1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} className="h-24 w-full rounded-lg" />
-            ))}
-          </div>
+        {isStationLoading || (isLoading && !summary) ? (
+          <MetricsSkeleton grid="grid-cols-2 lg:grid-cols-4 gap-4" />
         ) : (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <Card className="border-border bg-card">
@@ -249,12 +245,8 @@ export function ManagerDispenserView() {
         </div>
 
         {/* 3. Dispensers List */}
-        {isLoading && !filteredDispensers.length ? (
-          <div className="space-y-3">
-            {[1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-16 w-full rounded-lg" />
-            ))}
-          </div>
+        {isStationLoading || (isLoading && !filteredDispensers.length) ? (
+          <ListSkeleton />
         ) : filteredDispensers.length === 0 ? (
           <EmptyState
             icon={Fuel}

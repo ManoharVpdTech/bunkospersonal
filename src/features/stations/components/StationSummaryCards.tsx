@@ -15,7 +15,8 @@ export function StationSummaryCards({
   summary,
   isLoading,
 }: StationSummaryCardsProps) {
-  if (isLoading || !summary) {
+  if (!isLoading && !summary) return null;
+  if (!summary) {
     return (
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {Array.from({ length: 4 }).map((_, i) => (

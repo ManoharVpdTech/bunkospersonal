@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { useNotifications } from "../hooks/useNotifications";
 import { NotificationFilterBar } from "./NotificationFilterBar";
@@ -43,11 +44,9 @@ export function NotificationCenter() {
         unreadCount={unreadCount}
       />
       
-      {loading ? (
-        <div className="space-y-4">
-          {[1, 2, 3, 4].map(i => <div key={i} className="h-24 bg-card animate-pulse rounded-lg border border-border" />)}
-        </div>
-      ) : (
+      {loading && !notifications.length ? (
+          <ListSkeleton rows={5} />
+        ) : (
         <NotificationList 
           notifications={notifications} 
           stations={stations}

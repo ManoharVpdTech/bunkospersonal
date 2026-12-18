@@ -1,10 +1,13 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
+import { MetricsSkeleton, ListSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import Link from "next/link";
 import { useDashboardData } from "@/features/dashboard/hooks/useDashboardData";
 import { dashboardService } from "@/features/dashboard/services/dashboardService";
 import { useLubricants } from "@/features/lubricants/hooks/useLubricants";
+import { formatLubricantBaseQty } from "@/features/lubricants/services/lubricantService";
 import { useAttendantShiftHistory } from "@/features/shifts/hooks/useAttendantShiftHistory";
 import { useSales } from "@/features/sales/hooks/useSales";
 import { getTodayDateString } from "@/mocks/lubricants/lubricantMockData";
@@ -26,6 +29,8 @@ import {
   CreditCard,
   Send,
   Package,
+  ChevronRight,
+  Droplets,
 } from "lucide-react";
 import { formatCurrency, formatVolume, formatMeterReading } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants/routes";
@@ -37,13 +42,13 @@ export function AttendantDashboardView() {
   );
 
   const { data, isLoading, isRefreshing, error, refresh } = useDashboardData(fetcher);
-  const { activeShift, isLoading: isShiftLoading } = useAttendantShiftHistory();
-  const { summary: lubSummary, isLoading: isLubLoading } = useLubricants(
+  const { activeShift, isLoading: shiftsLoading } = useAttendantShiftHistory();
+  const { summary: lubSummary, isLoading: lubricantsLoading } = useLubricants(
     activeShift
       ? { stationId: activeShift.stationId, shiftId: activeShift.id }
       : { saleDate: getTodayDateString() }
   );
-  const { allReconciliations, isLoading: isSalesLoading } = useSales();
+  const { allReconciliations, isLoading: salesLoading } = useSales();
 
   const shiftRecons = React.useMemo(() => {
     if (!activeShift) return [];
@@ -70,16 +75,17 @@ export function AttendantDashboardView() {
   const totalHandover = cashAmt + upiAmt + cardAmt;
   const reconStatus = activeRecon?.status ?? null;
 
-  const isCombinedLoading = isLoading || (!data && (isShiftLoading || isLubLoading || isSalesLoading));
-
-  if (isCombinedLoading || isLoading) {
-    return <DashboardLoadingState kpiColumns={4} kpiCount={4} />;
+  if (isLoading && !data) {
+    return <DashboardLoadingState variant="attendant" />;
   }
 
   if (error || !data) {
     return <DashboardErrorState onRetry={refresh} />;
   }
 
+  const waitingForShift = shiftsLoading && !activeShift;
+  const waitingForSales = waitingForShift || (salesLoading && !allReconciliations.length);
+  const waitingForLubricants = waitingForShift || (lubricantsLoading && !lubSummary);
   const isShiftStarted = Boolean(activeShift && activeShift.status !== "Scheduled");
 
   const kpis = [
@@ -100,7 +106,7 @@ export function AttendantDashboardView() {
         lastRefreshedAt={data.lastRefreshedAt}
         isRefreshing={isRefreshing}
         onRefresh={refresh}
-        actions={
+        actions={waitingForShift ? <Skeleton className="h-6 w-32 rounded-full" /> :
           <Badge variant="default" size="sm" className="gap-1.5 px-3 py-1 font-semibold text-xs bg-primary">
             <Clock className="h-3.5 w-3.5" />
             <span>
@@ -134,7 +140,7 @@ export function AttendantDashboardView() {
           </CardHeader>
 
           <CardContent className="p-4 pt-0 space-y-3">
-            {!isShiftStarted ? (
+            {waitingForShift ? <ListSkeleton rows={2} /> : !isShiftStarted ? (
               <div className="p-4 rounded-lg border border-dashed border-border bg-muted/20 text-center text-xs text-muted-foreground">
                 {activeShift
                   ? "Shift is scheduled and has not started yet. Start the shift to view assigned bay and nozzle readings."
@@ -211,12 +217,16 @@ export function AttendantDashboardView() {
                   Shift Collection Handover
                 </CardTitle>
               </div>
-              <Badge
-                variant={reconStatus === "Reconciled" ? "success" : reconStatus ? "info" : "warning"}
-                size="sm"
-              >
-                {reconStatus ?? "Pending"}
-              </Badge>
+              {waitingForSales ? (
+                <Skeleton className="h-5 w-20 rounded-full" />
+              ) : (
+                <Badge
+                  variant={reconStatus === "Reconciled" ? "success" : reconStatus ? "info" : "warning"}
+                  size="sm"
+                >
+                  {reconStatus ?? "Pending"}
+                </Badge>
+              )}
             </div>
             <CardDescription className="text-xs text-muted-foreground">
               Total payment collections recorded during your shift session.
@@ -224,7 +234,7 @@ export function AttendantDashboardView() {
           </CardHeader>
 
           <CardContent className="p-4 pt-0 space-y-3">
-            {activeRecon && reconStatus !== "Draft" ? (
+            {waitingForSales ? <ListSkeleton rows={3} /> : activeRecon && reconStatus !== "Draft" ? (
               // Payment submitted — show breakdown + total
               <>
                 <div className="p-3.5 rounded-lg border border-border bg-muted/20 space-y-3">
@@ -297,7 +307,61 @@ export function AttendantDashboardView() {
         </Card>
       </div>
 
-      <DashboardMetricGrid metrics={kpis} columns={4} />
+      {waitingForShift ? (
+        <MetricsSkeleton grid="sm:grid-cols-2 xl:grid-cols-4 gap-4" />
+      ) : (
+        <DashboardMetricGrid metrics={kpis} columns={4} />
+      )}
+
+      {/* Lubricant sales */}
+      <Card className="border-border bg-card">
+        <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="h-10 w-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <Droplets className="h-5 w-5" />
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-sm font-semibold text-foreground">
+                  Lubricants &amp; Additives Stock Readings
+                </h3>
+                {waitingForLubricants ? (
+                  <Skeleton className="h-5 w-28 rounded-full" />
+                ) : (
+                  <Badge variant="outline" size="sm" className="text-xs font-mono">
+                    {lubSummary?.totalEntries ?? 0} Items Logged Today
+                  </Badge>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Record Opening &amp; Closing stock counts for station lubricants (bottles, packets, jars &amp; cans).
+              </p>
+              {waitingForLubricants ? (
+                <Skeleton className="mt-2 h-3 w-72" />
+              ) : (
+                <div className="flex items-center gap-4 text-xs font-mono text-muted-foreground pt-0.5 flex-wrap">
+                  <span>
+                    Today Total: <strong className="text-foreground">{formatCurrency(lubSummary?.totalRevenue ?? 0)}</strong>
+                  </span>
+                  <span>
+                    Liquid: <strong className="text-foreground">{formatLubricantBaseQty(lubSummary?.totalLiquidMl ?? 0, "ml")}</strong>
+                  </span>
+                  <span>
+                    Packets: <strong className="text-foreground">{lubSummary?.totalPacketsSold ?? 0}</strong>
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <Button asChild size="sm" className="text-xs font-semibold gap-1.5 shrink-0">
+            <Link href={`${ROUTES.ATTENDANT.METER_READINGS}?work=lubricants`}>
+              <span>Open Lubricants Shift Work</span>
+              <ChevronRight className="h-4 w-4" />
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
 
       {/* 4. Recent Customer Slips & Shift Alerts */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">

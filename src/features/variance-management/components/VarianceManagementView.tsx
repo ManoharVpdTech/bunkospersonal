@@ -1,3 +1,4 @@
+import { MetricsSkeleton, TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { useVarianceManagement } from "../hooks/useVarianceManagement";
 import { VarianceManagementSummaryCards } from "./VarianceManagementSummaryCards";
@@ -90,15 +91,11 @@ export function VarianceManagementView() {
       )}
 
       {loading && !metrics ? (
-        <div className="space-y-6">
-          <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="h-24 bg-card animate-pulse rounded-lg border border-border" />
-            ))}
-          </div>
-          <div className="h-[400px] bg-card animate-pulse rounded-lg border border-border" />
-        </div>
-      ) : metrics ? (
+          <>
+          <MetricsSkeleton count={6} grid="grid-cols-2 lg:grid-cols-6 gap-4" />
+          <TableSkeleton />
+        </>
+        ) : metrics ? (
         <>
           <VarianceManagementSummaryCards metrics={metrics} />
           

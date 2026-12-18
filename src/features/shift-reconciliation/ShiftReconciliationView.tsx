@@ -199,7 +199,7 @@ export function ShiftReconciliationView({ stationId = "stn-01" }: { stationId?: 
         title="Shift Meter & Collection Reconciliation"
         description="Per-shift nozzle readings, expected collection (volume × price), vs actual submitted amount. Exceptions flagged automatically."
         actions={
-          exceptions > 0 ? (
+          isLoading ? <Skeleton className="h-6 w-24 rounded-full" /> : error ? null : exceptions > 0 ? (
             <Badge variant="destructive" className="gap-1.5">
               <AlertTriangle className="w-3.5 h-3.5" />
               {exceptions} Exception{exceptions > 1 ? "s" : ""}
@@ -218,7 +218,7 @@ export function ShiftReconciliationView({ stationId = "stn-01" }: { stationId?: 
           Array.from({ length: 3 }).map((_, idx) => (
             <div key={idx} className="border rounded-xl bg-card p-4 space-y-3">
               <Skeleton className="h-5 w-48" />
-              <Skeleton className="h-16 w-full" />
+              <div className="flex gap-4">{[1, 2, 3].map(i => <Skeleton key={i} className="h-5 flex-1" />)}</div>
             </div>
           ))
         ) : error ? (

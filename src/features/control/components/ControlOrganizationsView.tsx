@@ -1,5 +1,6 @@
 "use client";
 
+import { MetricsSkeleton, TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import Link from "next/link";
 import {
@@ -26,7 +27,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ControlStatusBadge } from "./ControlStatusBadge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/common/EmptyState";
 import {
   Select,
@@ -175,35 +175,39 @@ export function ControlOrganizationsView() {
       />
 
       {/* 2. Summary Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard
-          title="Total Organizations"
-          value={totalCount}
-          secondaryValue="Tenant Accounts"
-          icon={<Building2 className="h-4 w-4 text-primary" />}
-        />
-        <MetricCard
-          title="Active Organizations"
-          value={activeCount}
-          secondaryValue={`${Math.round((activeCount / (totalCount || 1)) * 100)}% of network`}
-          badge={{ text: "Operational", variant: "success" }}
-          icon={<CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
-        />
-        <MetricCard
-          title="Trial Accounts"
-          value={trialCount}
-          secondaryValue="14-day evaluation"
-          badge={{ text: "Evaluating", variant: "info" }}
-          icon={<Clock className="h-4 w-4 text-primary" />}
-        />
-        <MetricCard
-          title="Suspended / Past Due"
-          value={suspendedCount}
-          secondaryValue={suspendedCount > 0 ? "Requires Review" : "Zero Arrears"}
-          badge={suspendedCount > 0 ? { text: "Action Needed", variant: "warning" } : { text: "Healthy", variant: "success" }}
-          icon={<AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400" />}
-        />
-      </div>
+      {isLoading && !organizations.length ? (
+        <MetricsSkeleton count={4} grid="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" />
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <MetricCard
+            title="Total Organizations"
+            value={totalCount}
+            secondaryValue="Tenant Accounts"
+            icon={<Building2 className="h-4 w-4 text-primary" />}
+          />
+          <MetricCard
+            title="Active Organizations"
+            value={activeCount}
+            secondaryValue={`${Math.round((activeCount / (totalCount || 1)) * 100)}% of network`}
+            badge={{ text: "Operational", variant: "success" }}
+            icon={<CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
+          />
+          <MetricCard
+            title="Trial Accounts"
+            value={trialCount}
+            secondaryValue="14-day evaluation"
+            badge={{ text: "Evaluating", variant: "info" }}
+            icon={<Clock className="h-4 w-4 text-primary" />}
+          />
+          <MetricCard
+            title="Suspended / Past Due"
+            value={suspendedCount}
+            secondaryValue={suspendedCount > 0 ? "Requires Review" : "Zero Arrears"}
+            badge={suspendedCount > 0 ? { text: "Action Needed", variant: "warning" } : { text: "Healthy", variant: "success" }}
+            icon={<AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400" />}
+          />
+        </div>
+      )}
 
       {/* 3. Toolbar & Filters */}
       <div className="rounded-lg border border-border bg-card p-4">
@@ -249,11 +253,7 @@ export function ControlOrganizationsView() {
 
       {/* 4. Organizations Table / Mobile Cards */}
       {isLoading && organizations.length === 0 ? (
-        <div className="space-y-3">
-          {[1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-16 w-full rounded-lg" />
-          ))}
-        </div>
+        <TableSkeleton />
       ) : organizations.length === 0 ? (
         <EmptyState
           icon={Building2}

@@ -29,7 +29,7 @@ export function ControlDashboardView() {
   const { data, isLoading, isRefreshing, error, refresh } = useControlDashboard();
 
   if (isLoading && !data) {
-    return <DashboardLoadingState kpiColumns={5} kpiCount={5} />;
+    return <DashboardLoadingState variant="platform" />;
   }
 
   if (error || !data) {

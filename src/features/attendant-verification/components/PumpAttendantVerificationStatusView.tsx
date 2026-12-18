@@ -1,5 +1,6 @@
 "use client";
 
+import { ListSkeleton, MetricsSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { usePumpAttendantVerificationStatus } from "../hooks/usePumpAttendantVerificationStatus";
 import { VerificationStepper } from "./VerificationStepper";
@@ -13,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { ShiftStatusBadge } from "@/features/shifts/components/ShiftStatusBadge";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   RotateCw,
   Clock,
@@ -57,7 +57,7 @@ export function PumpAttendantVerificationStatusView() {
   };
 
   // 1. Loading Skeleton State
-  if (isLoading && !activeShift) {
+  if (isLoading && !isRefreshing) {
     return (
       <div className="space-y-6 pb-16">
         <PageHeader
@@ -65,13 +65,9 @@ export function PumpAttendantVerificationStatusView() {
           description="Check whether your manager approved your shift or asked for changes"
         />
         <div className="px-4 sm:px-6 max-w-5xl mx-auto space-y-4">
-          <Skeleton className="h-16 w-full rounded-lg" />
-          <Skeleton className="h-36 w-full rounded-lg" />
-          <Skeleton className="h-44 w-full rounded-lg" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Skeleton className="h-28 w-full rounded-lg" />
-            <Skeleton className="h-28 w-full rounded-lg" />
-          </div>
+          <ListSkeleton rows={1} />
+          <MetricsSkeleton grid="grid-cols-2 sm:grid-cols-4 gap-3" />
+          <ListSkeleton rows={4} />
         </div>
       </div>
     );

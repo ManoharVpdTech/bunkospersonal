@@ -3,7 +3,7 @@ import { ComplianceDocument } from "@/types/compliance";
 import { ComplianceStatusBadge } from "./ComplianceStatusBadge";
 import { FileText, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ListSkeleton } from "@/components/ui/loading-patterns";
 
 interface ComplianceVersionHistoryProps {
   documentId: string;
@@ -43,13 +43,7 @@ export function ComplianceVersionHistory({ documentId, getVersions }: Compliance
   }, [documentId, getVersions]);
 
   if (loading) {
-    return (
-      <div className="space-y-4">
-        <Skeleton className="h-20 w-full" />
-        <Skeleton className="h-20 w-full" />
-        <Skeleton className="h-20 w-full" />
-      </div>
-    );
+    return <ListSkeleton rows={3} />;
   }
 
   if (error) {

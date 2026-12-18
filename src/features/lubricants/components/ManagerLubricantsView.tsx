@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineSkeleton, ListSkeleton, MetricsSkeleton, TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import {
   Droplets,
@@ -65,7 +66,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { formatCurrency } from "@/lib/utils";
 
 export function ManagerLubricantsView() {
-  const { currentStation } = useShell();
+  const { currentStation, isStationLoading } = useShell();
   const { user } = useAuth();
   const stationId = currentStation?.id || user?.stationId || "stn-01";
   const managerName = user?.fullName || "Rajesh Kumar";
@@ -205,6 +206,7 @@ export function ManagerLubricantsView() {
       )}
 
       {/* Top KPI Grid */}
+      {isStationLoading || (isLoading && !summary) ? (<><MetricsSkeleton grid="grid-cols-2 lg:grid-cols-4 gap-4" /><MetricsSkeleton count={5} grid="gap-3 sm:grid-cols-2 lg:grid-cols-5" /></>) : <>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="border-border bg-card">
           <CardContent className="p-4">
@@ -291,13 +293,14 @@ export function ManagerLubricantsView() {
       </div>
 
       {/* Tabs */}
+      </>}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "submissions" | "catalog")}>
         <TabsList>
           <TabsTrigger value="submissions" className="text-xs">
-            Shift Submissions ({shiftGroups.length})
+            Shift Submissions ({isStationLoading || (isLoading && !summary) ? <InlineSkeleton /> : shiftGroups.length})
           </TabsTrigger>
           <TabsTrigger value="catalog" className="text-xs">
-            Product catalog ({catalog.length} SKUs)
+            Product catalog ({isStationLoading || (isLoading && !summary) ? <InlineSkeleton /> : catalog.length} SKUs)
           </TabsTrigger>
         </TabsList>
 
@@ -374,7 +377,7 @@ export function ManagerLubricantsView() {
           {/* Shift-wise & Attendant-wise Table (Click Row to View Oil Breakdown, Verify, Return) */}
           <Card className="border-border bg-card">
             <CardContent className="p-0">
-              {shiftGroups.length === 0 ? (
+              {isStationLoading || (isLoading && !entries.length) ? <TableSkeleton /> : shiftGroups.length === 0 ? (
                 <div className="p-10 text-center space-y-2">
                   <Droplets className="h-8 w-8 text-muted-foreground mx-auto opacity-60" />
                   <p className="text-sm font-medium">No shift lubricant submissions match your filters</p>
@@ -499,61 +502,65 @@ export function ManagerLubricantsView() {
             </CardContent>
           </Card>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {filteredCatalog.map((item) => (
-              <Card key={item.id} className="border-border bg-card">
-                <CardHeader className="p-3.5 pb-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <CardTitle className="text-xs font-semibold">{item.name}</CardTitle>
-                      <CardDescription className="text-xs mt-0.5">
-                        {item.category} • {item.subCategory}
-                      </CardDescription>
+          {isStationLoading || (isLoading && !summary) ? (
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">{[1, 2, 3].map(i => <ListSkeleton key={i} rows={3} form />)}</div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {filteredCatalog.map((item) => (
+                <Card key={item.id} className="border-border bg-card">
+                  <CardHeader className="p-3.5 pb-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <CardTitle className="text-xs font-semibold">{item.name}</CardTitle>
+                        <CardDescription className="text-xs mt-0.5">
+                          {item.category} • {item.subCategory}
+                        </CardDescription>
+                      </div>
+                      <Badge variant="secondary" className="text-xs font-mono shrink-0">
+                        {item.gradeOrVariant}
+                      </Badge>
                     </div>
-                    <Badge variant="secondary" className="text-xs font-mono shrink-0">
-                      {item.gradeOrVariant}
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent className="p-3.5 pt-1 space-y-2">
-                  <p className="text-xs text-muted-foreground">
-                    Use: {item.vehicleApplication}
-                  </p>
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex flex-wrap gap-1">
-                      {item.packOptions.map((pk) => (
-                        <Badge key={pk.id} variant="outline" className="text-xs font-mono">
-                          {pk.label} • ₹{pk.defaultRate}
-                        </Badge>
-                      ))}
+                  </CardHeader>
+                  <CardContent className="p-3.5 pt-1 space-y-2">
+                    <p className="text-xs text-muted-foreground">
+                      Use: {item.vehicleApplication}
+                    </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap gap-1">
+                        {item.packOptions.map((pk) => (
+                          <Badge key={pk.id} variant="outline" className="text-xs font-mono">
+                            {pk.label} • ₹{pk.defaultRate}
+                          </Badge>
+                        ))}
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-7 text-xs px-2 gap-1"
+                          onClick={() => handleOpenEditLubricant(item)}
+                        >
+                          <Pencil className="h-3 w-3" />
+                          Edit
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-7 text-xs px-2 gap-1 text-destructive hover:text-destructive"
+                          onClick={() => setDeleteTarget(item)}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                          Delete
+                        </Button>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="h-7 text-xs px-2 gap-1"
-                        onClick={() => handleOpenEditLubricant(item)}
-                      >
-                        <Pencil className="h-3 w-3" />
-                        Edit
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="h-7 text-xs px-2 gap-1 text-destructive hover:text-destructive"
-                        onClick={() => setDeleteTarget(item)}
-                      >
-                        <Trash2 className="h-3 w-3" />
-                        Delete
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
         </TabsContent>
       </Tabs>
 

@@ -1,3 +1,4 @@
+import { MetricsSkeleton, ListSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { useDailyOperations } from "../hooks/useDailyOperations";
 import { DailyOperationsSummaryCards } from "./DailyOperationsSummaryCards";
@@ -75,18 +76,11 @@ export function DailyOperationsView() {
       )}
 
       {loading && !summary ? (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[...Array(8)].map((_, i) => (
-              <div key={i} className="h-24 bg-card animate-pulse rounded-lg border border-border" />
-            ))}
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="h-64 bg-card animate-pulse rounded-lg border border-border" />
-            <div className="h-64 bg-card animate-pulse rounded-lg border border-border" />
-          </div>
-        </div>
-      ) : summary ? (
+          <>
+          <MetricsSkeleton />
+          <div className="grid gap-6 lg:grid-cols-2"><ListSkeleton /><ListSkeleton /></div>
+        </>
+        ) : summary ? (
         <>
           <DailyOperationsSummaryCards summary={summary} />
 

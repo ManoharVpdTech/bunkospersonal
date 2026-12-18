@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineSkeleton, MetricsSkeleton, TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import {
   IndianRupee,
@@ -32,7 +33,6 @@ import {
 } from "@/components/ui/select";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { EmptyState } from "@/components/common/EmptyState";
-import { Skeleton } from "@/components/ui/skeleton";
 import { FuelPriceUpdateItem } from "@/types/fuel-price";
 import { formatCurrency } from "@/lib/utils";
 import { useFuelPrices } from "../hooks/useFuelPrices";
@@ -145,16 +145,12 @@ export function FuelPriceManagementView() {
             Current Effective Forecourt Rates
           </h2>
           <span className="text-xs text-muted-foreground">
-            {prices.length} Active Fuel Grade{prices.length === 1 ? "" : "s"}
+            {loading && !prices.length ? <InlineSkeleton /> : prices.length} Active Fuel Grade{prices.length === 1 ? "" : "s"}
           </span>
         </div>
 
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {[1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-44 w-full rounded-lg" />
-            ))}
-          </div>
+        {loading && !prices.length ? (
+          <MetricsSkeleton count={3} grid="gap-4 md:grid-cols-3" />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {prices.map((p) => {
@@ -279,9 +275,9 @@ export function FuelPriceManagementView() {
           </div>
         </CardHeader>
         <CardContent className="p-4 pt-0">
-          {loading ? (
-            <Skeleton className="h-48 w-full rounded-lg" />
-          ) : revisions.length === 0 ? (
+          {loading && !revisions.length ? (
+          <TableSkeleton />
+        ) : revisions.length === 0 ? (
             <EmptyState
               icon={IndianRupee}
               title="No price revisions logged"

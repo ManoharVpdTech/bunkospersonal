@@ -1,5 +1,7 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
+import { MetricsSkeleton, TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -98,9 +100,15 @@ export function ManagerTabbedWorkspace(props: ManagerTabbedWorkspaceProps) {
     <React.Suspense
       fallback={
         <div className="space-y-4">
-          <div className="h-14 rounded-lg bg-muted/50 animate-pulse" />
-          <div className="h-10 w-80 rounded-lg bg-muted/50 animate-pulse" />
-          <div className="h-64 rounded-lg bg-muted/40 animate-pulse" />
+          <div className="space-y-1 border-b pb-4">
+            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{props.title}</h1>
+            {props.description && <p className="text-xs text-muted-foreground sm:text-sm">{props.description}</p>}
+          </div>
+          <div className="flex gap-2">
+            {props.tabs.map(tab => <Skeleton key={tab.value} className="h-10 w-32 rounded-lg" />)}
+          </div>
+          <MetricsSkeleton />
+          <TableSkeleton rows={4} />
         </div>
       }
     >

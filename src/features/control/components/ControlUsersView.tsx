@@ -1,5 +1,7 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
+import { MetricsSkeleton, TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import {
   Users,
@@ -22,7 +24,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ControlStatusBadge } from "./ControlStatusBadge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/common/EmptyState";
 import {
   Select,
@@ -45,7 +46,7 @@ export function ControlUsersView() {
   const [selectedRole, setSelectedRole] = React.useState<string>("ALL");
   const [selectedStatus, setSelectedStatus] = React.useState<string>("ALL");
 
-  const { organizations } = useOrganizations();
+  const { organizations, isLoading: organizationsLoading } = useOrganizations();
   const { users, isLoading, setUserStatus } = usePlatformUsers({
     search: searchQuery,
     organizationId: selectedOrgId,
@@ -96,33 +97,37 @@ export function ControlUsersView() {
       />
 
       {/* 2. Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard
-          title="Total Users"
-          value={totalUsers}
-          secondaryValue="Across all tenants"
-          icon={<Users className="h-4 w-4 text-primary" />}
-        />
-        <MetricCard
-          title="Active Accounts"
-          value={activeUsers}
-          secondaryValue={`${Math.round((activeUsers / (totalUsers || 1)) * 100)}% Active`}
-          badge={{ text: "Normal", variant: "success" }}
-          icon={<CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
-        />
-        <MetricCard
-          title="Dealer / Owners"
-          value={dealerOwners}
-          secondaryValue="Tenant Administrators"
-          icon={<Shield className="h-4 w-4 text-primary" />}
-        />
-        <MetricCard
-          title="Station Managers"
-          value={managers}
-          secondaryValue="Operational Supervisors"
-          icon={<Building2 className="h-4 w-4 text-primary" />}
-        />
-      </div>
+      {isLoading && !users.length ? (
+        <MetricsSkeleton count={4} grid="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" />
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <MetricCard
+            title="Total Users"
+            value={totalUsers}
+            secondaryValue="Across all tenants"
+            icon={<Users className="h-4 w-4 text-primary" />}
+          />
+          <MetricCard
+            title="Active Accounts"
+            value={activeUsers}
+            secondaryValue={`${Math.round((activeUsers / (totalUsers || 1)) * 100)}% Active`}
+            badge={{ text: "Normal", variant: "success" }}
+            icon={<CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
+          />
+          <MetricCard
+            title="Dealer / Owners"
+            value={dealerOwners}
+            secondaryValue="Tenant Administrators"
+            icon={<Shield className="h-4 w-4 text-primary" />}
+          />
+          <MetricCard
+            title="Station Managers"
+            value={managers}
+            secondaryValue="Operational Supervisors"
+            icon={<Building2 className="h-4 w-4 text-primary" />}
+          />
+        </div>
+      )}
 
       {/* 3. Filter Bar */}
       <div className="rounded-lg border border-border bg-card p-4">
@@ -138,19 +143,23 @@ export function ControlUsersView() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Select value={selectedOrgId} onValueChange={setSelectedOrgId}>
-              <SelectTrigger className="h-9 text-xs w-[170px] bg-background">
-                <SelectValue placeholder="All Organizations" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ALL">All Organizations ({organizations.length})</SelectItem>
-                {organizations.map((org) => (
-                  <SelectItem key={org.id} value={org.id}>
-                    {org.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {organizationsLoading && !organizations.length ? (
+              <Skeleton className="h-9 w-[180px]" />
+            ) : (
+              <Select value={selectedOrgId} onValueChange={setSelectedOrgId}>
+                <SelectTrigger className="h-9 text-xs w-[170px] bg-background">
+                  <SelectValue placeholder="All Organizations" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">All Organizations ({organizations.length})</SelectItem>
+                  {organizations.map((org) => (
+                    <SelectItem key={org.id} value={org.id}>
+                      {org.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
 
             <Select value={selectedRole} onValueChange={setSelectedRole}>
               <SelectTrigger className="h-9 text-xs w-[140px] bg-background">
@@ -181,11 +190,7 @@ export function ControlUsersView() {
 
       {/* 4. Users Table / Mobile Cards */}
       {isLoading && users.length === 0 ? (
-        <div className="space-y-3">
-          {[1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-16 w-full rounded-lg" />
-          ))}
-        </div>
+        <TableSkeleton />
       ) : users.length === 0 ? (
         <EmptyState
           icon={Users}

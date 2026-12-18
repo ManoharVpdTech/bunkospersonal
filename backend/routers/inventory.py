@@ -1,4 +1,9 @@
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
+from math import isfinite
+from uuid import uuid4
+
+from postgrest.exceptions import APIError
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -331,7 +336,13 @@ def submit_adjustment(
 ):
     station_id = body.get("stationId")
     tank_id = body.get("tankId")
-    adj_qty = float(body.get("adjustmentQuantity") or 0)
+    try:
+        quantity = Decimal(str(body.get("adjustmentQuantity")))
+        adj_qty = float(quantity)
+        if not isfinite(adj_qty) or Decimal(str(adj_qty)) != quantity:
+            raise ValueError
+    except (InvalidOperation, ValueError, OverflowError):
+        raise HTTPException(status_code=400, detail="Enter a finite adjustment quantity.")
     notes = str(body.get("notes") or "").strip()
 
     if not station_id or not tank_id:
@@ -346,10 +357,25 @@ def submit_adjustment(
         raise HTTPException(status_code=404, detail=f"Tank {tank_id} not found.")
     tank = tank_rows[0]
 
+    if tank["station_id"] != station_id:
+        raise HTTPException(status_code=400, detail="Tank does not belong to this station.")
+    rows = (supabase.table("fuel_inventory").select("*").eq("station_id", station_id)
+            .eq("tank_id", tank_id).limit(1).execute().data)
+    if not rows:
+        raise HTTPException(status_code=409, detail="Initialize tank inventory before adjusting stock.")
+    inv = rows[0]
+    capacity = Decimal(str(tank["capacity"]))
+    if (not capacity.is_finite() or capacity <= 0 or capacity != Decimal(str(inv["tank_capacity"]))
+            or inv["fuel_type"] != tank["fuel_type"]):
+        raise HTTPException(status_code=409, detail="Check tank capacity and fuel type.")
+    balance = (Decimal(str(inv["opening_stock"])) + Decimal(str(inv["fuel_received"]))
+               - Decimal(str(inv["fuel_dispensed"])) + Decimal(str(inv["adjustments"])) + quantity)
+    if not balance.is_finite() or not 0 <= balance <= capacity:
+        raise HTTPException(status_code=400, detail=f"Projected stock {balance} L must be between 0 and {capacity} L.")
+
     now_iso = datetime.now(timezone.utc).isoformat()
-    ts = int(datetime.now(timezone.utc).timestamp() * 1000)
     row = {
-        "id": f"adj-req-{ts}",
+        "id": f"adj-req-{uuid4()}",
         "station_id": station_id,
         "tank_id": tank_id,
         "fuel_type": tank["fuel_type"],
@@ -357,7 +383,7 @@ def submit_adjustment(
         "reason": body.get("reason") or "OTHER",
         "notes": notes,
         "status": "Pending",
-        "requested_by": body.get("requestedBy") or current_user["id"],
+        "requested_by": current_user["id"],
         "requested_at": now_iso,
         "created_at": now_iso,
     }
@@ -371,83 +397,22 @@ def approve_adjustment(
     body: Dict[str, Any],
     current_user: Dict[str, Any] = Depends(require_roles("DEALER_OWNER", "STATION_MANAGER", "SUPER_ADMIN")),
 ):
-    rows = supabase.table("inventory_adjustments").select("*").eq("id", adjustment_id).limit(1).execute().data or []
-    if not rows:
-        raise HTTPException(status_code=404, detail="Adjustment request not found.")
-    req = rows[0]
-    if req.get("status") != "Pending":
-        raise HTTPException(status_code=400, detail=f'Cannot approve adjustment with status "{req.get("status")}".')
-
-    now_iso = datetime.now(timezone.utc).isoformat()
-    reviewed_by = body.get("reviewedBy") or current_user["id"]
-    review_notes = (body.get("reviewNotes") or "").strip() or None
-
-    updated = (
-        supabase.table("inventory_adjustments")
-        .update(
-            {
-                "status": "Approved",
-                "reviewed_by": reviewed_by,
-                "reviewed_at": now_iso,
-                "review_notes": review_notes,
-            }
-        )
-        .eq("id", adjustment_id)
-        .execute()
-        .data[0]
-    )
-
-    ensure_station_inventory_initialized(req["station_id"])
-    inv_rows = supabase.table("fuel_inventory").select("*").eq("tank_id", req["tank_id"]).limit(1).execute().data or []
-    if inv_rows:
-        inv = inv_rows[0]
-        new_adj = float(inv.get("adjustments") or 0) + float(req["adjustment_quantity"])
-        new_closing = (
-            float(inv.get("opening_stock") or 0)
-            + float(inv.get("fuel_received") or 0)
-            - float(inv.get("fuel_dispensed") or 0)
-            + new_adj
-        )
-        cap = float(inv.get("tank_capacity") or 0)
-        new_avail = max(0.0, cap - new_closing)
-        new_pct = round((new_closing / cap) * 100, 2) if cap > 0 else 0.0
-        tank_rows = supabase.table("tanks").select("operating_status").eq("id", req["tank_id"]).limit(1).execute().data or []
-        op_status = tank_rows[0].get("operating_status", "Open") if tank_rows else "Open"
-
-        supabase.table("fuel_inventory").update(
-            {
-                "adjustments": new_adj,
-                "closing_stock": new_closing,
-                "available_capacity": new_avail,
-                "stock_level_percentage": new_pct,
-                "stock_status": _calculate_stock_status(new_pct, op_status),
-                "last_updated_at": now_iso,
-                "updated_at": now_iso,
-            }
-        ).eq("id", inv["id"]).execute()
-
-    ts = int(datetime.now(timezone.utc).timestamp() * 1000)
-    supabase.table("inventory_movements").insert(
-        {
-            "id": f"mov-{ts}",
-            "station_id": req["station_id"],
-            "tank_id": req["tank_id"],
-            "fuel_type": req["fuel_type"],
-            "movement_type": "ADJUSTMENT",
-            "quantity": float(req["adjustment_quantity"]),
-            "unit": "Litres",
-            "reference_type": "MANUAL_ADJUSTMENT",
-            "reference_id": req["id"],
-            "reason": f'{req["reason"]}: {req["notes"]}',
-            "notes": review_notes or "Approved physical stock adjustment",
-            "recorded_by": reviewed_by,
-            "recorded_at": now_iso,
-            "status": "Approved",
-            "created_at": now_iso,
-        }
-    ).execute()
-
-    return _serialize_adjustment(updated)
+    # inventory_approval.sql locks the request and rechecks the latest stock.
+    try:
+        rows = supabase.rpc("approve_inventory_adjustment", {
+            "request_id": adjustment_id,
+            "reviewer": current_user["id"],
+            "review_note": (body.get("reviewNotes") or "").strip() or None,
+        }).execute().data
+    except APIError as exc:
+        if exc.code == "P0002":
+            raise HTTPException(status_code=404, detail="Adjustment or matching tank inventory not found.") from exc
+        if exc.code == "P0001":
+            raise HTTPException(status_code=409, detail=exc.message) from exc
+        if exc.code in ("PGRST202", "42501"):
+            raise HTTPException(status_code=503, detail="Inventory approval database setup is incomplete.") from exc
+        raise
+    return _serialize_adjustment(rows[0])
 
 
 @router.patch("/adjustments/{adjustment_id}/reject")
@@ -469,13 +434,16 @@ def reject_adjustment(
         .update(
             {
                 "status": "Rejected",
-                "reviewed_by": body.get("reviewedBy") or current_user["id"],
+                "reviewed_by": current_user["id"],
                 "reviewed_at": now_iso,
                 "review_notes": (body.get("reviewNotes") or "").strip() or "Rejected by reviewer",
             }
         )
         .eq("id", adjustment_id)
+        .eq("status", "Pending")
         .execute()
-        .data[0]
+        .data
     )
-    return _serialize_adjustment(updated)
+    if not updated:
+        raise HTTPException(status_code=409, detail="Adjustment has already been reviewed.")
+    return _serialize_adjustment(updated[0])

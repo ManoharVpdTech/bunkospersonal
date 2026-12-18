@@ -1,5 +1,6 @@
 "use client";
 
+import { MetricSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { Truck, Droplets, AlertTriangle, ShieldCheck, Clock } from "lucide-react";
 import { MetricCard } from "@/components/common/MetricCard";
@@ -15,10 +16,7 @@ export function FuelReceiptSummaryCards({ summary, loading }: FuelReceiptSummary
     return (
       <div className="grid gap-4 grid-cols-2 lg:grid-cols-5">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div
-            key={i}
-            className="h-[120px] rounded-xl bg-muted/50 animate-pulse"
-          />
+          <MetricSkeleton key={i} index={i} />
         ))}
       </div>
     );

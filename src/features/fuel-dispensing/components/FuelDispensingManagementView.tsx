@@ -1,12 +1,12 @@
 "use client";
 
+import { TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { Plus, SearchX, AlertCircle, Droplets } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { EmptyState } from "@/components/common/EmptyState";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   FuelDispensingRecord,
   FuelDispensingFormData,
@@ -170,14 +170,9 @@ export function FuelDispensingManagementView({ forcedRole }: FuelDispensingManag
       />
 
       {/* Main Content Area */}
-      {isLoading ? (
-        <div className="space-y-3">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
-        </div>
-      ) : filteredAndSortedRecords.length === 0 ? (
+      {isLoading && !records.length ? (
+          <TableSkeleton columns={8} />
+        ) : filteredAndSortedRecords.length === 0 ? (
         <div className="rounded-lg border bg-card p-6">
           {searchQuery ||
           stationFilter !== "ALL" ||

@@ -1,3 +1,4 @@
+import { TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { ReconciliationRecord } from "@/types/audit";
 import { FuelStation } from "@/types/station";
@@ -9,7 +10,7 @@ import { ReconciliationReviewDialog } from "./ReconciliationReviewDialog";
 import { ReconciliationResolutionDialog } from "./ReconciliationResolutionDialog";
 import { ReconciliationFilter } from "@/types/audit";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 
 interface ReconciliationViewProps {
   records: ReconciliationRecord[];
@@ -74,11 +75,9 @@ export function ReconciliationView({
         isDealer={isDealer}
       />
       
-      {loading ? (
-        <div className="flex h-32 items-center justify-center bg-card rounded-lg border border-border">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-        </div>
-      ) : (
+      {loading && !records.length ? (
+          <TableSkeleton />
+        ) : (
         <ReconciliationMobileCardList
           records={records}
           stations={stations}

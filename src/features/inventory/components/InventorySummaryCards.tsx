@@ -1,5 +1,6 @@
 "use client";
 
+import { MetricsSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { MetricCard } from "@/components/common/MetricCard";
 import { InventorySummaryMetrics } from "@/types/inventory";
@@ -20,6 +21,8 @@ export function InventorySummaryCards({
   summary,
   loading = false,
 }: InventorySummaryCardsProps) {
+  if (loading) return <MetricsSkeleton count={5} grid="sm:grid-cols-2 lg:grid-cols-5 gap-4" />;
+
   const formatVolume = (litres: number) => {
     return `${litres.toLocaleString("en-IN")} L`;
   };
@@ -33,14 +36,14 @@ export function InventorySummaryCards({
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
       <MetricCard
         title="Total Fuel Stock"
-        value={loading ? "..." : formatVolume(summary.totalFuelStock)}
+        value={formatVolume(summary.totalFuelStock)}
         secondaryValue={`${utilizationRate}% of ${formatVolume(summary.totalCapacity)} capacity`}
         icon={<Fuel className="h-4 w-4 text-primary" />}
       />
 
       <MetricCard
         title="Fuel Received"
-        value={loading ? "..." : formatVolume(summary.totalFuelReceived)}
+        value={formatVolume(summary.totalFuelReceived)}
         secondaryValue="Tanker decantations added"
         icon={<ArrowDownLeft className="h-4 w-4 text-emerald-500" />}
         badge={
@@ -52,7 +55,7 @@ export function InventorySummaryCards({
 
       <MetricCard
         title="Fuel Dispensed"
-        value={loading ? "..." : formatVolume(summary.totalFuelDispensed)}
+        value={formatVolume(summary.totalFuelDispensed)}
         secondaryValue="Dispensed nozzle sales"
         icon={<ArrowUpRight className="h-4 w-4 text-rose-500" />}
       />
@@ -93,7 +96,7 @@ export function InventorySummaryCards({
 
       <MetricCard
         title="Pending Adjustments"
-        value={loading ? "..." : summary.pendingAdjustmentsCount.toString()}
+        value={summary.pendingAdjustmentsCount.toString()}
         secondaryValue={
           summary.pendingAdjustmentsCount > 0
             ? "Awaiting dealer approval"

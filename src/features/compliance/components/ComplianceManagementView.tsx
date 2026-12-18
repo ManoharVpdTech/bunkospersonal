@@ -1,5 +1,6 @@
 "use client";
 
+import { ListSkeleton, TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -108,7 +109,8 @@ export function ComplianceManagementView() {
 
         {/* Desktop View */}
         <div className="hidden md:block">
-          <ComplianceDocumentTable
+          {loading && !documents.length ? <TableSkeleton /> : (
+            <ComplianceDocumentTable
             documents={documents}
             stations={stations}
             sortField={sortField}
@@ -119,17 +121,22 @@ export function ComplianceManagementView() {
             onHistory={handleHistory}
             onArchive={handleArchive}
           />
+        )}
         </div>
 
         {/* Mobile View */}
         <div className="block md:hidden">
-          <ComplianceDocumentMobileCardList
-            documents={documents}
-            stations={stations}
-            onView={handleView}
-            onEdit={handleEdit}
-            onHistory={handleHistory}
-          />
+          {loading && !documents.length ? (
+            <ListSkeleton rows={4} />
+          ) : (
+            <ComplianceDocumentMobileCardList
+              documents={documents}
+              stations={stations}
+              onView={handleView}
+              onEdit={handleEdit}
+              onHistory={handleHistory}
+            />
+          )}
         </div>
       </div>
 

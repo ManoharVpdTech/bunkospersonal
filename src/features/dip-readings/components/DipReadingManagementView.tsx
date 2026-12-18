@@ -1,5 +1,6 @@
 "use client";
 
+import { MetricsSkeleton, TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import {
   Plus,
@@ -25,7 +26,6 @@ import {
 } from "@/components/ui/select";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { EmptyState } from "@/components/common/EmptyState";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   DipReading,
   DipReadingType,
@@ -175,12 +175,8 @@ export function DipReadingManagementView() {
           </div>
         </CardHeader>
         <CardContent className="p-4 pt-0">
-          {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {[1, 2, 3, 4].map((i) => (
-                <Skeleton key={i} className="h-28 w-full rounded-lg" />
-              ))}
-            </div>
+          {loading && !inventoryByTankMap.size && !readings.length ? (
+            <MetricsSkeleton grid="sm:grid-cols-2 lg:grid-cols-4 gap-3" />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {stationTanks.map((tank) => {
@@ -367,9 +363,9 @@ export function DipReadingManagementView() {
       </div>
 
       {/* Historical Dip Readings Table */}
-      {loading ? (
-        <Skeleton className="h-64 w-full rounded-lg" />
-      ) : readings.length === 0 ? (
+      {loading && !readings.length ? (
+          <TableSkeleton />
+        ) : readings.length === 0 ? (
         <EmptyState
           icon={SearchX}
           title="No dip readings found"

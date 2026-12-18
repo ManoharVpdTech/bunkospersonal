@@ -259,3 +259,30 @@ main h1:not(:first-of-type), main [role="tabpanel"] h1 { font-size: 1.125rem; }
 .meter-scale {
   background: repeating-linear-gradient(to right, hsl(var(--input)) 0 1px, transparent 1px 5%) top / 100% 8px no-repeat;
 }
+
+/* Loading surfaces inherit the active theme and never intercept clicks. */
+.bunk-skeleton {
+  position: relative;
+  overflow: hidden;
+  max-width: 100%;
+  pointer-events: none;
+  background-color: #e8edf1;
+  --shine: #f6f8fa;
+}
+.dark .bunk-skeleton {
+  background-color: #293844;
+  --shine: #364856;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bunk-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 12%, var(--shine) 50%, transparent 88%);
+    transform: translateX(-100%);
+    animation: bunk-shimmer 1.8s ease-in-out infinite;
+  }
+}
+@keyframes bunk-shimmer {
+  to { transform: translateX(100%); }
+}

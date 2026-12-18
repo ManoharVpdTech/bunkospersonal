@@ -1,5 +1,7 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
+import { InlineSkeleton, SectionSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { useSales } from "../hooks/useSales";
 import { useLubricants } from "@/features/lubricants/hooks/useLubricants";
@@ -71,7 +73,7 @@ export function AttendantSalesView() {
 
   const isLoading = shiftsLoading || salesLoading;
   const currentShift = selectedShift || activeShift;
-  const { entries: shiftLubEntries } = useLubricants(
+  const { entries: shiftLubEntries, isLoading: lubricantsLoading } = useLubricants(
     currentShift ? { stationId: currentShift.stationId, shiftId: currentShift.id } : undefined
   );
 
@@ -80,6 +82,7 @@ export function AttendantSalesView() {
   const [card, setCard] = React.useState("");
   const [other, setOther] = React.useState("");
   const [notes, setNotes] = React.useState("");
+  const [expectedShift, setExpectedShift] = React.useState<string>();
   const [shiftExpected, setShiftExpected] = React.useState<ShiftExpectedBreakdown | null>(null);
   const [saveSuccess, setSaveSuccess] = React.useState(false);
   const [localError, setLocalError] = React.useState<string | null>(null);
@@ -136,9 +139,14 @@ export function AttendantSalesView() {
     let cancelled = false;
     getShiftExpected(currentShift.id, currentShift.stationId)
       .then((res) => {
-        if (!cancelled) setShiftExpected(res);
+        if (!cancelled) {
+          setShiftExpected(res);
+          setExpectedShift(currentShift.id);
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) setExpectedShift(currentShift.id);
+      });
     return () => {
       cancelled = true;
     };
@@ -146,10 +154,7 @@ export function AttendantSalesView() {
 
   if (isLoading) {
     return (
-      <div className="space-y-4 max-w-lg mx-auto animate-pulse">
-        <div className="h-40 bg-card rounded-lg border border-border"></div>
-        <div className="h-64 bg-card rounded-lg border border-border"></div>
-      </div>
+      <div className="mx-auto max-w-lg"><SectionSkeleton form rows={4} /></div>
     );
   }
 
@@ -223,6 +228,7 @@ export function AttendantSalesView() {
   const numOther = parseFloat(other) || 0;
   const totalRecorded = numCash + numUpi + numCard + numOther;
 
+  const waitingForExpected = expectedShift !== currentShift.id || (lubricantsLoading && !shiftLubEntries.length);
   const lubEntriesTotal = Number(
     shiftLubEntries.reduce((s, e) => s + e.totalAmount, 0).toFixed(2)
   );
@@ -558,21 +564,21 @@ export function AttendantSalesView() {
                 )}
                 <div className="flex items-center justify-between text-muted-foreground">
                   <span>Fuel Sales Expected:</span>
-                  <span className="font-mono">{formatCurrency(fuelExpected)}</span>
+                  <span className="font-mono">{expectedShift !== currentShift.id ? <InlineSkeleton className="w-20" /> : formatCurrency(fuelExpected)}</span>
                 </div>
                 <div className="flex items-center justify-between text-muted-foreground">
                   <span className="flex items-center gap-1">
                     <Droplets className="h-3 w-3 text-primary" />
-                    Lubricant Sales ({shiftLubEntries.length} items):
+                    Lubricant Sales ({lubricantsLoading && !shiftLubEntries.length ? <InlineSkeleton /> : shiftLubEntries.length} items):
                     <Link href={`${ROUTES.ATTENDANT.METER_READINGS}?work=lubricants`} className="text-primary hover:underline ml-1">
                       Edit →
                     </Link>
                   </span>
                   <span className="font-mono text-emerald-700 dark:text-emerald-400">
-                    {formatCurrency(lubricantsExpected)}
+                    {waitingForExpected ? <InlineSkeleton className="w-20" /> : formatCurrency(lubricantsExpected)}
                   </span>
                 </div>
-                {expectedAmount > 0 && (
+                {waitingForExpected ? <Skeleton className="h-4 w-full" /> : expectedAmount > 0 && (
                   <>
                     <div className="flex items-center justify-between border-t pt-1 font-medium text-foreground">
                       <span>Total Expected (Fuel + Lubs):</span>

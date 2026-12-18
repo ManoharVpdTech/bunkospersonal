@@ -1,5 +1,6 @@
 "use client";
 
+import { MetricsSkeleton, TableSkeleton, ListSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import {
   CheckCircle2,
@@ -41,7 +42,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
 export function DailyWorkReportsView() {
-  const { currentStation, user } = useShell();
+  const { currentStation, user, isStationLoading } = useShell();
 
   const todayISO = React.useMemo(() => formatLocalDateISO(new Date()), []);
   const initialDateParts = React.useMemo(() => {
@@ -339,26 +340,30 @@ export function DailyWorkReportsView() {
       </div>
 
       {/* Period & PDF Generation Controls */}
-      <ReportPeriodSelector
-        station={currentStation}
-        reportType={reportType}
-        onReportTypeChange={handleReportTypeChange}
-        fromDate={fromDate}
-        toDate={toDate}
-        onFromDateChange={setFromDate}
-        onToDateChange={setToDate}
-        selectedMonth={selectedMonth}
-        selectedYear={selectedYear}
-        onMonthYearChange={handleMonthYearChange}
-        onSnapPreset={handleSnapPreset}
-        totalDays={totalDays}
-        dateError={dateError}
-        onPreview={handlePreviewCurrent}
-        onGeneratePdf={handleGeneratePdfReport}
-        onDownloadPdf={handleDownloadCurrent}
-        onPrint={handlePrintCurrent}
-        isGenerating={isGenerating}
-      />
+      {isStationLoading ? (
+        <ListSkeleton form rows={2} />
+      ) : (
+        <ReportPeriodSelector
+          station={currentStation}
+          reportType={reportType}
+          onReportTypeChange={handleReportTypeChange}
+          fromDate={fromDate}
+          toDate={toDate}
+          onFromDateChange={setFromDate}
+          onToDateChange={setToDate}
+          selectedMonth={selectedMonth}
+          selectedYear={selectedYear}
+          onMonthYearChange={handleMonthYearChange}
+          onSnapPreset={handleSnapPreset}
+          totalDays={totalDays}
+          dateError={dateError}
+          onPreview={handlePreviewCurrent}
+          onGeneratePdf={handleGeneratePdfReport}
+          onDownloadPdf={handleDownloadCurrent}
+          onPrint={handlePrintCurrent}
+          isGenerating={isGenerating}
+        />
+      )}
 
       {/* Manual Generation Confirmation Banner */}
       {lastGeneratedNotice && (
@@ -403,7 +408,9 @@ export function DailyWorkReportsView() {
       )}
 
       {/* Summary Cards & Operational Sections */}
-      {compiledReport && activeViewSlice && (
+      {isStationLoading ? (
+        <><MetricsSkeleton /><TableSkeleton /></>
+      ) : compiledReport && activeViewSlice && (
         <>
           <DailyWorkSummaryCards
             fuelSales={activeViewSlice.fuelSales}

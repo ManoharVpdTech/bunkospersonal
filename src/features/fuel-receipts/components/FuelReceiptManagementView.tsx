@@ -1,12 +1,12 @@
 "use client";
 
+import { MetricsSkeleton, TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { Plus, SearchX, AlertCircle, RefreshCw } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { EmptyState } from "@/components/common/EmptyState";
-import { Skeleton } from "@/components/ui/skeleton";
 import { FuelReceipt, FuelReceiptFormData, FuelReceiptDiscrepancyData, FuelReceiptVerificationData } from "@/types/fuel-receipt";
 import { UserRole } from "@/types/common";
 import { useFuelReceipts } from "../hooks/useFuelReceipts";
@@ -164,17 +164,12 @@ export function FuelReceiptManagementView({
       )}
 
       {/* Loading State */}
-      {loading ? (
-        <div className="space-y-4">
-          <div className="grid gap-4 grid-cols-2 lg:grid-cols-5">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-[120px] rounded-xl" />
-            ))}
-          </div>
-          <Skeleton className="h-10 w-full rounded-lg" />
-          <Skeleton className="h-[400px] w-full rounded-xl" />
-        </div>
-      ) : (
+      {loading && !receipts.length ? (
+          <>
+          <MetricsSkeleton count={5} grid="grid-cols-2 lg:grid-cols-5 gap-4" />
+          <TableSkeleton columns={8} />
+        </>
+        ) : (
         <>
           {/* Summary Cards */}
           <FuelReceiptSummaryCards summary={summary} />

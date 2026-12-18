@@ -1,5 +1,6 @@
 "use client";
 
+import { MetricsSkeleton, TableSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
@@ -57,12 +58,8 @@ function StationDispensersContent() {
           <Skeleton className="h-4 w-40" />
           <Skeleton className="h-8 w-64" />
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-28 rounded-lg" />
-          ))}
-        </div>
-        <Skeleton className="h-64 w-full rounded-lg" />
+        <MetricsSkeleton grid="grid-cols-2 md:grid-cols-4 gap-4" />
+        <TableSkeleton />
       </div>
     );
   }

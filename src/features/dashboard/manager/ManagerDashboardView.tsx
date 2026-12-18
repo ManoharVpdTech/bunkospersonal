@@ -42,8 +42,8 @@ export function ManagerDashboardView() {
     currentStation?.id
   );
 
-  if (isLoading) {
-    return <DashboardLoadingState kpiColumns={4} kpiCount={4} />;
+  if (isLoading && !data) {
+    return <DashboardLoadingState variant="manager" />;
   }
 
   if (error || !data) {

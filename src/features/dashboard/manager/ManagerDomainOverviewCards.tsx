@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import {
   Gauge,
@@ -27,22 +28,22 @@ interface ManagerDomainOverviewCardsProps {
 
 export function ManagerDomainOverviewCards({ stationId }: ManagerDomainOverviewCardsProps) {
   // 1. Dispensers
-  const { summary: dispenserSummary } = useDispensers(stationId);
+  const { summary: dispenserSummary, isLoading: dispenserLoading } = useDispensers(stationId);
 
   // 2. Compliance
-  const { summary: complianceSummary } = useCompliance();
+  const { summary: complianceSummary, loading: complianceLoading } = useCompliance();
 
   // 3. Maintenance
-  const { summary: maintenanceSummary } = useMaintenance();
+  const { summary: maintenanceSummary, loading: maintenanceLoading } = useMaintenance();
 
   // 4. Audits & Reconciliations
-  const { summary: auditSummary } = useAudits();
+  const { summary: auditSummary, loading: auditLoading } = useAudits();
 
   // 5. Attendants
-  const { summary: attendantSummary } = useStationAttendants(stationId);
+  const { summary: attendantSummary, isLoading: attendantLoading } = useStationAttendants(stationId);
 
   // Attendant verification queue count
-  const [pendingVerifications, setPendingVerifications] = React.useState<number>(0);
+  const [queue, setQueue] = React.useState<{ stationId: string; count: number | null }>();
 
   React.useEffect(() => {
     let isMounted = true;
@@ -51,10 +52,12 @@ export function ManagerDomainOverviewCards({ stationId }: ManagerDomainOverviewC
     MockAttendantVerificationService.getMetrics(stationId)
       .then((m) => {
         if (isMounted) {
-          setPendingVerifications(m.pendingTotal);
+          setQueue({ stationId, count: m.pendingTotal });
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (isMounted) setQueue({ stationId, count: null });
+      });
 
     return () => {
       isMounted = false;
@@ -88,7 +91,7 @@ export function ManagerDomainOverviewCards({ stationId }: ManagerDomainOverviewC
                 </CardTitle>
               </div>
               <Badge variant="outline" size="sm" className="font-mono text-xs">
-                {dispenserSummary?.totalDispensers ?? 0} Units
+                {dispenserLoading && !dispenserSummary ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-3 w-8" /> : dispenserSummary?.totalDispensers ?? 0} Units
               </Badge>
             </div>
           </CardHeader>
@@ -96,19 +99,19 @@ export function ManagerDomainOverviewCards({ stationId }: ManagerDomainOverviewC
             <div className="flex justify-between py-0.5 border-b border-border/40">
               <span className="text-muted-foreground">Active Nozzles</span>
               <span className="font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
-                {dispenserSummary?.activeNozzles ?? 0}
+                {dispenserLoading && !dispenserSummary ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-3 w-8" /> : dispenserSummary?.activeNozzles ?? 0}
               </span>
             </div>
             <div className="flex justify-between py-0.5 border-b border-border/40">
               <span className="text-muted-foreground">Unavailable Nozzles</span>
               <span className="font-semibold text-amber-600 dark:text-amber-400 font-mono">
-                {dispenserSummary?.inactiveNozzles ?? 0}
+                {dispenserLoading && !dispenserSummary ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-3 w-8" /> : dispenserSummary?.inactiveNozzles ?? 0}
               </span>
             </div>
             <div className="flex justify-between py-0.5">
               <span className="text-muted-foreground">Online Dispensers</span>
               <span className="font-semibold text-foreground font-mono">
-                {dispenserSummary?.activeDispensers ?? 0}
+                {dispenserLoading && !dispenserSummary ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-3 w-8" /> : dispenserSummary?.activeDispensers ?? 0}
               </span>
             </div>
           </CardContent>
@@ -135,7 +138,7 @@ export function ManagerDomainOverviewCards({ stationId }: ManagerDomainOverviewC
                 </CardTitle>
               </div>
               <Badge variant="outline" size="sm" className="font-mono text-xs">
-                {complianceSummary?.totalDocuments ?? 0} Docs
+                {complianceLoading && !complianceSummary ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-3 w-8" /> : complianceSummary?.totalDocuments ?? 0} Docs
               </Badge>
             </div>
           </CardHeader>
@@ -143,19 +146,19 @@ export function ManagerDomainOverviewCards({ stationId }: ManagerDomainOverviewC
             <div className="flex justify-between py-0.5 border-b border-border/40">
               <span className="text-muted-foreground">Valid / Active</span>
               <span className="font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
-                {complianceSummary?.active ?? 0}
+                {complianceLoading && !complianceSummary ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-3 w-8" /> : complianceSummary?.active ?? 0}
               </span>
             </div>
             <div className="flex justify-between py-0.5 border-b border-border/40">
               <span className="text-muted-foreground">Expiring Soon</span>
               <span className="font-semibold text-amber-600 dark:text-amber-400 font-mono">
-                {complianceSummary?.expiringSoon ?? 0}
+                {complianceLoading && !complianceSummary ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-3 w-8" /> : complianceSummary?.expiringSoon ?? 0}
               </span>
             </div>
             <div className="flex justify-between py-0.5">
               <span className="text-muted-foreground">Expired Documents</span>
               <span className="font-semibold text-destructive font-mono">
-                {complianceSummary?.expired ?? 0}
+                {complianceLoading && !complianceSummary ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-3 w-8" /> : complianceSummary?.expired ?? 0}
               </span>
             </div>
           </CardContent>
@@ -182,7 +185,7 @@ export function ManagerDomainOverviewCards({ stationId }: ManagerDomainOverviewC
                 </CardTitle>
               </div>
               <Badge variant="outline" size="sm" className="font-mono text-xs">
-                {maintenanceSummary?.totalOpen ?? 0} Open
+                {maintenanceLoading && !maintenanceSummary ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-3 w-8" /> : maintenanceSummary?.totalOpen ?? 0} Open
               </Badge>
             </div>
           </CardHeader>
@@ -190,19 +193,19 @@ export function ManagerDomainOverviewCards({ stationId }: ManagerDomainOverviewC
             <div className="flex justify-between py-0.5 border-b border-border/40">
               <span className="text-muted-foreground">In Progress</span>
               <span className="font-semibold text-sky-600 dark:text-sky-400 font-mono">
-                {maintenanceSummary?.inProgress ?? 0}
+                {maintenanceLoading && !maintenanceSummary ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-3 w-8" /> : maintenanceSummary?.inProgress ?? 0}
               </span>
             </div>
             <div className="flex justify-between py-0.5 border-b border-border/40">
               <span className="text-muted-foreground">Pending Review</span>
               <span className="font-semibold text-amber-600 dark:text-amber-400 font-mono">
-                {maintenanceSummary?.pendingVerification ?? 0}
+                {maintenanceLoading && !maintenanceSummary ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-3 w-8" /> : maintenanceSummary?.pendingVerification ?? 0}
               </span>
             </div>
             <div className="flex justify-between py-0.5">
               <span className="text-muted-foreground">Critical / High</span>
               <span className="font-semibold text-destructive font-mono">
-                {maintenanceSummary?.criticalHigh ?? 0}
+                {maintenanceLoading && !maintenanceSummary ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-3 w-8" /> : maintenanceSummary?.criticalHigh ?? 0}
               </span>
             </div>
           </CardContent>
@@ -229,7 +232,7 @@ export function ManagerDomainOverviewCards({ stationId }: ManagerDomainOverviewC
                 </CardTitle>
               </div>
               <Badge variant="outline" size="sm" className="font-mono text-xs">
-                {auditSummary?.openReconciliations ?? 0} Variances
+                {auditLoading && !auditSummary ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-3 w-8" /> : auditSummary?.openReconciliations ?? 0} Variances
               </Badge>
             </div>
           </CardHeader>
@@ -237,19 +240,19 @@ export function ManagerDomainOverviewCards({ stationId }: ManagerDomainOverviewC
             <div className="flex justify-between py-0.5 border-b border-border/40">
               <span className="text-muted-foreground">Open Variances</span>
               <span className="font-semibold text-destructive font-mono">
-                {auditSummary?.openReconciliations ?? 0}
+                {auditLoading && !auditSummary ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-3 w-8" /> : auditSummary?.openReconciliations ?? 0}
               </span>
             </div>
             <div className="flex justify-between py-0.5 border-b border-border/40">
               <span className="text-muted-foreground">Under Review</span>
               <span className="font-semibold text-amber-600 dark:text-amber-400 font-mono">
-                {auditSummary?.underReviewReconciliations ?? 0}
+                {auditLoading && !auditSummary ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-3 w-8" /> : auditSummary?.underReviewReconciliations ?? 0}
               </span>
             </div>
             <div className="flex justify-between py-0.5">
               <span className="text-muted-foreground">Verification Queue</span>
               <span className="font-semibold text-primary font-mono">
-                {pendingVerifications} Pending
+                {stationId && queue?.stationId !== stationId ? <InlineSkeleton /> : (queue?.count ?? "—")} Pending
               </span>
             </div>
           </CardContent>
@@ -276,7 +279,7 @@ export function ManagerDomainOverviewCards({ stationId }: ManagerDomainOverviewC
                 </CardTitle>
               </div>
               <Badge variant="outline" size="sm" className="font-mono text-xs">
-                {attendantSummary?.totalAttendants ?? 0} Staff
+                {attendantLoading && !attendantSummary ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-3 w-8" /> : attendantSummary?.totalAttendants ?? 0} Staff
               </Badge>
             </div>
           </CardHeader>
@@ -284,19 +287,19 @@ export function ManagerDomainOverviewCards({ stationId }: ManagerDomainOverviewC
             <div className="flex justify-between py-0.5 border-b border-border/40">
               <span className="text-muted-foreground">Active Operators</span>
               <span className="font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
-                {attendantSummary?.activeAttendants ?? 0}
+                {attendantLoading && !attendantSummary ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-3 w-8" /> : attendantSummary?.activeAttendants ?? 0}
               </span>
             </div>
             <div className="flex justify-between py-0.5 border-b border-border/40">
               <span className="text-muted-foreground">Currently On Shift</span>
               <span className="font-semibold text-primary font-mono">
-                {attendantSummary?.currentlyOnShift ?? 0}
+                {attendantLoading && !attendantSummary ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-3 w-8" /> : attendantSummary?.currentlyOnShift ?? 0}
               </span>
             </div>
             <div className="flex justify-between py-0.5">
               <span className="text-muted-foreground">Verification Items</span>
               <span className="font-semibold text-amber-600 dark:text-amber-400 font-mono">
-                {attendantSummary?.pendingVerification ?? 0}
+                {attendantLoading && !attendantSummary ? <span aria-hidden="true" className="bunk-skeleton inline-block rounded-md h-3 w-8" /> : attendantSummary?.pendingVerification ?? 0}
               </span>
             </div>
           </CardContent>

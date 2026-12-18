@@ -1,5 +1,7 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
+import { MetricsSkeleton, ListSkeleton } from "@/components/ui/loading-patterns";
 import * as React from "react";
 import {
   Headphones,
@@ -16,7 +18,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/common/EmptyState";
 import {
   Select,
@@ -39,7 +40,7 @@ export function ControlSupportView() {
   const [statusFilter, setStatusFilter] = React.useState<string>("ALL");
   const [priorityFilter, setPriorityFilter] = React.useState<string>("ALL");
 
-  const { organizations } = useOrganizations();
+  const { organizations, isLoading: organizationsLoading } = useOrganizations();
   const { issues, isLoading, updateIssue } = useSupportIssues({
     search: searchQuery,
     organizationId: selectedOrgId,
@@ -95,29 +96,33 @@ export function ControlSupportView() {
       />
 
       {/* 2. Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <MetricCard
-          title="Open Ticket Queue"
-          value={openTicketsCount}
-          secondaryValue="Awaiting Resolution"
-          badge={openTicketsCount > 0 ? { text: "Action Needed", variant: "warning" } : { text: "Queue Clear", variant: "success" }}
-          icon={<Headphones className="h-4 w-4 text-primary" />}
-        />
-        <MetricCard
-          title="Critical / High Priority"
-          value={criticalCount}
-          secondaryValue="Priority Escalations"
-          badge={criticalCount > 0 ? { text: "Urgent", variant: "error" } : undefined}
-          icon={<AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400" />}
-        />
-        <MetricCard
-          title="Resolved This Month"
-          value={resolvedCount}
-          secondaryValue="Closed Successfully"
-          badge={{ text: "On SLA", variant: "success" }}
-          icon={<CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
-        />
-      </div>
+      {isLoading && !issues.length ? (
+        <MetricsSkeleton count={3} grid="grid-cols-1 sm:grid-cols-3 gap-4" />
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <MetricCard
+            title="Open Ticket Queue"
+            value={openTicketsCount}
+            secondaryValue="Awaiting Resolution"
+            badge={openTicketsCount > 0 ? { text: "Action Needed", variant: "warning" } : { text: "Queue Clear", variant: "success" }}
+            icon={<Headphones className="h-4 w-4 text-primary" />}
+          />
+          <MetricCard
+            title="Critical / High Priority"
+            value={criticalCount}
+            secondaryValue="Priority Escalations"
+            badge={criticalCount > 0 ? { text: "Urgent", variant: "error" } : undefined}
+            icon={<AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400" />}
+          />
+          <MetricCard
+            title="Resolved This Month"
+            value={resolvedCount}
+            secondaryValue="Closed Successfully"
+            badge={{ text: "On SLA", variant: "success" }}
+            icon={<CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
+          />
+        </div>
+      )}
 
       {/* 3. Toolbar & Filters */}
       <div className="rounded-lg border border-border bg-card p-4">
@@ -133,19 +138,23 @@ export function ControlSupportView() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Select value={selectedOrgId} onValueChange={setSelectedOrgId}>
-              <SelectTrigger className="h-9 text-xs w-[170px] bg-background">
-                <SelectValue placeholder="All Organizations" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ALL">All Organizations ({organizations.length})</SelectItem>
-                {organizations.map((org) => (
-                  <SelectItem key={org.id} value={org.id}>
-                    {org.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {organizationsLoading && !organizations.length ? (
+              <Skeleton className="h-9 w-[180px]" />
+            ) : (
+              <Select value={selectedOrgId} onValueChange={setSelectedOrgId}>
+                <SelectTrigger className="h-9 text-xs w-[170px] bg-background">
+                  <SelectValue placeholder="All Organizations" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">All Organizations ({organizations.length})</SelectItem>
+                  {organizations.map((org) => (
+                    <SelectItem key={org.id} value={org.id}>
+                      {org.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
 
             <Select value={statusFilter} onValueChange={setStatusFilter}>
               <SelectTrigger className="h-9 text-xs w-[130px] bg-background">
@@ -179,11 +188,7 @@ export function ControlSupportView() {
 
       {/* 4. Support Tickets Table */}
       {isLoading && issues.length === 0 ? (
-        <div className="space-y-3">
-          {[1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-16 w-full rounded-lg" />
-          ))}
-        </div>
+        <ListSkeleton />
       ) : issues.length === 0 ? (
         <EmptyState
           icon={Headphones}
