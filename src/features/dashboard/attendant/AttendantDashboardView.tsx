@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useDashboardData } from "@/features/dashboard/hooks/useDashboardData";
 import { dashboardService } from "@/features/dashboard/services/dashboardService";
 import { useLubricants } from "@/features/lubricants/hooks/useLubricants";
+import { formatLubricantBaseQty } from "@/features/lubricants/services/lubricantService";
 import { useAttendantShiftHistory } from "@/features/shifts/hooks/useAttendantShiftHistory";
 import { useSales } from "@/features/sales/hooks/useSales";
 import { getTodayDateString } from "@/mocks/lubricants/lubricantMockData";
@@ -28,6 +29,8 @@ import {
   CreditCard,
   Send,
   Package,
+  ChevronRight,
+  Droplets,
 } from "lucide-react";
 import { formatCurrency, formatVolume, formatMeterReading } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants/routes";

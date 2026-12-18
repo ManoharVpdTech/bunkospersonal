@@ -42,25 +42,6 @@ export function ManagerDashboardView() {
     currentStation?.id
   );
 
-  const handleRefreshAll = React.useCallback(async () => {
-    setLubRefreshTick((t) => t + 1);
-    await refresh();
-  }, [refresh]);
-
-  const handleVerifyPayment = React.useCallback(
-    async (shiftId: string, reconciliationId?: string) => {
-      const trackingId = reconciliationId || shiftId;
-      setReconcilingShiftId(trackingId);
-      try {
-        await salesService.reconcileShift(shiftId, managerName, undefined, reconciliationId);
-        await refresh();
-      } finally {
-        setReconcilingShiftId(null);
-      }
-    },
-    [managerName, refresh]
-  );
-
   if (isLoading && !data) {
     return <DashboardLoadingState variant="manager" />;
   }
